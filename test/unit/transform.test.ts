@@ -198,6 +198,19 @@ describe('nuxtScriptTransformer', () => {
     `)
   })
 
+  it.each([
+    '{ bundle: true, ...opts }',
+    '{ bundle: true, ...opts, defer: true }',
+    '{ ...opts, bundle: true }',
+    '{ ...opts, bundle: true, }',
+  ])('keeps script options valid when removing bundle from %s', async (options) => {
+    const code = await transform(`useScript('https://example.com/s.js', ${options})`)
+    const useScript = vi.fn()
+    // eslint-disable-next-line no-new-func
+    new Function('useScript', 'opts', code!)(useScript, { defer: true })
+    expect(useScript).toHaveBeenCalledWith('/_scripts/assets/e3b0c44298fc1c14.js', { defer: true })
+  })
+
   it('static src integration is transformed - opt-in', async () => {
     const code = await transform(
       `const instance = useScriptFathomAnalytics({ site: '123' }, { bundle: true, })`,

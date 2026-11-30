@@ -407,15 +407,17 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         canBundle = false
                         return
                       }
-                      // if bundle was the only argument then strip the argument
-                      if (scriptOptionsArg.properties.length === 1) {
-                        s.remove(scriptOptionsArg.start, scriptOptionsArg.end)
+                      const properties = scriptOptionsArg.properties
+                      const bundleIndex = properties.indexOf(bundleProperty)
+                      const nextProperty = properties[bundleIndex + 1]
+                      if (nextProperty) {
+                        s.remove(bundleProperty.start, nextProperty.start)
+                      }
+                      else if (bundleIndex > 0) {
+                        s.remove(properties[bundleIndex - 1].end, bundleProperty.end)
                       }
                       else {
-                        const nextProperty = scriptOptionsArg.properties.find(
-                          (p: any) => p.start > bundleProperty.end && p.type === 'Property',
-                        )
-                        s.remove(bundleProperty.start, nextProperty ? nextProperty.start : bundleProperty.end)
+                        s.remove(scriptOptionsArg.start, scriptOptionsArg.end)
                       }
                       canBundle = true
                       forceDownload = bundleValue === 'force'
