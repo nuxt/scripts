@@ -1,3 +1,4 @@
+import type { NuxtModule } from '@nuxt/schema'
 import type { FetchOptions } from 'ofetch'
 import type { ProxyDevtoolsScript } from './devtools'
 import type { NormalizedRegistryEntry } from './normalize'
@@ -373,7 +374,7 @@ export interface ModuleHooks {
   'scripts:registry': (registry: RegistryScripts) => void | Promise<void>
 }
 
-export default defineNuxtModule<ModuleOptions>({
+const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
   meta: {
     name: '@nuxt/scripts',
     configKey: 'scripts',
@@ -1042,3 +1043,5 @@ export default defineNuxtModule<ModuleOptions>({
     ) as any
   },
 })
+
+export default nuxtModule
