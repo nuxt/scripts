@@ -1,3 +1,4 @@
+import fsp from 'node:fs/promises'
 import { addDevServerHandler, extendRouteRules, tryUseNuxt, useNuxt } from '@nuxt/kit'
 import { fetch } from 'ofetch'
 import { join, resolve } from 'pathe'
@@ -86,6 +87,17 @@ export function setupPublicAssetStrategy(assetsBaseURL: string) {
     nitroConfig.prerender ||= {}
     nitroConfig.prerender.ignore ||= []
     nitroConfig.prerender.ignore.push(assetsBaseURL)
+  })
+
+  // `cacheDir` can still be empty when Nitro copies `publicAssets`.
+  nuxt.hook('nitro:build:public-assets', async (nitro) => {
+    const outputDir = join(nitro.options.output.publicDir, assetsBaseURL)
+    for (const script of renderedScript.values()) {
+      if (script instanceof Error || !script.filename)
+        continue
+      await fsp.mkdir(outputDir, { recursive: true })
+      await fsp.writeFile(join(outputDir, script.filename), script.content)
+    }
   })
 
   return {

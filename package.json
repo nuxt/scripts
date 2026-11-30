@@ -1,7 +1,7 @@
 {
   "name": "nuxt-scripts-monorepo",
   "type": "module",
-  "version": "2.0.0-beta.16",
+  "version": "2.0.0-beta.18",
   "private": true,
   "packageManager": "pnpm@12.9.1",
   "description": "Load third-party scripts with better performance, privacy and DX in Nuxt Apps.",
@@ -16,7 +16,7 @@
   "scripts": {
     "build": "pnpm generate:types && pnpm --filter @nuxt/scripts build && pnpm --filter @nuxt/scripts-cli build && pnpm devtools:build",
     "generate:types": "node scripts/generate-registry-types.ts",
-    "prepack": "pnpm generate:types && pnpm --filter @nuxt/scripts build && pnpm --filter @nuxt/scripts-cli build && pnpm devtools:build",
+    "prepack": "pnpm run build",
     "devtools": "nuxt dev packages/devtools-app --port 3030",
     "devtools:build": "nuxt generate packages/devtools-app",
     "dev": "nuxt dev playground",

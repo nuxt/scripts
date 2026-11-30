@@ -14,11 +14,11 @@ import { parseAndWalk } from 'oxc-walker'
 import { join } from 'pathe'
 import { hasProtocol, joinURL, parseURL } from 'ufo'
 import { createUnplugin } from 'unplugin'
-import { bundleStorage } from '../assets'
-import { logger } from '../logger'
-import { getBundleResolve } from '../registry'
-import { rewriteScriptUrlsAST } from './rewrite-ast'
-import { isVue } from './util'
+import { bundleStorage } from '../assets.ts'
+import { logger } from '../logger.ts'
+import { getBundleResolve } from '../registry.ts'
+import { rewriteScriptUrlsAST } from './rewrite-ast.ts'
+import { isVue } from './util.ts'
 
 const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -74,6 +74,8 @@ export interface AssetBundlerTransformerOptions {
    * Pre-built proxy configs from setupFirstParty. Empty object if first-party is disabled.
    */
   proxyConfigs?: Record<string, ProxyConfig>
+  /** Registry keys with a build-time proxy opt-in. */
+  proxyConfiguredKeys?: ReadonlySet<string>
   /**
    * Proxy prefix for first-party mode. Used to derive rewrite targets from domains.
    */
@@ -186,7 +188,7 @@ async function downloadScript(opts: {
     // Fathom's neutralize-domain-check).
     if (hasRewrites && res) {
       const content = res.toString('utf-8')
-      const rewritten = rewriteScriptUrlsAST(content, filename, proxyRewrites ?? [], sdkPatches, { skipApiRewrites, neutralizeCanvas })
+      const rewritten = rewriteScriptUrlsAST(content, filename, proxyRewrites ?? [], sdkPatches, { skipApiRewrites, neutralizeCanvas, sourceUrl: src })
       res = Buffer.from(rewritten, 'utf-8')
       logger.debug(`Rewrote ${proxyRewrites?.length ?? 0} URL patterns + ${sdkPatches?.length ?? 0} sdk patches in ${filename}`)
     }
@@ -419,15 +421,17 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         canBundle = false
                         return
                       }
-                      // if bundle was the only argument then strip the argument
-                      if (scriptOptionsArg.properties.length === 1) {
-                        s.remove(scriptOptionsArg.start, scriptOptionsArg.end)
+                      const properties = scriptOptionsArg.properties
+                      const bundleIndex = properties.indexOf(bundleProperty)
+                      const nextProperty = properties[bundleIndex + 1]
+                      if (nextProperty) {
+                        s.remove(bundleProperty.start, nextProperty.start)
+                      }
+                      else if (bundleIndex > 0) {
+                        s.remove(properties[bundleIndex - 1].end, bundleProperty.end)
                       }
                       else {
-                        const nextProperty = scriptOptionsArg.properties.find(
-                          (p: any) => p.start > bundleProperty.end && p.type === 'Property',
-                        )
-                        s.remove(bundleProperty.start, nextProperty ? nextProperty.start : bundleProperty.end)
+                        s.remove(scriptOptionsArg.start, scriptOptionsArg.end)
                       }
                       canBundle = true
                       forceDownload = bundleValue === 'force'
@@ -483,7 +487,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     const script = options.scripts?.find(s => s.import.name === fnName)
                     const hasReverseProxy = !!script?.proxy
                     const proxyConfigKey = hasReverseProxy ? (typeof script?.proxy === 'string' ? script.proxy : registryKey) : undefined
-                    const proxyConfig = !firstPartyOptOut && proxyConfigKey
+                    const proxyConfig = !firstPartyOptOut && registryKey && options.proxyConfiguredKeys?.has(registryKey) && proxyConfigKey
                       ? options.proxyConfigs?.[proxyConfigKey]
                       : undefined
                     // Derive rewrites from domains: { from: domain, to: proxyPrefix/domain }
@@ -565,6 +569,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                       else {
                       // Handle case where we need to add scriptInput (registry scripts)
                         const integrityProps = integrityHash ? `, integrity: '${integrityHash}', crossorigin: 'anonymous'` : ''
+                        const bundledSrcProperty = nuxt.options.dev ? `_bundledSrc: '${url}', ` : ''
                         if (node.arguments[0]) {
                         // There's at least one argument
                           const optionsNode = node.arguments[0]
@@ -585,17 +590,20 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                                   s.appendLeft(scriptInput.end - 1, integrityProps)
                               }
                               else {
-                                s.appendRight(scriptInput.end - 1, `, src: '${url}'${integrityProps}`)
+                                const lastProperty = scriptInput.properties.at(-1)
+                                s.appendRight(lastProperty?.end ?? scriptInput.start + 1, `${lastProperty ? ', ' : ''}src: '${url}'${integrityProps}`)
+                                if (bundledSrcProperty)
+                                  s.appendRight(optionsNode.start + 1, bundledSrcProperty)
                               }
                             }
                           }
                           else {
-                            s.appendRight(node.arguments[0].start + 1, ` scriptInput: { src: '${url}'${integrityProps} }, `)
+                            s.appendRight(optionsNode.start + 1, ` ${bundledSrcProperty}scriptInput: { src: '${url}'${integrityProps} }, `)
                           }
                         }
                         else {
                         // No arguments at all, replace empty () with new argument
-                          s.overwrite(node.callee.end, node.end, `({ scriptInput: { src: '${url}'${integrityProps} } })`)
+                          s.overwrite(node.callee.end, node.end, `({ ${bundledSrcProperty}scriptInput: { src: '${url}'${integrityProps} } })`)
                         }
                       }
                     })
