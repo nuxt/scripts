@@ -201,6 +201,26 @@ describe('nuxtScriptTransformer', () => {
     `)
   })
 
+  describe('bundle property removal', () => {
+    it.each([
+      ['first, before a spread', `{ bundle: true, ...opts }`, `{ ...opts }`],
+      ['middle, before a spread', `{ a: 1, bundle: true, ...opts }`, `{ a: 1, ...opts }`],
+      ['first, with a spread and another property after', `{ bundle: true, ...opts, a: 1 }`, `{ ...opts, a: 1 }`],
+      ['middle, after a spread', `{ ...opts, bundle: true, a: 1 }`, `{ ...opts, a: 1 }`],
+      ['last, after a spread', `{ ...opts, bundle: true }`, `{ ...opts }`],
+      ['last, after a spread, with a trailing comma', `{ ...opts, bundle: true, }`, `{ ...opts, }`],
+      ['last, with a trailing comma', `{ a: 1, bundle: true, }`, `{ a: 1, }`],
+      ['first, multi-line', `{\n  bundle: true,\n  ...opts,\n}`, `{\n  ...opts,\n}`],
+      ['middle, multi-line', `{\n  a: 1,\n  bundle: true,\n  b: 2,\n}`, `{\n  a: 1,\n  b: 2,\n}`],
+      ['last, multi-line, with a trailing comma', `{\n  a: 1,\n  bundle: true,\n}`, `{\n  a: 1,\n}`],
+    ])('removes bundle when it is %s', async (_, options, expected) => {
+      const code = await transform(`const instance = useScript('https://example.com/s.js', ${options})`)
+      expect(code).toBe(`const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', ${expected})`)
+      // eslint-disable-next-line no-new-func
+      expect(() => new Function(code!)).not.toThrow()
+    })
+  })
+
   it('static src integration is transformed - opt-in', async () => {
     const code = await transform(
       `const instance = useScriptFathomAnalytics({ site: '123' }, { bundle: true, })`,
