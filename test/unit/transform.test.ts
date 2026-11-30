@@ -80,7 +80,7 @@ describe('nuxtScriptTransformer', () => {
     })`,
 
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
   })
 
   it('options arg', async () => {
@@ -91,7 +91,7 @@ describe('nuxtScriptTransformer', () => {
     })`,
 
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScript({ defer: true, src: '/_scripts/assets/e3b0c44298fc1c14.js' }, )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScript({ defer: true, src: '/_scripts/assets/e3b0c44298fc1c14.js' }, {})"`)
   })
 
   it('dynamic src is not transformed', async () => {
@@ -129,7 +129,7 @@ describe('nuxtScriptTransformer', () => {
         ],
       },
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScriptFathomAnalytics({ src: '/_scripts/assets/e3b0c44298fc1c14.js' }, )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScriptFathomAnalytics({ src: '/_scripts/assets/e3b0c44298fc1c14.js' }, {})"`)
   })
 
   it('registry script with scriptOptions.bundle - correct usage', async () => {
@@ -194,8 +194,29 @@ describe('nuxtScriptTransformer', () => {
     expect(code).toMatchInlineSnapshot(`
       "const instance = useScriptGoogleAnalytics({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' }, 
               id: 'GA_MEASUREMENT_ID'
-            }, )"
+            }, {})"
     `)
+  })
+
+  it.each([
+    '{ bundle: true, ...opts }',
+    '{ bundle: true, ...opts, defer: true }',
+    '{ ...opts, bundle: true }',
+    '{ ...opts, bundle: true, }',
+  ])('keeps script options valid when removing bundle from %s', async (options) => {
+    const code = await transform(`useScript('https://example.com/s.js', ${options})`)
+    const useScript = vi.fn()
+    // eslint-disable-next-line no-new-func
+    new Function('useScript', 'opts', code!)(useScript, { defer: true })
+    expect(useScript).toHaveBeenCalledWith('/_scripts/assets/e3b0c44298fc1c14.js', { defer: true })
+  })
+
+  it('keeps a trailing argument comma valid when bundle is the only option', async () => {
+    const code = await transform(`useScript('https://example.com/s.js', { bundle: true },)`)
+    const useScript = vi.fn()
+    // eslint-disable-next-line no-new-func
+    new Function('useScript', code!)(useScript)
+    expect(useScript).toHaveBeenCalledWith('/_scripts/assets/e3b0c44298fc1c14.js', {})
   })
 
   it('static src integration is transformed - opt-in', async () => {
@@ -217,7 +238,7 @@ describe('nuxtScriptTransformer', () => {
         ],
       },
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScriptFathomAnalytics({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  site: '123' }, )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScriptFathomAnalytics({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  site: '123' }, {})"`)
   })
 
   it('static src integration is transformed - opt-out', async () => {
@@ -312,7 +333,7 @@ describe('nuxtScriptTransformer', () => {
 
       },
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScriptIntercom({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  app_id: '123' }, )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScriptIntercom({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  app_id: '123' }, {})"`)
   })
 
   it('can re-use opt-in once it\'s loaded', async () => {
@@ -335,7 +356,7 @@ describe('nuxtScriptTransformer', () => {
       },
     )
     expect(code).toMatchInlineSnapshot(`
-      "const instance = useScriptIntercom({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  app_id: '123' }, )
+      "const instance = useScriptIntercom({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' },  app_id: '123' }, {})
       const instance2 = useScriptIntercom({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' } })"
     `)
   })
@@ -406,7 +427,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
     )
 
     // Without cdnURL configured, it should use baseURL
-    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
   })
 
   it('bundle: "force" works the same as bundle: true', async () => {
@@ -417,7 +438,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
     })`,
 
     )
-    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
   })
 
   it('registry script with scriptOptions.bundle: "force"', async () => {
@@ -482,7 +503,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
     expect(code).toMatchInlineSnapshot(`
       "const instance = useScriptGoogleAnalytics({ scriptInput: { src: '/_scripts/assets/e3b0c44298fc1c14.js' }, 
               id: 'GA_MEASUREMENT_ID'
-            }, )"
+            }, {})"
     `)
   })
 
@@ -500,7 +521,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
     )
 
     // Verify transformation still works with custom cache duration
-    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+    expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
   })
 
   describe('cache invalidation', () => {
@@ -604,7 +625,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
 
       // Verify the script was fetched (not just cached)
       expect(fetch).toHaveBeenCalled()
-      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
     })
 
     it('should bypass cache for registry scriptOptions.bundle force', async () => {
@@ -674,7 +695,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
         },
       )
 
-      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
+      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', {})"`)
 
       // Verify metadata was stored
       const metadataCall = mockBundleStorage.setItem.mock.calls.find(call =>
@@ -710,7 +731,7 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
         },
       )
 
-      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/951c324253eef4b3.js', )"`)
+      expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/951c324253eef4b3.js', {})"`)
 
       // Verify fetch was not called (used cache)
       expect(fetch).not.toHaveBeenCalled()
