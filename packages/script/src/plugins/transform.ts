@@ -417,7 +417,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         s.remove(properties[bundleIndex - 1].end, bundleProperty.end)
                       }
                       else {
-                        s.remove(scriptOptionsArg.start, scriptOptionsArg.end)
+                        s.overwrite(scriptOptionsArg.start, scriptOptionsArg.end, '{}')
                       }
                       canBundle = true
                       forceDownload = bundleValue === 'force'
