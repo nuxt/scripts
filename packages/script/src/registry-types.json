@@ -684,7 +684,7 @@
       {
         "name": "ScriptIntercomProps",
         "kind": "interface",
-        "code": "interface ScriptIntercomProps {\n  appId: string\n  apiBase?: string\n  name?: string\n  email?: string\n  userId?: string\n  // customizing the messenger\n  alignment?: 'left' | 'right'\n  horizontalPadding?: number\n  verticalPadding?: number\n  /**\n   * Defines the trigger event to load the script.\n   */\n  trigger?: ElementScriptTrigger\n}"
+        "code": "interface ScriptIntercomProps {\n  appId: string\n  apiBase?: 'https://api-iam.intercom.io' | 'https://api-iam.eu.intercom.io' | 'https://api-iam.au.intercom.io'\n  name?: string\n  email?: string\n  userId?: string\n  // customizing the messenger\n  alignment?: 'left' | 'right'\n  horizontalPadding?: number\n  verticalPadding?: number\n  /**\n   * Defines the trigger event to load the script.\n   */\n  trigger?: ElementScriptTrigger\n}"
       },
       {
         "name": "ScriptIntercomEvents",
@@ -5096,7 +5096,7 @@
       },
       {
         "name": "apiBase",
-        "type": "string",
+        "type": "'https://api-iam.intercom.io' | 'https://api-iam.eu.intercom.io' | 'https://api-iam.au.intercom.io'",
         "required": false
       },
       {
