@@ -4,6 +4,7 @@ import type { RouteLocationNormalized } from 'vue-router'
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead, useNuxtApp, useRouter } from 'nuxt/app'
 import { speedcurveLuxSnippet } from '#build/nuxt-scripts-snippets'
+import { logger } from '../logger'
 import { useRegistryScript } from '../utils'
 import { afterNextPaint } from '../utils/after-next-paint'
 import { SpeedCurveOptions } from './schemas'
@@ -49,6 +50,17 @@ const LUX_USER_CONFIG_KEYS = [
 type AssertNever<T extends never> = T
 type _AllForwardedKeysListed = AssertNever<Exclude<ForwardedKey, typeof LUX_USER_CONFIG_KEYS[number]>>
 
+/**
+ * The caller's trigger, except `server`: that would run lux.js before `clientInit`
+ * applies the LUX config, so `samplerate` and friends would arrive too late.
+ */
+function resolveTrigger(options: SpeedCurveInput) {
+  const trigger = options.scriptOptions?.trigger
+  if (import.meta.dev && trigger === 'server')
+    logger.warn('SpeedCurve does not support `trigger: \'server\'`, loading on `client` instead so the LUX config applies before lux.js runs.')
+  return trigger && trigger !== 'server' ? trigger : 'client'
+}
+
 let luxWired = false
 let teardownAutoTracker = () => {}
 
@@ -60,8 +72,8 @@ export function useScriptSpeedCurve<T extends SpeedCurveApi>(_options?: SpeedCur
     },
     schema: import.meta.dev ? SpeedCurveOptions : undefined,
     scriptOptions: {
-      // Load on client hydration unless the user chose another trigger.
-      trigger: (options as unknown as SpeedCurveInput).scriptOptions?.trigger ?? 'client',
+      // Load on client hydration unless the user chose a later trigger.
+      trigger: resolveTrigger(options as unknown as SpeedCurveInput),
       use: () => ({ LUX: window.LUX! } as T),
       beforeInit: () => {
         if (!speedcurveLuxSnippet)

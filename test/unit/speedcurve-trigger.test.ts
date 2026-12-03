@@ -46,4 +46,9 @@ describe('useScriptSpeedCurve trigger', () => {
     useScriptSpeedCurve({ id: 'TEST_ID', scriptOptions: { trigger: consent } })
     expect(trigger()).toBe(consent)
   })
+
+  it('loads a server trigger on the client so the LUX config applies first', () => {
+    useScriptSpeedCurve({ id: 'TEST_ID', scriptOptions: { trigger: 'server' } })
+    expect(trigger()).toBe('client')
+  })
 })

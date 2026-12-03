@@ -44,7 +44,7 @@ export default defineNuxtConfig({
 
 - **Trigger: Client** The script loads during Nuxt hydration to keep Web Vitals metrics accurate.
 
-Set `scriptOptions.trigger` to load the script at a different time, for example behind a consent trigger.
+Set `scriptOptions.trigger` to load the script later, for example behind a consent trigger. A `server` trigger falls back to `client`, because the script would otherwise run before Nuxt registers `beforeSend`.
 
 The build environment selects the file: development builds use `script.debug.js`, while production builds use `script.js`. The `mode` option sets Vercel's `window.vam` runtime value; it does not change that file selection. The current `debug` mapping only forwards `debug: false` in development, so `debug: true` does not enable the debug script in a production build.
 

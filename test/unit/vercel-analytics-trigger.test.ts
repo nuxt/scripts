@@ -25,4 +25,8 @@ describe('vercel analytics trigger', () => {
     const consent = Promise.resolve()
     expect(trigger({ scriptOptions: { trigger: consent } })).toBe(consent)
   })
+
+  it('loads a server trigger on the client so beforeSend is registered first', () => {
+    expect(trigger({ scriptOptions: { trigger: 'server' } })).toBe('client')
+  })
 })

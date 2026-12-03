@@ -148,7 +148,8 @@ describe('script status hydration', { timeout: 120000 }, async () => {
     ...['vercel-analytics', 'speedcurve'].flatMap(script => [
       { script, trigger: '', inServerHtml: false },
       { script, trigger: 'client', inServerHtml: false },
-      { script, trigger: 'server', inServerHtml: true },
+      // `server` falls back to `client` so the client setup runs before the script.
+      { script, trigger: 'server', inServerHtml: false },
       { script, trigger: 'manual', inServerHtml: false },
     ]),
   ])('loads $script once with trigger "$trigger"', async ({ script, trigger, inServerHtml }) => {

@@ -1,4 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
+import { logger } from '../logger'
 import { useRegistryScript } from '../utils'
 import { VercelAnalyticsOptions } from './schemas'
 
@@ -82,12 +83,17 @@ export function useScriptVercelAnalytics<T extends VercelAnalyticsApi>(_options?
     if (import.meta.dev && options?.debug === false)
       scriptInput['data-debug'] = 'false'
 
+    // A `server` trigger would run the script before `clientInit`, skipping `beforeSend` and the mode.
+    const trigger = (options as VercelAnalyticsInput).scriptOptions?.trigger
+    if (import.meta.dev && trigger === 'server')
+      logger.warn('Vercel Analytics does not support `trigger: \'server\'`, loading on `client` instead so `beforeSend` applies to every event.')
+
     return {
       scriptInput,
       schema: import.meta.dev ? VercelAnalyticsOptions : undefined,
       scriptOptions: {
-        // Load on client hydration for accurate web vitals unless the user chose another trigger.
-        trigger: (options as VercelAnalyticsInput).scriptOptions?.trigger ?? 'client',
+        // Load on client hydration for accurate web vitals unless the user chose a later trigger.
+        trigger: trigger && trigger !== 'server' ? trigger : 'client',
         use: () => ({
           va: (...args: [string, unknown?]) => window.va?.(...args),
           track(name: string, properties?: Record<string, AllowedPropertyValues>) {
