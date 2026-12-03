@@ -143,4 +143,34 @@ describe('script status hydration', { timeout: 120000 }, async () => {
       await page.close()
     }
   })
+
+  it.each([
+    ...['vercel-analytics', 'speedcurve'].flatMap(script => [
+      { script, trigger: '', inServerHtml: false },
+      { script, trigger: 'client', inServerHtml: false },
+      { script, trigger: 'server', inServerHtml: true },
+      { script, trigger: 'manual', inServerHtml: false },
+    ]),
+  ])('loads $script once with trigger "$trigger"', async ({ script, trigger, inServerHtml }) => {
+    const path = `/${script}?trigger=${trigger}`
+    const selector = 'script[src^="/probe.js?analytics="]'
+    const html = await $fetch<string>(path)
+    expect(html.match(/src="\/probe\.js\?analytics=/g) ?? []).toHaveLength(inServerHtml ? 1 : 0)
+
+    const page = await createPage()
+    try {
+      await page.goto(url(path), { waitUntil: 'hydration' })
+      if (trigger === 'manual') {
+        expect(await page.textContent('#status')).toBe('awaitingLoad')
+        expect(await page.locator(selector).count()).toBe(0)
+        await page.getByRole('button', { name: 'Load script' }).click()
+      }
+      await page.waitForFunction(() => document.querySelector('#status')?.textContent === 'loaded')
+      expect(await page.locator(selector).count()).toBe(1)
+      expect(await page.evaluate(() => (window as Window & { __probeLoaded?: number }).__probeLoaded)).toBe(1)
+    }
+    finally {
+      await page.close()
+    }
+  })
 })
