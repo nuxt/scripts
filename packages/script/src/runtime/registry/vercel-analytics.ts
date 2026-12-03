@@ -86,8 +86,8 @@ export function useScriptVercelAnalytics<T extends VercelAnalyticsApi>(_options?
       scriptInput,
       schema: import.meta.dev ? VercelAnalyticsOptions : undefined,
       scriptOptions: {
-        // Load on client hydration for accurate web vitals
-        trigger: 'client',
+        // Load on client hydration for accurate web vitals unless the user chose another trigger.
+        trigger: (options as VercelAnalyticsInput).scriptOptions?.trigger ?? 'client',
         use: () => ({
           va: (...args: [string, unknown?]) => window.va?.(...args),
           track(name: string, properties?: Record<string, AllowedPropertyValues>) {
