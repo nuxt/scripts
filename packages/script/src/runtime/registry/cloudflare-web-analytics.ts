@@ -33,7 +33,7 @@ export function useScriptCloudflareWebAnalytics<T extends CloudflareWebAnalytics
   return useRegistryScript<T, typeof CloudflareWebAnalyticsOptions>('cloudflareWebAnalytics', options => ({
     scriptInput: {
       'src': 'https://static.cloudflareinsights.com/beacon.min.js',
-      'data-cf-beacon': JSON.stringify({ token: options.token, spa: options.spa || true }),
+      'data-cf-beacon': JSON.stringify({ token: options.token, spa: options.spa ?? true }),
       'crossorigin': false,
     },
     schema: import.meta.dev ? CloudflareWebAnalyticsOptions : undefined,

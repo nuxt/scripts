@@ -26,10 +26,6 @@ An HTTP 204 response from a Worker proxy does not prove that Cloudflare recorded
 
 Set `scriptOptions.trigger` to load the beacon at a different time. For example, use `server` to include the beacon in the initial HTML.
 
-::callout{type="warning"}
-The current runtime always enables SPA tracking, even though [Cloudflare documents `spa: false`](https://developers.cloudflare.com/web-analytics/get-started/web-analytics-spa/#disable-spa-analytics) as the switch for disabling it. Passing `spa: false` to this registry currently has no effect.
-::
-
 ## Loading in app.vue
 
 Register the beacon in `app.vue`:
