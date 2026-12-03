@@ -18,8 +18,11 @@ describe('matomo analytics', () => {
     delete (window as any)._paq
   })
 
-  it('falls back to site ID 1 when siteId is omitted', () => {
-    useScriptMatomoAnalytics({ matomoUrl: 'https://matomo.example.com', watch: false })
+  it.each([
+    { name: 'omitted', siteId: undefined },
+    { name: 'empty', siteId: '' },
+  ])('falls back to site ID 1 when siteId is $name', ({ siteId: value }) => {
+    useScriptMatomoAnalytics({ matomoUrl: 'https://matomo.example.com', siteId: value, watch: false })
     mocks.definition.clientInit()
     expect(siteId()).toEqual(['setSiteId', '1'])
   })
