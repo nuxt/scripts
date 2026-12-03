@@ -50,7 +50,7 @@ export default defineNuxtConfig({
 })
 ```
 
-For SpeedCurve, the registry `trigger` above is the marker that generates a global composable call. `useScriptSpeedCurve()`{lang="ts"} hard-codes the effective trigger to `client`, so `onNuxtReady`, manual, consent, and custom promise triggers in registry or composable options do not change its load timing.
+For SpeedCurve, the registry `trigger` above generates a global composable call and sets when `lux.js` loads. Without a trigger, `useScriptSpeedCurve()`{lang="ts"} loads it on the client.
 
 If `speedcurve` isn't registered, `useScriptSpeedCurve` builds with an empty primer fallback. If it's registered but `@speedcurve/lux` is missing, the build fails with an install hint. Pinning your own `@speedcurve/lux` version means you control when the primer snippet updates.
 

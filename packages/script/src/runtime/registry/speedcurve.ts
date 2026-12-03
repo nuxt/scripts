@@ -60,7 +60,8 @@ export function useScriptSpeedCurve<T extends SpeedCurveApi>(_options?: SpeedCur
     },
     schema: import.meta.dev ? SpeedCurveOptions : undefined,
     scriptOptions: {
-      trigger: 'client',
+      // Load on client hydration unless the user chose another trigger.
+      trigger: (options as unknown as SpeedCurveInput).scriptOptions?.trigger ?? 'client',
       use: () => ({ LUX: window.LUX! } as T),
       beforeInit: () => {
         if (!speedcurveLuxSnippet)
