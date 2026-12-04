@@ -22,4 +22,18 @@ describe('databuddy analytics', () => {
       trackSessions: true,
     })
   })
+
+  it('keeps a window.databuddyConfig the caller set in beforeInit', () => {
+    useScriptDatabuddyAnalytics({
+      clientId: 'demo-client',
+      scriptOptions: {
+        beforeInit: () => {
+          (window as any).databuddyConfig = { disabled: true }
+        },
+      },
+    })
+    const options = vi.mocked(useScript).mock.calls.at(-1)?.[1] as any
+    options.beforeInit()
+    expect((window as any).databuddyConfig).toEqual({ disabled: true, clientId: 'demo-client' })
+  })
 })

@@ -116,7 +116,7 @@ export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_op
               cfg.trackPerformance = options.trackPerformance
             if (options?.trackSessions)
               cfg.trackSessions = options.trackSessions
-            ;(window as any).databuddyConfig = cfg
+            ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...cfg }
           },
       scriptOptions: {
         use() {
