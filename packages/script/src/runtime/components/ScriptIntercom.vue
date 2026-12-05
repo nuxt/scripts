@@ -7,7 +7,7 @@ import { useScriptIntercom } from '../registry/intercom'
 
 const props = withDefaults(defineProps<{
   appId: string
-  apiBase?: string
+  apiBase?: 'https://api-iam.intercom.io' | 'https://api-iam.eu.intercom.io' | 'https://api-iam.au.intercom.io'
   name?: string
   email?: string
   userId?: string
@@ -42,8 +42,7 @@ const trigger = useScriptTriggerElement({ trigger: props.trigger, el: rootEl })
 const isReady = ref(false)
 const intercom = useScriptIntercom({
   app_id: props.appId,
-  // @ts-expect-error untyped
-  app_base: props.apiBase,
+  api_base: props.apiBase,
   name: props.name,
   email: props.email,
   user_id: props.userId,
