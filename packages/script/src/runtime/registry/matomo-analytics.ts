@@ -80,7 +80,7 @@ export function useScriptMatomoAnalytics<T extends MatomoAnalyticsApi>(_options?
             else if (normalizedCloudId) {
               _paq.push(['setTrackerUrl', withBase(`/matomo.php`, withHttps(normalizedCloudId))])
             }
-            _paq.push(['setSiteId', String(options?.siteId) || '1'])
+            _paq.push(['setSiteId', String(options?.siteId ?? '') || '1'])
             if (options?.watch !== false) {
               useScriptEventPage((payload) => {
                 window._paq.push(['setDocumentTitle', payload.title])
