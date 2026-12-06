@@ -23,6 +23,23 @@ describe('databuddy analytics', () => {
     })
   })
 
+  it('copies explicit tracking opt-outs into window.databuddyConfig', () => {
+    useScriptDatabuddyAnalytics({
+      clientId: 'demo-client',
+      trackScreenViews: false,
+      trackPerformance: false,
+      trackSessions: false,
+    })
+    const options = vi.mocked(useScript).mock.calls.at(-1)?.[1] as any
+    options.beforeInit()
+    expect((window as any).databuddyConfig).toEqual({
+      clientId: 'demo-client',
+      trackScreenViews: false,
+      trackPerformance: false,
+      trackSessions: false,
+    })
+  })
+
   it('keeps a window.databuddyConfig the caller set in beforeInit', () => {
     useScriptDatabuddyAnalytics({
       clientId: 'demo-client',

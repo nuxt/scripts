@@ -110,11 +110,12 @@ export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_op
               cfg.apiUrl = options.apiUrl
             if (options?.disabled)
               cfg.disabled = options.disabled
-            if (options?.trackScreenViews)
+            // Copy explicit `false` too: these default to enabled in the SDK, so a dropped opt-out turns tracking back on.
+            if (options?.trackScreenViews !== undefined)
               cfg.trackScreenViews = options.trackScreenViews
-            if (options?.trackPerformance)
+            if (options?.trackPerformance !== undefined)
               cfg.trackPerformance = options.trackPerformance
-            if (options?.trackSessions)
+            if (options?.trackSessions !== undefined)
               cfg.trackSessions = options.trackSessions
             ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...cfg }
           },
