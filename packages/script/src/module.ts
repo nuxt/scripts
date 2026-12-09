@@ -419,7 +419,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     const networkDispatcherAlias = '#nuxt-scripts/network-dispatcher'
     const nodeNetworkDispatcherPath = await resolvePath('./runtime/server/utils/network-dispatcher.node')
     const platformNetworkDispatcherPath = await resolvePath('./runtime/server/utils/network-dispatcher.platform')
-    nuxt.options.alias[networkDispatcherAlias] = nodeNetworkDispatcherPath
+    nuxt.options.alias = { [networkDispatcherAlias]: nodeNetworkDispatcherPath, ...nuxt.options.alias }
     nuxt.hook('nitro:init', (nitro) => {
       nitro.options.alias[networkDispatcherAlias] = nitro.options.node
         ? nodeNetworkDispatcherPath

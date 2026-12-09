@@ -74,6 +74,22 @@ describe('module setup without Nitro', () => {
     expect(warnings[0]).toContain(builderName)
   })
 
+  it('resolves the network dispatcher alias ahead of `#nuxt-scripts`', async () => {
+    nuxt = await loadNuxt({
+      cwd: rootDir,
+      overrides: {
+        server: { builder: 'vite' },
+        _prepare: true,
+        compatibilityDate: '2025-07-01',
+        modules: [nuxtScripts],
+      },
+    })
+
+    const id = '#nuxt-scripts/network-dispatcher'
+    const match = Object.entries(nuxt.options.alias).find(([find]) => id === find || id.startsWith(`${find}/`))
+    expect(match?.[1]).toMatch(/network-dispatcher\.node/)
+  })
+
   it('registers the Vercel Analytics dev sink as a portable handler', async () => {
     nuxt = await loadNuxt({
       cwd: rootDir,
