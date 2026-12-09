@@ -48,7 +48,6 @@ import {
   addTemplate,
   createResolver,
   defineNuxtModule,
-  getNitroVersion,
   hasNuxtModule,
 } from '@nuxt/kit'
 import { defu } from 'defu'
@@ -426,7 +425,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         ? nodeNetworkDispatcherPath
         : platformNetworkDispatcherPath
     })
-    setupNitroRuntimeCompatibility(nuxt)
+    const nitroVersion = setupNitroRuntimeCompatibility(nuxt)
     if (nuxt.options.dev) {
       await setupDevtools(nuxt, version, { standalone: config._standaloneDevtools })
       if (config._standaloneDevtools) {
@@ -530,10 +529,12 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ...nuxt.options.vite.define,
       __NUXT_SCRIPTS_DEBUG__: debugConst,
     }
-    nuxt.options.nitro ||= {}
-    nuxt.options.nitro.replace = {
-      ...nuxt.options.nitro.replace,
-      __NUXT_SCRIPTS_DEBUG__: debugConst,
+    if (nitroVersion) {
+      nuxt.options.nitro ||= {}
+      nuxt.options.nitro.replace = {
+        ...nuxt.options.nitro.replace,
+        __NUXT_SCRIPTS_DEBUG__: debugConst,
+      }
     }
 
     const scriptsBase = config.prefix || '/_scripts'
@@ -557,7 +558,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     if (nuxt.options.dev && config.registry?.vercelAnalytics) {
       addServerHandler({
         route: '/_vercel/insights/**',
-        handler: await resolvePath('./runtime/server/vercel-insights-sink'),
+        handler: { nuxt: await resolvePath('./runtime/server/vercel-insights-sink') },
       })
     }
 
@@ -892,7 +893,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         if (proxyDomains.length > 0) {
           addServerHandler({
             route: `${proxyPrefix}/**`,
-            handler: await resolvePath('./runtime/server/proxy-handler'),
+            handler: { nuxt: await resolvePath('./runtime/server/proxy-handler') },
           })
         }
         if (proxyConfiguredKeys.has('googleAnalytics')) {
@@ -990,6 +991,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // Register server handlers for enabled registry scripts
     const scriptsPrefix = config.prefix || '/_scripts'
     const enabledEndpoints: Record<string, boolean> = {}
+    const unsupportedEndpoints: string[] = []
     for (const script of scripts) {
       if (!script.serverHandlers?.length || !script.registryKey)
         continue
@@ -1000,13 +1002,19 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         continue
 
       enabledEndpoints[script.registryKey] = true
-      for (const handler of script.serverHandlers) {
-        const resolvedRoute = handler.route.replace('/_scripts', scriptsPrefix)
-        addServerHandler({
-          route: resolvedRoute,
-          handler: handler.handler,
-          middleware: handler.middleware,
-        })
+      // Registry handlers cache upstream responses with Nitro's `defineCachedFunction`.
+      if (nitroVersion) {
+        for (const handler of script.serverHandlers) {
+          const resolvedRoute = handler.route.replace('/_scripts', scriptsPrefix)
+          addServerHandler({
+            route: resolvedRoute,
+            handler: handler.handler,
+            middleware: handler.middleware,
+          })
+        }
+      }
+      else {
+        unsupportedEndpoints.push(script.registryKey)
       }
 
       // Script-specific runtimeConfig setup
@@ -1024,7 +1032,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // embed cache shares this bounded mount, including proxy-only registries
     // without dedicated server handlers. Preserve application-supplied mounts.
     const cacheDriver = await resolvePath('./runtime/server/utils/lru-cache-driver')
-    if (getNitroVersion(nuxt) === 3) {
+    if (nitroVersion === 3) {
       // Nitro v3 merges `kv` from `nitro.config.ts` under the inline Nuxt config, so a
       // default set here would replace an application mount declared there. Add it
       // once the options are resolved instead; mounts are read again at build time.
@@ -1032,8 +1040,14 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         ensureNuxtScriptsCacheStorage(nitro.options as any, cacheDriver, 3)
       })
     }
-    else {
+    else if (nitroVersion === 2) {
       ensureNuxtScriptsCacheStorage(nuxt.options.nitro as any, cacheDriver)
+    }
+
+    if (unsupportedEndpoints.length) {
+      const builder = nuxt.options.server?.builder
+      const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
+      logger.warn(`[nuxt-scripts] Server endpoints for ${unsupportedEndpoints.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
     }
 
     // Publish enabled endpoints to client for component opt-in checks
