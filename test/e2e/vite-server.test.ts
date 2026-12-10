@@ -16,6 +16,12 @@ describe('server builder without Nitro', () => {
     expect(html).toContain('<div id="status">awaitingLoad</div>')
   })
 
+  it('loads bundled scripts from their original URL', async () => {
+    const html = await $fetch<string>('/')
+    expect(html).toContain('src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"')
+    expect(html).not.toContain('/_scripts/assets/')
+  })
+
   // TODO: drop `.fails` once `@nuxt/vite-server` serves `nuxt` server handlers (https://github.com/nuxt/nuxt/pull/37480).
   it.fails('serves the proxy handler', async () => {
     const res = await fetch(url('/_scripts/p/not-a-real-alias/api/event'))

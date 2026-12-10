@@ -97,6 +97,37 @@ describe('nuxtScriptTransformer', () => {
     expect(code).toMatchInlineSnapshot(`"const instance = useScript({ defer: true, src: '/_scripts/assets/e3b0c44298fc1c14.js' }, )"`)
   })
 
+  it('keeps the original src when bundling is turned off', async () => {
+    const plain = await transform(
+      `const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', {
+      bundle: true,
+    })`,
+      { bundle: false },
+    )
+    expect(plain).toMatchInlineSnapshot(`"const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', )"`)
+
+    const registry = await transform(
+      `const instance = useScriptFathomAnalytics({ site: '123' })`,
+      {
+        bundle: false,
+        scripts: [
+          {
+            bundle: {
+              resolve() {
+                return 'https://cdn.usefathom.com/script.js'
+              },
+            },
+            import: {
+              name: 'useScriptFathomAnalytics',
+              from: '',
+            },
+          },
+        ],
+      },
+    )
+    expect(registry).toBeUndefined()
+  })
+
   it('dynamic src is not transformed', async () => {
     const code = await transform(
 

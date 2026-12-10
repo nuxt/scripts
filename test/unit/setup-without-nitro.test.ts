@@ -106,4 +106,23 @@ describe('module setup without Nitro', () => {
     const sink = nuxt.options.serverHandlers.find(handler => handler.route === '/_vercel/insights/**')
     expect(sink && (sink as any)[kServerApi]).toBe('nuxt')
   })
+
+  it.each([
+    ['a server builder without Nitro', { server: { builder: 'vite' } }, false],
+    ['a Nitro server builder', {}, true],
+  ])('registers the bundled script dev handler only with Nitro (%s)', async (_, config, registered) => {
+    nuxt = await loadNuxt({
+      cwd: rootDir,
+      overrides: {
+        ...config,
+        dev: true,
+        _prepare: true,
+        compatibilityDate: '2025-07-01',
+        modules: [nuxtScripts],
+      },
+    })
+
+    expect(nuxt.options.devServerHandlers.some(handler => handler.route === '/_scripts/assets')).toBe(registered)
+    expect(!!nuxt.options.routeRules?.['/_scripts/assets/**']).toBe(registered)
+  })
 })

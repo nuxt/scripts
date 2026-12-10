@@ -743,7 +743,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           },
         })
       }
-      const { renderedScript } = setupPublicAssetStrategy(assetsPrefix)
+      const renderedScript = nitroVersion ? setupPublicAssetStrategy(assetsPrefix).renderedScript : undefined
 
       // Build scriptByKey once, shared across capabilities resolution and proxy setup
       const scriptByKey = new Map<string, RegistryScript>()
@@ -974,6 +974,8 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
             moduleInstallPromises.set(module, () => installNuxtModule(module))
         },
         assetsBaseURL: assetsPrefix,
+        // Bundled scripts are published and served through Nitro.
+        bundle: !!nitroVersion,
         fallbackOnSrcOnBundleFail: config.assets?.fallbackOnSrcOnBundleFail,
         fetchOptions: config.assets?.fetchOptions,
         cacheMaxAge: config.assets?.cacheMaxAge,
