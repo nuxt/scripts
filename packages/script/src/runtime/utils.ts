@@ -83,7 +83,9 @@ export function requireRegistryEndpoint(componentName: string, registryKey: stri
   const endpoints = (useRuntimeConfig().public['nuxt-scripts'] as any)?.endpoints
   if (!endpoints?.[registryKey]) {
     throw createError({
-      message: `${componentName} requires \`scripts.registry.${registryKey}\` to be enabled in nuxt.config`,
+      message: endpoints?.[registryKey] === false
+        ? `${componentName} needs the \`${registryKey}\` server endpoint, which is not registered without Nitro. Pass an \`apiEndpoint\` prop to use your own.`
+        : `${componentName} requires \`scripts.registry.${registryKey}\` to be enabled in nuxt.config`,
       fatal: import.meta.dev,
     })
   }

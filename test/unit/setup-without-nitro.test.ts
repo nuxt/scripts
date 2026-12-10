@@ -67,6 +67,7 @@ describe('module setup without Nitro', () => {
     expect(handlers.map(handler => handler.route)).toContain('/_scripts/p/**')
     expect(handlers.map(handler => handler.route)).not.toContainEqual(expect.stringContaining('/embed/'))
     expect(handlers.map(handler => (handler as any)[kServerApi])).toEqual(handlers.map(() => 'nuxt'))
+    expect((nuxt.options.runtimeConfig.public['nuxt-scripts'] as any).endpoints).toEqual({ blueskyEmbed: false, xEmbed: false })
 
     const warnings = warn.mock.calls.map(([message]) => String(message)).filter(message => message.includes('need Nitro'))
     expect(warnings).toHaveLength(1)

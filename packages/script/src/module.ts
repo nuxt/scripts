@@ -1003,7 +1003,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       if (!isEnabled)
         continue
 
-      enabledEndpoints[script.registryKey] = true
+      enabledEndpoints[script.registryKey] = !!nitroVersion
       // Registry handlers cache upstream responses with Nitro's `defineCachedFunction`.
       if (nitroVersion) {
         for (const handler of script.serverHandlers) {
