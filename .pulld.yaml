@@ -18,9 +18,9 @@ systemProfile:
     - Increasing client runtime bundle size, adding runtime dependencies, or causing SSR hydration mismatches
     - Breaking script registry types, first-party bundling transforms, or Nitro compatibility across downstream Nuxt apps
   invariants:
-    - Server proxy and embed routes allowlist target domains, enforce public-network host checks, cap upstream body sizes and redirects, and strip fingerprint or auth headers
-    - Script loading honors configured triggers and consent state before loading or running third-party scripts
-    - Client runtime stays zero-dependency, tree-shakeable, and consistent across SSR and client hydration
+    - Server proxy and embed routes allowlist target domains, enforce public-network host checks, cap request body sizes, redirects, and embed response sizes, apply an idle timeout on streamed proxy responses, and strip fingerprint or auth headers
+    - Main-thread script loading honors configured triggers and consent state before loading or running third-party scripts
+    - Client runtime keeps dependencies minimal, stays tree-shakeable, and remains consistent across SSR and client hydration
     - Generated registry types and package builds stay synchronized with packages/script/src/registry.ts
 
 review:
