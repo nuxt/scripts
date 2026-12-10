@@ -1,11 +1,14 @@
 import type { AssetBundlerTransformerOptions } from '../../packages/script/src/plugins/transform'
+import type { RegistryScript } from '../../packages/script/src/runtime/types'
 import type { IntercomInput } from '~/src/runtime/registry/intercom'
 import type { NpmInput } from '~/src/runtime/registry/npm'
 import { $fetch } from 'ofetch'
 import { hash } from 'ohash'
 import { hasProtocol, joinURL, withBase } from 'ufo'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { logger } from '../../packages/script/src/logger'
 import { NuxtScriptBundleTransformer } from '../../packages/script/src/plugins/transform'
+import { registry } from '../../packages/script/src/registry'
 import { runTransform } from '../utils/unplugin'
 
 const ohash = (await vi.importActual<typeof import('ohash')>('ohash')).hash
@@ -95,6 +98,50 @@ describe('nuxtScriptTransformer', () => {
 
     )
     expect(code).toMatchInlineSnapshot(`"const instance = useScript({ defer: true, src: '/_scripts/assets/e3b0c44298fc1c14.js' }, )"`)
+  })
+
+  it('keeps the original src when bundling is turned off', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const plain = await transform(
+      `const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', {
+      bundle: true,
+    })`,
+      { bundle: false },
+    )
+    expect(plain).toMatchInlineSnapshot(`"const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', )"`)
+
+    const registry = await transform(
+      `const instance = useScriptFathomAnalytics({ site: '123' })`,
+      {
+        bundle: false,
+        scripts: [
+          {
+            bundle: {
+              resolve() {
+                return 'https://cdn.usefathom.com/script.js'
+              },
+            },
+            import: {
+              name: 'useScriptFathomAnalytics',
+              from: '',
+            },
+          },
+        ],
+      },
+    )
+    expect(registry).toBeUndefined()
+    const message = '[Nuxt Scripts: Bundle Transformer] Bundling needs Nitro, so scripts load from their original URLs.'
+    expect(warn.mock.calls).toEqual([[message], [message]])
+    warn.mockRestore()
+  })
+
+  it('leaves registry calls with runtime options alone when bundling is turned off', async () => {
+    const plausible = (await registry()).find(script => script.registryKey === 'plausibleAnalytics') as Required<RegistryScript>
+    const code = await transform(
+      `const instance = useScriptPlausibleAnalytics({ scriptId: config.public.plausibleId })`,
+      { bundle: false, scripts: [plausible] },
+    )
+    expect(code).toBeUndefined()
   })
 
   it('dynamic src is not transformed', async () => {

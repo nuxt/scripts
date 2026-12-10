@@ -1,6 +1,7 @@
 import type { Server } from 'node:http'
 import { createServer } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
+import { useServerHooks } from 'nuxt/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
@@ -24,9 +25,6 @@ vi.mock('#nuxt-scripts/nitro', () => ({
       privacy: false,
       debug: false,
     },
-  }),
-  useNitroApp: () => ({
-    hooks: { callHook: async () => {} },
   }),
 }))
 
@@ -96,6 +94,18 @@ describe('proxy handler - path aliases (#814)', () => {
     const res = await get('/_scripts/p/a1b2c3d4/api/send?x=1')
     expect(res.status).toBe(200)
     expect(lastTargetUrl).toBe('https://analytics.internal.example.com/api/send?x=1')
+  })
+
+  it('emits the proxy hook with the resolved upstream URL', async () => {
+    const hook = vi.fn()
+    const unhook = (useServerHooks().hook as (name: string, handler: (ctx: unknown) => void) => () => void)('nuxt-scripts:proxy', hook)
+    await get('/_scripts/p/a1b2c3d4/api/send?x=1')
+    unhook()
+    expect(hook).toHaveBeenCalledOnce()
+    expect(hook).toHaveBeenCalledWith(expect.objectContaining({
+      method: 'GET',
+      targetUrl: 'https://analytics.internal.example.com/api/send?x=1',
+    }))
   })
 
   it('preserves the query on an aliased request to the upstream root', async () => {

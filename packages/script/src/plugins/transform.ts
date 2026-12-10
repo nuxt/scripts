@@ -82,6 +82,11 @@ export interface AssetBundlerTransformerOptions {
   proxyPrefix?: string
   /** Map of real third-party domain → path alias, used to hide hostnames in proxy URLs. */
   domainAliases?: Record<string, string>
+  /**
+   * Set to `false` without Nitro, which serves the bundled scripts. Every script then keeps its original URL.
+   * @default true
+   */
+  bundle?: boolean
   fallbackOnSrcOnBundleFail?: boolean
   fetchOptions?: FetchOptions
   cacheMaxAge?: number
@@ -238,6 +243,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
   const nuxt = options.nuxt ?? useNuxt()
   const { renderedScript = new Map() } = options
   const cacheDir = join(nuxt.options.buildDir, 'cache', 'scripts')
+  let warnedBundleUnavailable = false
 
   // done after all transformation is done
   // copy all scripts to build
@@ -362,7 +368,14 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // Merge registry config with function arguments (function args take precedence)
                   const mergedOptions = { ...registryConfig, ...fnArg0 }
 
-                  src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
+                  try {
+                    src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
+                  }
+                  catch (error) {
+                    if (options.bundle !== false)
+                      throw error
+                    return
+                  }
                   // not supported
                   if (src === false)
                     return
@@ -479,6 +492,13 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                       (p: any) => p.type === 'Property' && p.key?.name === 'proxy' && p.value.type === 'Literal',
                     )
                     firstPartyOptOut = firstArgProp?.value.value === false
+                  }
+                  if (canBundle && options.bundle === false) {
+                    canBundle = false
+                    if (!warnedBundleUnavailable) {
+                      warnedBundleUnavailable = true
+                      logger.warn('[Nuxt Scripts: Bundle Transformer] Bundling needs Nitro, so scripts load from their original URLs.')
+                    }
                   }
                   if (canBundle) {
                     const { url: _url, filename } = normalizeScriptData(src, options.assetsBaseURL)

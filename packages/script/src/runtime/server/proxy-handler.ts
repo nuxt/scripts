@@ -1,7 +1,6 @@
 import type { RequestEvent } from 'nuxt/server'
 import type { ProxyPrivacyInput, ResolvedProxyPrivacy } from './utils/privacy'
-import { createError, defineEventHandler, getQuery, getRequestHeaders, getRequestIP, setResponseStatus, useRuntimeConfig } from 'nuxt/server'
-import { useNitroApp } from '#nuxt-scripts/nitro'
+import { createError, defineEventHandler, getQuery, getRequestHeaders, getRequestIP, setResponseStatus, useRuntimeConfig, useServerHooks } from 'nuxt/server'
 import { matchDomain } from './utils/match-domain'
 import { closePublicNetworkDispatcher, createPublicNetworkDispatcher, isPrivateNetworkResolutionError, isPublicNetworkHostname } from './utils/network-host'
 import {
@@ -612,8 +611,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Emit hook for E2E testing — allows capturing before/after data
-  const nitro = useNitroApp()
-  await (nitro.hooks?.callHook as ((name: string, ctx: any) => Promise<void>) | undefined)?.('nuxt-scripts:proxy', {
+  await (useServerHooks().callHook as (name: string, ctx: any) => Promise<void> | void)('nuxt-scripts:proxy', {
     timestamp: Date.now(),
     path,
     targetUrl: targetUrl.href,
