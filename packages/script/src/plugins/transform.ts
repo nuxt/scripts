@@ -368,7 +368,14 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // Merge registry config with function arguments (function args take precedence)
                   const mergedOptions = { ...registryConfig, ...fnArg0 }
 
-                  src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
+                  try {
+                    src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
+                  }
+                  catch (error) {
+                    if (options.bundle !== false)
+                      throw error
+                    return
+                  }
                   // not supported
                   if (src === false)
                     return
