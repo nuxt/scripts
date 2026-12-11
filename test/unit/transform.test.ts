@@ -301,6 +301,41 @@ describe('nuxtScriptTransformer', () => {
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()
     })
+
+    it('does not warn in dev when the call turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts, { bundle: false })`)).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    describe('with an active proxy', () => {
+      const proxied = {
+        scripts: [{ ...scripts[0], proxy: true }] as any as Required<RegistryScript>[],
+        proxyConfiguredKeys: new Set(['googleAnalytics']),
+        proxyConfigs: { googleAnalytics: { domains: ['www.googletagmanager.com'] } } as any,
+        proxyPrefix: '/_scripts/p',
+      }
+
+      it('fails the build with a clear error', async () => {
+        await expect(transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, registryConfig }))
+          .rejects
+          .toThrow('`useScriptGoogleAnalytics()` options are not an inline object. The `googleAnalytics` proxy rewrites the script at build time, so it needs inline options.')
+      })
+
+      it.each([
+        ['the registry config turns bundling off', `useScriptGoogleAnalytics(opts)`, { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } }],
+        ['the call turns bundling off', `useScriptGoogleAnalytics(opts, { bundle: false })`, registryConfig],
+        ['the call turns the proxy off', `useScriptGoogleAnalytics(opts, { proxy: false })`, registryConfig],
+      ])('skips bundling when %s', async (_, code, config) => {
+        expect(await transform(code, { ...proxied, registryConfig: config })).toBeUndefined()
+      })
+
+      it('skips calls the registry config cannot resolve', async () => {
+        const unresolved = [{ ...proxied.scripts[0], bundle: { resolve: () => false } }] as any as Required<RegistryScript>[]
+        expect(await transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, scripts: unresolved })).toBeUndefined()
+      })
+    })
   })
 
   describe('bundle property removal', () => {
