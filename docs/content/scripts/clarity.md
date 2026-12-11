@@ -43,4 +43,4 @@ function acceptAnalytics() {
 </script>
 ```
 
-To clear Clarity cookies and stop tracking, call `consent.set(false)`{lang="ts"}.
+To erase Clarity cookies and start a new session, call `consent.set(false)`{lang="ts"}. Clarity sets no cookies until the user grants consent again.

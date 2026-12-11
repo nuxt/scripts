@@ -39,4 +39,13 @@ describe('clarity consent', () => {
     consent.set(true)
     expect(window.clarity.q).toEqual([['consentv2', denied], ['consent', true]])
   })
+
+  it('keeps a no-value consent.set() on the v1 grant call', () => {
+    const { consent } = useScriptClarity({ id: 'abcdefghij' })
+    mocks.definition.clientInit()
+    // JavaScript callers can omit the value; Clarity's v1 `consent()` treats that as a grant.
+    const set = consent.set as (value?: boolean) => void
+    set()
+    expect(window.clarity.q).toEqual([['consent', undefined]])
+  })
 })
