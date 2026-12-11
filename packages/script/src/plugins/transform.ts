@@ -244,6 +244,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
   const { renderedScript = new Map() } = options
   const cacheDir = join(nuxt.options.buildDir, 'cache', 'scripts')
   let warnedBundleUnavailable = false
+  const warnedNonLiteralOptions = new Set<string>()
 
   // done after all transformation is done
   // copy all scripts to build
@@ -381,6 +382,29 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     return
                   if (!src && registryNode.src)
                     src = registryNode.src
+                }
+
+                // Options passed as a variable, member or spread are runtime values. The
+                // call cannot be rewritten from them, so it loads from its original URL.
+                if (src && node.arguments[0] && node.arguments[0].type !== 'ObjectExpression') {
+                  const callOption = (key: string) => node.arguments[1]?.type === 'ObjectExpression'
+                    ? node.arguments[1].properties.find(
+                      (p: any) => p.type === 'Property' && (p.key?.name === key || p.key?.value === key) && p.value.type === 'Literal',
+                    )?.value.value
+                    : undefined
+                  const bundleValue = callOption('bundle') ?? registryConfig.scriptOptions?.bundle
+                  if (options.bundle === false || (bundleValue !== undefined && bundleValue !== true && bundleValue !== 'force' && String(bundleValue) !== 'true'))
+                    return
+                  // An active proxy depends on the rewritten script. Loading the original
+                  // script would send collection requests directly to the vendor.
+                  const proxyConfigKey = registryNode.proxy ? (typeof registryNode.proxy === 'string' ? registryNode.proxy : registryKey) : undefined
+                  if (callOption('proxy') !== false && proxyConfigKey && options.proxyConfiguredKeys?.has(registryKey) && options.proxyConfigs?.[proxyConfigKey])
+                    throw new Error(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object. The \`${registryKey}\` proxy rewrites the script at build time, so it needs inline options. Pass the options as an inline object.`)
+                  if (nuxt.options.dev && !warnedNonLiteralOptions.has(fnName)) {
+                    warnedNonLiteralOptions.add(fnName)
+                    logger.warn(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.`)
+                  }
+                  return
                 }
               }
 
