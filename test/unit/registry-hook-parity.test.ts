@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { loadNuxt } from 'nuxt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '../../packages/script/src/logger'
-import nuxtScripts, { replaceRegistryScriptsByKey, resolveEnvDefaults } from '../../packages/script/src/module'
+import nuxtScripts, { resolveEnvDefaults } from '../../packages/script/src/module'
 import { ClarityOptions, FathomAnalyticsOptions } from '../../packages/script/src/runtime/registry/schemas'
 
 // A vendor module registers this entry through the `scripts:registry` hook.
@@ -121,71 +121,16 @@ describe('scripts:registry hook entries', () => {
     expect(warnings()).toContainEqual(expect.stringContaining('does not match any option on `communityAnalytics`'))
   })
 
-  it('replaces a core entry that has the same registryKey', async () => {
+  it('keeps the core entry when a hook entry reuses its registryKey', async () => {
     const nuxt = await load([dropInFathom], { fathomAnalytics: { trigger: 'onNuxtReady' } })
 
     const plugin = nuxt.options.build.templates.find(template => template.filename?.endsWith('nuxt-scripts/plugin.mjs'))
     const contents = await plugin!.getContents!({ nuxt, app: {} as any, options: {} })
-    expect(contents).toContain('from \'/vendor/fathom\'')
-    // The replacement schema applies, not the core one.
-    expect(warnings()).toContainEqual(expect.stringContaining('registry.fathomAnalytics: missing required field \'id\''))
-    expect(warnings()).not.toContainEqual(expect.stringContaining('missing required field \'site\''))
-  })
-})
-
-describe('scripts:registry core replacements', () => {
-  let rootDir: string
-  let nuxt: Nuxt | undefined
-
-  beforeEach(async () => {
-    rootDir = await mkdtemp(join(tmpdir(), 'nuxt-scripts-hook-replace-'))
-    vi.spyOn(logger, 'warn').mockImplementation(() => {})
-  })
-
-  afterEach(async () => {
-    await nuxt?.close()
-    nuxt = undefined
-    await rm(rootDir, { recursive: true, force: true })
-    vi.restoreAllMocks()
-  })
-
-  async function loadWithReplacement(replacement: RegistryScript, registry: Record<string, any> = { fathomAnalytics: { trigger: 'onNuxtReady' } }) {
-    nuxt = await loadNuxt({
-      cwd: rootDir,
-      overrides: {
-        _prepare: true,
-        compatibilityDate: '2025-07-01',
-        modules: [nuxtScripts],
-        hooks: {
-          'scripts:registry': (scripts: RegistryScript[]) => {
-            scripts.push({ ...replacement })
-          },
-        } as any,
-        scripts: { registry },
-      },
-    })
-    return nuxt
-  }
-
-  it('uses the envDefaults of the replacement', async () => {
-    const nuxt = await loadWithReplacement({
-      registryKey: 'fathomAnalytics',
-      import: { name: 'useScriptFathomAnalytics', from: '/vendor/fathom' },
-      envDefaults: { site: 'vendor-default' },
-    })
-
-    expect((nuxt.options.runtimeConfig.public.scripts as any).fathomAnalytics.site).toBe('vendor-default')
-  })
-
-  it('keeps core proxy aliases when the replacement has no proxy', async () => {
-    // googleAdsense proxies through the googleAnalytics proxy definition.
-    const nuxt = await loadWithReplacement({
-      registryKey: 'googleAnalytics',
-      import: { name: 'useScriptGoogleAnalytics', from: '/vendor/google-analytics' },
-    }, { googleAnalytics: {}, googleAdsense: { client: 'ca-pub-1', proxy: true } })
-
-    const domainPrivacy = (nuxt.options.runtimeConfig['nuxt-scripts-proxy'] as any)?.domainPrivacy
-    expect(Object.keys(domainPrivacy || {})).toContain('www.google-analytics.com')
+    expect(contents).toContain('import { useScriptFathomAnalytics }')
+    expect(contents).not.toContain('from \'/vendor/fathom\'')
+    // The core schema applies, not the schema of the hook entry.
+    expect(warnings()).toContainEqual(expect.stringContaining('registry.fathomAnalytics: missing required field \'site\''))
+    expect(warnings()).not.toContainEqual(expect.stringContaining('missing required field \'id\''))
   })
 })
 
@@ -199,44 +144,5 @@ describe('resolveEnvDefaults', () => {
   it('treats an empty env var as unset', () => {
     expect(resolveEnvDefaults('communityAnalytics', { siteId: 'x' }, { NUXT_PUBLIC_SCRIPTS_COMMUNITY_ANALYTICS_SITE_ID: '' }))
       .toEqual({ siteId: 'x' })
-  })
-})
-
-describe('replaceRegistryScriptsByKey', () => {
-  const key = (k: string) => k as RegistryScript['registryKey']
-  const coreA: RegistryScript = { registryKey: key('a'), label: 'core a' }
-  const coreB: RegistryScript = { registryKey: key('b'), label: 'core b' }
-  const keyless: RegistryScript = { label: 'no key' }
-
-  it('keeps core entries that no hook entry replaces', () => {
-    expect(replaceRegistryScriptsByKey([coreA, coreB, keyless], [coreA, coreB])).toEqual([coreA, coreB, keyless])
-  })
-
-  it('replaces a core entry with a hook entry that has the same key', () => {
-    const vendorA: RegistryScript = { registryKey: key('a'), label: 'vendor a' }
-    expect(replaceRegistryScriptsByKey([coreA, coreB, vendorA], [coreA, coreB])).toEqual([coreB, vendorA])
-  })
-
-  it('keeps the replacement when a hook inserts it before the core entry', () => {
-    const vendorA: RegistryScript = { registryKey: key('a'), label: 'vendor a' }
-    expect(replaceRegistryScriptsByKey([vendorA, coreA, coreB], [coreA, coreB])).toEqual([vendorA, coreB])
-  })
-
-  it('keeps the last hook entry when hooks add one key twice', () => {
-    const first: RegistryScript = { registryKey: key('c'), label: 'first' }
-    const second: RegistryScript = { registryKey: key('c'), label: 'second' }
-    expect(replaceRegistryScriptsByKey([coreA, first, second], [coreA])).toEqual([coreA, second])
-  })
-
-  it('keeps one position when a hook pushes the same entry twice', () => {
-    const vendor: RegistryScript = { registryKey: key('d'), label: 'vendor d' }
-    expect(replaceRegistryScriptsByKey([coreA, vendor, vendor], [coreA])).toEqual([coreA, vendor])
-  })
-
-  it('keeps a core entry that a hook mutates in place', () => {
-    const core: RegistryScript = { registryKey: key('a'), label: 'core a' }
-    const hooked = [core]
-    hooked[0]!.label = 'patched'
-    expect(replaceRegistryScriptsByKey(hooked, [core])).toEqual([{ registryKey: 'a', label: 'patched' }])
   })
 })
