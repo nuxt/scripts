@@ -97,6 +97,15 @@ export default defineEventHandler(async (event) => {
     })
   })
 
+  // A deleted or protected post returns a TweetTombstone or an empty object.
+  // Neither has a user, so both read as a missing tweet.
+  if (!tweetRaw?.user) {
+    throw createError({
+      status: 404,
+      statusText: 'Tweet not found',
+    })
+  }
+
   // Rewrite raw CDN image URLs through the allowlisted image proxy. Clone first because the cached tweet
   // is a shared reference under the memory driver and mutation would corrupt
   // subsequent cache hits.
