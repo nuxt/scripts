@@ -78,6 +78,10 @@ export default defineNuxtConfig({
   scripts: {
     debug: true,
     _standaloneDevtools: true,
+    // Demo IDs can stop existing upstream. Load from the vendor URL then, instead of failing the build.
+    assets: {
+      fallbackOnSrcOnBundleFail: true,
+    },
     registry: {
       // v1 flat config syntax: presence = infrastructure, trigger = auto-load
       // Scripts without `trigger` are composable-driven (load when composable is called)
