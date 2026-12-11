@@ -15,6 +15,7 @@ import { defu } from 'defu'
 import { computed, onBeforeUnmount, onMounted, ref, resolveComponent, shallowRef } from 'vue'
 import { useScriptTriggerElement } from '../composables/useScriptTriggerElement'
 import { useScriptPayPal } from '../registry/paypal'
+import { scriptRuntimeConfig } from '../utils'
 
 const props = withDefaults(defineProps<{
   /**
@@ -59,7 +60,6 @@ const props = withDefaults(defineProps<{
   paypalScriptOptions?: Partial<PayPalInput>
 }>(), {
   trigger: 'visible',
-  clientId: 'test',
   paypalScriptOptions: () => ({}),
   messagesOptions: () => ({}),
 })
@@ -84,9 +84,16 @@ const failed = ref(false)
 const messagesSession = shallowRef<PayPalMessagesSession>()
 let disposed = false
 
+// Props win over the registry config (`NUXT_PUBLIC_SCRIPTS_PAYPAL_CLIENT_ID`).
+const registryConfig = scriptRuntimeConfig('paypal') as Partial<PayPalInput> | undefined
+const clientToken = props.clientToken || (props.clientId ? undefined : registryConfig?.clientToken)
+const auth = clientToken
+  ? { clientToken }
+  : { clientId: props.clientId || registryConfig?.clientId }
+
 const trigger = useScriptTriggerElement({ trigger: props.trigger, el: rootEl })
 const { onLoaded, status } = useScriptPayPal({
-  ...(props.clientToken ? { clientToken: props.clientToken } : { clientId: props.clientId }),
+  ...auth,
   ...props.paypalScriptOptions,
   scriptOptions: {
     ...props.paypalScriptOptions.scriptOptions,
@@ -101,9 +108,7 @@ onMounted(() => {
 
     const components: Components[] = ['paypal-messages']
     const instanceOptions = {
-      ...(props.clientToken
-        ? { clientToken: props.clientToken }
-        : { clientId: props.clientId }),
+      ...auth,
       components,
       ...(props.pageType && { pageType: props.pageType }),
       ...(props.locale && { locale: props.locale }),
