@@ -349,3 +349,22 @@ describe('upstream cache keys', () => {
     expect(rawFetchMock).toHaveBeenLastCalledWith('https://cdn.example.com/final', expect.objectContaining({ redirect: 'manual' }))
   })
 })
+
+describe('upstream cache revalidation', () => {
+  it('serves expired JSON entries stale while they revalidate by default', () => {
+    createCachedJsonFetch('profile', 60, url => url, {
+      allowUrl: url => url.hostname === 'public.api.bsky.app',
+    })
+
+    expect(cacheDefinitions[0]).toMatchObject({ swr: true })
+  })
+
+  it('makes expired JSON entries wait for the refresh when stale-while-revalidate is off', () => {
+    createCachedJsonFetch('tweet', 60, url => url, {
+      allowUrl: url => url.hostname === 'cdn.syndication.twimg.com',
+      staleWhileRevalidate: false,
+    })
+
+    expect(cacheDefinitions[0]).toMatchObject({ swr: false })
+  })
+})

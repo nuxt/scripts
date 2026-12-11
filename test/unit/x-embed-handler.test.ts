@@ -1,12 +1,13 @@
 import type { Server } from 'node:http'
 import { createServer } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
 
-// Like Nitro with swr: an expired entry is served stale while it revalidates,
-// and a failed revalidation keeps the stale entry.
+// Like Nitro: a fresh entry is served from the store. With swr, an expired
+// entry is served stale while it revalidates, and a failed revalidation keeps
+// it. Without swr, an expired entry waits for the refresh and its error.
 vi.mock('#nuxt-scripts/nitro', () => ({
   defineCachedFunction: (handler: (...args: any[]) => any, options: any) => {
     const store = new Map<string, { value: unknown, expires: number }>()
@@ -20,11 +21,15 @@ vi.mock('#nuxt-scripts/nitro', () => ({
       }
       if (!entry)
         return refresh()
-      if (Date.now() >= entry.expires) {
-        await refresh().catch(() => {
-          // Nitro logs a failed revalidation and keeps serving the stale entry.
-        })
+      if (Date.now() < entry.expires)
+        return entry.value
+      if (options.swr === false) {
+        store.delete(key)
+        return refresh()
       }
+      await refresh().catch(() => {
+        // Nitro logs a failed revalidation and keeps serving the stale entry.
+      })
       return entry.value
     }
   },
@@ -37,7 +42,7 @@ vi.mock('ofetch', () => ({
 
 const xEmbedHandler = (await import('../../packages/script/src/runtime/server/x-embed')).default
 
-function syndicationJson(body: unknown) {
+function syndicationJson(body: unknown, status = 200) {
   return {
     _data: new ReadableStream<Uint8Array>({
       start(controller) {
@@ -46,8 +51,13 @@ function syndicationJson(body: unknown) {
       },
     }),
     headers: new Headers({ 'content-type': 'application/json' }),
-    status: 200,
+    status,
   }
+}
+
+function advanceClock(ms: number) {
+  const now = Date.now()
+  vi.spyOn(Date, 'now').mockReturnValue(now + ms)
 }
 
 // Shape returned by the syndication API for a deleted or protected post.
@@ -82,6 +92,10 @@ describe('x embed handler', () => {
     rawFetchMock.mockReset()
   })
 
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   afterAll(async () => {
     await new Promise<void>(resolve => server.close(() => resolve()))
   })
@@ -114,10 +128,34 @@ describe('x embed handler', () => {
     rawFetchMock.mockResolvedValue(syndicationJson(TWEET))
     expect((await requestTweet('23')).status).toBe(200)
 
-    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60 * 1000)
+    advanceClock(11 * 60 * 1000)
     rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
-    await requestTweet('23')
     expect((await requestTweet('23')).status).toBe(404)
-    vi.restoreAllMocks()
+  })
+
+  it('stops serving a cached tweet once upstream answers 404', async () => {
+    rawFetchMock.mockResolvedValue(syndicationJson(TWEET))
+    expect((await requestTweet('24')).status).toBe(200)
+
+    advanceClock(11 * 60 * 1000)
+    rawFetchMock.mockResolvedValue(syndicationJson({}, 404))
+    expect((await requestTweet('24')).status).toBe(404)
+  })
+
+  it('serves the tweet once a tombstoned post becomes public again', async () => {
+    rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
+    expect((await requestTweet('25')).status).toBe(404)
+
+    // Past the short replay of a missing tweet, well inside the 10 minute tweet cache.
+    advanceClock(2 * 60 * 1000)
+    rawFetchMock.mockResolvedValue(syndicationJson(TWEET))
+    expect((await requestTweet('25')).status).toBe(200)
+  })
+
+  it('keeps answering 404 while a missing tweet is replayed', async () => {
+    rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
+    expect((await requestTweet('26')).status).toBe(404)
+    expect((await requestTweet('26')).status).toBe(404)
+    expect(rawFetchMock).toHaveBeenCalledOnce()
   })
 })
