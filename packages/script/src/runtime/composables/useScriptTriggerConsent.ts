@@ -41,7 +41,7 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
       watch(options.consent, (_val) => {
         const val = toValue(_val)
         consented.value = Boolean(val)
-      }, { immediate: true })
+      }, { immediate: true, flush: 'sync' })
     }
     // check for boolean primitive
     else if (typeof options?.consent === 'boolean') {
@@ -61,6 +61,7 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
 
   const promise = new Promise<void>((_resolve) => {
     // A post-consent trigger may finish after consent was revoked; only release the load while consent holds.
+    // Both watchers flush synchronously so `consented` is current when a trigger finishes.
     const resolve = () => {
       if (consented.value)
         _resolve()
@@ -96,7 +97,7 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
       }
       // Revoking before the post-consent trigger finishes cancels the load. Once resolved, a promise
       // cannot be rejected, so consumers should watch `consented` to react to later revocation.
-    }, { immediate: true })
+    }, { immediate: true, flush: 'sync' })
   }) as UseConsentScriptTriggerApi
 
   // we augment the promise with a consent API
