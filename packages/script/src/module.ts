@@ -902,7 +902,17 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // plugin, auto-injected endpoints) so collection requests keep their original
       // third-party URLs and work on static hosting.
       if (proxyConfiguredKeys.size && !staticProxyTarget) {
-        const builtConfigs = buildProxyConfigsFromRegistry(registryScripts, scriptByKey)
+        // A replaced core entry still backs proxy aliases to its key (googleAdsense
+        // uses the googleAnalytics proxy), unless the replacement brings its own proxy.
+        const proxySources = [...registryScripts]
+        const proxySourceByKey = new Map(scriptByKey)
+        for (const script of scripts) {
+          if (!script.registryKey || !script.proxy || proxySourceByKey.get(script.registryKey)?.proxy)
+            continue
+          proxySources.push(script)
+          proxySourceByKey.set(script.registryKey, script)
+        }
+        const builtConfigs = buildProxyConfigsFromRegistry(proxySources, proxySourceByKey)
         Object.assign(proxyConfigs, builtConfigs)
 
         const domainPrivacy: Record<string, ProxyPrivacyInput> = {}

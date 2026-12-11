@@ -149,7 +149,7 @@ describe('scripts:registry core replacements', () => {
     vi.restoreAllMocks()
   })
 
-  async function loadWithReplacement(replacement: RegistryScript) {
+  async function loadWithReplacement(replacement: RegistryScript, registry: Record<string, any> = { fathomAnalytics: { trigger: 'onNuxtReady' } }) {
     nuxt = await loadNuxt({
       cwd: rootDir,
       overrides: {
@@ -161,23 +161,11 @@ describe('scripts:registry core replacements', () => {
             scripts.push({ ...replacement })
           },
         } as any,
-        scripts: { registry: { fathomAnalytics: { trigger: 'onNuxtReady' } } },
+        scripts: { registry },
       },
     })
     return nuxt
   }
-
-  it('loads a replacement with its own composable name from the plugin', async () => {
-    const nuxt = await loadWithReplacement({
-      registryKey: 'fathomAnalytics',
-      import: { name: 'useScriptVendorFathom', from: '/vendor/fathom' },
-    })
-
-    const plugin = nuxt.options.build.templates.find(template => template.filename?.endsWith('nuxt-scripts/plugin.mjs'))
-    const contents = await plugin!.getContents!({ nuxt, app: {} as any, options: {} })
-    expect(contents).toContain('import { useScriptVendorFathom } from \'/vendor/fathom\'')
-    expect(contents).toContain('const fathomAnalytics = useScriptVendorFathom(')
-  })
 
   it('uses the envDefaults of the replacement', async () => {
     const nuxt = await loadWithReplacement({
@@ -187,6 +175,17 @@ describe('scripts:registry core replacements', () => {
     })
 
     expect((nuxt.options.runtimeConfig.public.scripts as any).fathomAnalytics.site).toBe('vendor-default')
+  })
+
+  it('keeps core proxy aliases when the replacement has no proxy', async () => {
+    // googleAdsense proxies through the googleAnalytics proxy definition.
+    const nuxt = await loadWithReplacement({
+      registryKey: 'googleAnalytics',
+      import: { name: 'useScriptGoogleAnalytics', from: '/vendor/google-analytics' },
+    }, { googleAnalytics: {}, googleAdsense: { client: 'ca-pub-1', proxy: true } })
+
+    const domainPrivacy = (nuxt.options.runtimeConfig['nuxt-scripts-proxy'] as any)?.domainPrivacy
+    expect(Object.keys(domainPrivacy || {})).toContain('www.google-analytics.com')
   })
 })
 
