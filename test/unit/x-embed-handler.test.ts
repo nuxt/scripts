@@ -20,8 +20,11 @@ vi.mock('#nuxt-scripts/nitro', () => ({
       }
       if (!entry)
         return refresh()
-      if (Date.now() >= entry.expires)
-        await refresh().catch(() => {})
+      if (Date.now() >= entry.expires) {
+        await refresh().catch(() => {
+          // Nitro logs a failed revalidation and keeps serving the stale entry.
+        })
+      }
       return entry.value
     }
   },
