@@ -35,7 +35,7 @@ declare global {
     CRISP_WEBSITE_ID: string
     CRISP_RUNTIME_CONFIG?: { locale?: string }
     CRISP_COOKIE_DOMAIN?: string
-    CRISP_COOKIE_EXPIRATION?: number
+    CRISP_COOKIE_EXPIRE?: number
     CRISP_TOKEN_ID?: string
     $crisp: CrispApi
   }
@@ -92,7 +92,7 @@ export function useScriptCrisp<T extends CrispApi>(_options?: CrispInput) {
           if (options.cookieDomain)
             window.CRISP_COOKIE_DOMAIN = options.cookieDomain
           if (options.cookieExpiry)
-            window.CRISP_COOKIE_EXPIRATION = options.cookieExpiry
+            window.CRISP_COOKIE_EXPIRE = options.cookieExpiry
           if (options.tokenId)
             window.CRISP_TOKEN_ID = options.tokenId
         },
