@@ -19,8 +19,14 @@ describe('google tag manager data layer name', () => {
   })
 
   it.each([
-    ['dataLayer', { dataLayer: 'myLayer' }],
-    ['l', { l: 'myLayer' }],
+    [
+      'dataLayer',
+      { dataLayer: 'myLayer' },
+    ],
+    [
+      'l',
+      { l: 'myLayer' },
+    ],
   ])('passes a data layer renamed through %s to gtm.js as l', (_option, rename) => {
     useScriptGoogleTagManager({ id: 'GTM-XXXX', ...rename })
     const src = new URL(mocks.definition.scriptInput.src)

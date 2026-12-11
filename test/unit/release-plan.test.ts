@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { planPromotion, planRelease } from '../../scripts/release-plan'
 
-const versions = ['2.0.0-beta.16', '2.0.0-beta.16', '2.0.0-beta.16', '2.0.0-beta.16']
+const versions = [
+  '2.0.0-beta.16',
+  '2.0.0-beta.16',
+  '2.0.0-beta.16',
+  '2.0.0-beta.16',
+]
 
 describe('release planning', () => {
   it('releases an aligned version change after main CI', () => {
@@ -17,7 +22,10 @@ describe('release planning', () => {
   })
 
   it('rejects mismatched workspace versions', () => {
-    expect(planRelease([...versions.slice(0, 3), '2.0.0-beta.15'], { _tag: 'Merge', previousVersion: '2.0.0-beta.15' })).toEqual({
+    expect(planRelease([
+      ...versions.slice(0, 3),
+      '2.0.0-beta.15',
+    ], { _tag: 'Merge', previousVersion: '2.0.0-beta.15' })).toEqual({
       _tag: 'Err',
       message: 'All package versions must match before release.',
     })
@@ -30,7 +38,12 @@ describe('release planning', () => {
     })
   })
 
-  it.each(['bad', '2.0.0-beta.1\n', '2.0.0-other.1', null])('rejects unsafe version %s', (version) => {
+  it.each([
+    'bad',
+    '2.0.0-beta.1\n',
+    '2.0.0-other.1',
+    null,
+  ])('rejects unsafe version %s', (version) => {
     expect(planRelease([version, version, version, version], { _tag: 'Tag', tag: 'vbad' })).toEqual({
       _tag: 'Err',
       message: 'Use a stable, alpha, beta, or rc package version.',
@@ -51,11 +64,23 @@ describe('release planning', () => {
 })
 
 describe('release channel promotion', () => {
-  it.each(['2.0.0-beta.17', '2.0.0-beta.100', '2.1.0-beta.1', '3.0.0-beta.1', '2.0.0'])('skips a delayed release behind %s', (currentVersion) => {
+  it.each([
+    '2.0.0-beta.17',
+    '2.0.0-beta.100',
+    '2.1.0-beta.1',
+    '3.0.0-beta.1',
+    '2.0.0',
+  ])('skips a delayed release behind %s', (currentVersion) => {
     expect(planPromotion('2.0.0-beta.16', [currentVersion])).toEqual({ _tag: 'Skip' })
   })
 
-  it.each(['2.0.0-beta.15', '2.0.0-beta.16', '1.9.9', '2.0.0-alpha.20', '2.0.0-beta.9'])('allows a release ahead of or equal to %s', (currentVersion) => {
+  it.each([
+    '2.0.0-beta.15',
+    '2.0.0-beta.16',
+    '1.9.9',
+    '2.0.0-alpha.20',
+    '2.0.0-beta.9',
+  ])('allows a release ahead of or equal to %s', (currentVersion) => {
     expect(planPromotion('2.0.0-beta.16', [currentVersion])).toEqual({ _tag: 'Promote' })
   })
 

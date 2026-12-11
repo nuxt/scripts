@@ -64,7 +64,9 @@ const domainBreakdown = computed(() => {
       existing.proxied = true
     map.set(hostname, existing)
   }
-  return [...map.entries()]
+  return [
+    ...map.entries(),
+  ]
     .sort((a, b) => b[1].transfer - a[1].transfer)
     .map(([domain, stats]) => ({
       domain,
@@ -96,20 +98,35 @@ function phaseWidth(req: NetworkRequest, phase: typeof phases[number]) {
   if (req.duration === 0)
     return '0%'
   const val = req[phase.key]
-  return `${Math.max((val / req.duration) * 100, val > 0 ? 2 : 0)}%`
+  return `${Math.max((val / req.duration) * 100, val > 0
+    ? 2
+    : 0)}%`
 }
 
 function shortUrl(url: string) {
   try {
     const u = new URL(url)
     const path = (u.pathname + u.search).replace('/_scripts', '')
-    return path.length > 100 ? `${path.slice(0, 97)}...` : path
+    return path.length > 100
+      ? `${path.slice(0, 97)}...`
+      : path
   }
-  catch { return url.length > 100 ? `${url.slice(0, 97)}...` : url }
+  catch {
+    return url.length > 100
+      ? `${url.slice(0, 97)}...`
+      : url
+  }
 }
 
 function initiatorLabel(type: string) {
-  const map: Record<string, string> = { script: 'Script', xmlhttprequest: 'XHR', fetch: 'Fetch', img: 'Image', css: 'Stylesheet', beacon: 'Beacon' }
+  const map: Record<string, string> = {
+    script: 'Script',
+    xmlhttprequest: 'XHR',
+    fetch: 'Fetch',
+    img: 'Image',
+    css: 'Stylesheet',
+    beacon: 'Beacon',
+  }
   return map[type] || type
 }
 
@@ -126,7 +143,9 @@ function initiatorIcon(type: string) {
 }
 
 function statusCode(req: NetworkRequest) {
-  return (req.transferSize === 0 && req.decodedBodySize > 0) ? 304 : 200
+  return (req.transferSize === 0 && req.decodedBodySize > 0)
+    ? 304
+    : 200
 }
 </script>
 

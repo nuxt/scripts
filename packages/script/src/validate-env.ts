@@ -102,7 +102,9 @@ export function validateScriptsEnvVars(
       }
       const suggestion = best && best.dist <= Math.max(2, Math.floor(best.screaming.length / 2))
         ? ` Did you mean globals key \`${best.camel}\` (\`${GLOBALS_ENV_PREFIX}${best.screaming}_*\`)?`
-        : ` Configured globals: ${[...validGlobalsByScreaming.values()].map(k => `\`${k}\``).join(', ')}.`
+        : ` Configured globals: ${[
+          ...validGlobalsByScreaming.values(),
+        ].map(k => `\`${k}\``).join(', ')}.`
       logger.warn(
         `[scripts] env var \`${envKey}\` does not map to any configured \`scripts.globals\` key.${suggestion}`,
       )
@@ -127,7 +129,9 @@ export function validateScriptsEnvVars(
       logger.warn(
         `[scripts] env var \`${envKey}\` does not match any option on \`${matchedKey.camel}\`. `
         + `Valid fields: ${[...matchedKey.fields].map(f => `\`${ENV_PREFIX}${matchedKey!.screaming}_${f}\``).join(', ')}.${
-          field ? ` Got: \`${field}\`.` : ''}`,
+          field
+            ? ` Got: \`${field}\`.`
+            : ''}`,
       )
       continue
     }

@@ -8,7 +8,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../packages/script/src/runtime/utils', () => ({
   useRegistryScript: (_key: string, factory: (o: any) => any, options: any) => {
     mocks.definition = factory(options)
-    return { proxy: { clarity: (...args: any[]) => window.clarity(...(args as [string])) } }
+    return {
+      proxy: {
+        clarity: (...args: any[]) => window.clarity(...(args as [string])),
+      },
+    }
   },
 }))
 
@@ -23,13 +27,17 @@ describe('clarity consent', () => {
   it('sends an object defaultConsent through consentv2', () => {
     useScriptClarity({ id: 'abcdefghij', defaultConsent: denied })
     mocks.definition.clientInit()
-    expect(window.clarity.q).toEqual([['consentv2', denied]])
+    expect(window.clarity.q).toEqual([
+      ['consentv2', denied],
+    ])
   })
 
   it('keeps a boolean defaultConsent on the v1 consent call', () => {
     useScriptClarity({ id: 'abcdefghij', defaultConsent: false })
     mocks.definition.clientInit()
-    expect(window.clarity.q).toEqual([['consent', false]])
+    expect(window.clarity.q).toEqual([
+      ['consent', false],
+    ])
   })
 
   it('sends an object consent.set() value through consentv2', () => {
@@ -37,7 +45,10 @@ describe('clarity consent', () => {
     mocks.definition.clientInit()
     consent.set(denied)
     consent.set(true)
-    expect(window.clarity.q).toEqual([['consentv2', denied], ['consent', true]])
+    expect(window.clarity.q).toEqual([
+      ['consentv2', denied],
+      ['consent', true],
+    ])
   })
 
   it('keeps a no-value consent.set() on the v1 grant call', () => {
@@ -46,6 +57,8 @@ describe('clarity consent', () => {
     // JavaScript callers can omit the value; Clarity's v1 `consent()` treats that as a grant.
     const set = consent.set as (value?: boolean) => void
     set()
-    expect(window.clarity.q).toEqual([['consent', undefined]])
+    expect(window.clarity.q).toEqual([
+      ['consent', undefined],
+    ])
   })
 })

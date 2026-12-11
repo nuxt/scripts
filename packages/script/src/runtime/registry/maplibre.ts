@@ -30,7 +30,9 @@ export function useScriptMapLibre<T extends MapLibreApi>(_options?: MapLibreInpu
 
     return {
       scriptMode: 'npm',
-      schema: import.meta.dev ? MapLibreOptions : undefined,
+      schema: import.meta.dev
+        ? MapLibreOptions
+        : undefined,
       scriptOptions: {
         use() {
           return import.meta.client && window.maplibregl

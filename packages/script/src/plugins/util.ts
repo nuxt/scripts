@@ -26,7 +26,9 @@ export function isVue(id: string, opts: { type?: Array<'template' | 'script' | '
   }
 
   // Non-Vue or Styles
-  const type = 'setup' in query ? 'script' : query.type as 'script' | 'template' | 'style'
+  const type = 'setup' in query
+    ? 'script'
+    : query.type as 'script' | 'template' | 'style'
   if (!('vue' in query) || (opts.type && !opts.type.includes(type))) {
     return false
   }

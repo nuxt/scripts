@@ -37,7 +37,9 @@ export function aliasForDomain(domain: string, alias: ProxyAliasConfig): string 
     return createHash('sha256').update(domain).digest('hex').slice(0, 12)
   // Own-property guard so a domain literally named `toString`/`constructor` can't
   // resolve to an inherited prototype member.
-  return Object.hasOwn(alias, domain) ? (alias[domain] || undefined) : undefined
+  return Object.hasOwn(alias, domain)
+    ? (alias[domain] || undefined)
+    : undefined
 }
 
 /** Build a `domain → alias` map for the given proxied domains. */
@@ -70,5 +72,7 @@ export function aliasProxyValue(value: string, proxyPrefix: string, alias: Proxy
   if (!host)
     return value
   const aliased = aliasForDomain(host, alias)
-  return aliased ? `${prefix}${aliased}${rest.slice(host.length)}` : value
+  return aliased
+    ? `${prefix}${aliased}${rest.slice(host.length)}`
+    : value
 }

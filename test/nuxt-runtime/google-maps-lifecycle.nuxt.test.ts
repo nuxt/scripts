@@ -8,8 +8,12 @@ import { createMockGoogleMapsAPI } from '../unit/__mocks__/google-maps-api'
 type MockAPI = ReturnType<typeof createMockGoogleMapsAPI>
 
 function createMapProvider(mocks: MockAPI, opts?: { immediate?: boolean }) {
-  const map = shallowRef<any>(opts?.immediate !== false ? {} : undefined)
-  const mapsApi = ref<any>(opts?.immediate !== false ? mocks.mockMapsApi : undefined)
+  const map = shallowRef<any>(opts?.immediate !== false
+    ? {}
+    : undefined)
+  const mapsApi = ref<any>(opts?.immediate !== false
+    ? mocks.mockMapsApi
+    : undefined)
 
   return {
     Provider: defineComponent({
@@ -50,12 +54,16 @@ describe('useGoogleMapsResource in Nuxt environment', () => {
         return { resource }
       },
       render() {
-        return this.resource ? h('div', 'marker-ready') : h('div', 'loading')
+        return this.resource
+          ? h('div', 'marker-ready')
+          : h('div', 'loading')
       },
     })
 
     const wrapper = await mountSuspended(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await flushAsync()
@@ -94,7 +102,9 @@ describe('useGoogleMapsResource in Nuxt environment', () => {
     })
 
     const wrapper = await mountSuspended(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await flushAsync()
@@ -130,7 +140,9 @@ describe('useGoogleMapsResource in Nuxt environment', () => {
     })
 
     const wrapper = await mountSuspended(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await flushAsync()
@@ -173,7 +185,11 @@ describe('useGoogleMapsResource in Nuxt environment', () => {
 
     const wrapper = await mountSuspended(Provider, {
       slots: {
-        default: () => [h(Child1), h(Child2), h(Child3)],
+        default: () => [
+          h(Child1),
+          h(Child2),
+          h(Child3),
+        ],
       },
     })
 
@@ -218,7 +234,9 @@ describe('useGoogleMapsResource in Nuxt environment', () => {
     })
 
     const wrapper = await mountSuspended(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await flushAsync()

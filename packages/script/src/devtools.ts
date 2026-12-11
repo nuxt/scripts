@@ -28,7 +28,9 @@ export async function setupDevtools(nuxt: Nuxt, version: string, options: Devtoo
   const installedClientPath = installedVersion === version
     ? join(dirname(installedManifestPath), 'client')
     : ''
-  const clientPath = existsSync(localClientPath) ? localClientPath : installedClientPath
+  const clientPath = existsSync(localClientPath)
+    ? localClientPath
+    : installedClientPath
   const isProductionBuild = existsSync(clientPath)
 
   if (isProductionBuild) {
@@ -168,7 +170,10 @@ export function setupStandaloneApi(nuxt: Nuxt) {
             // Decode once so a multi-byte UTF-8 sequence split across chunks
             // is not replaced with invalid characters before JSON parsing.
             const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-            scriptsState = { ...data, updatedAt: Date.now() }
+            scriptsState = {
+              ...data,
+              updatedAt: Date.now(),
+            }
             res.statusCode = 200
             res.end('ok')
           }
@@ -244,7 +249,9 @@ export function buildDevtoolsEntry(
     hardware: !!privacy.hardware,
   }
   const logo = script.logo
-  const logoStr = typeof logo === 'object' ? (logo.dark || logo.light) : (logo || '')
+  const logoStr = typeof logo === 'object'
+    ? (logo.dark || logo.light)
+    : (logo || '')
 
   return {
     registryKey: key,
@@ -252,7 +259,9 @@ export function buildDevtoolsEntry(
     logo: logoStr,
     category: script.category || 'unknown',
     configKey,
-    mechanism: script.src === false ? 'config-injection-proxy' : 'bundle-rewrite-intercept',
+    mechanism: script.src === false
+      ? 'config-injection-proxy'
+      : 'bundle-rewrite-intercept',
     hasAutoInject: !!proxyConfig.autoInject,
     autoInjectField: proxyConfig.autoInject?.configField,
     hasPostProcess: !!(proxyConfig.sdkPatches?.length),

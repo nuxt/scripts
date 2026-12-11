@@ -90,7 +90,9 @@ onMounted(() => {
 
 const rootAttrs = computed(() => {
   return {
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }
 })
 </script>

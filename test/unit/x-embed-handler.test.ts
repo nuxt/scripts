@@ -3,7 +3,9 @@ import { createServer } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
+const { rawFetchMock } = vi.hoisted(() => ({
+  rawFetchMock: vi.fn(),
+}))
 
 // Like Nitro: a fresh entry is served from the store. With swr, an expired
 // entry is served stale while it revalidates, and a failed revalidation keeps
@@ -63,7 +65,9 @@ function advanceClock(ms: number) {
 // Shape returned by the syndication API for a deleted or protected post.
 const TOMBSTONE = {
   __typename: 'TweetTombstone',
-  tombstone: { text: { text: 'This Post is from an account that no longer exists.', entities: [], rtl: false } },
+  tombstone: {
+    text: { text: 'This Post is from an account that no longer exists.', entities: [], rtl: false },
+  },
 }
 
 const TWEET = {

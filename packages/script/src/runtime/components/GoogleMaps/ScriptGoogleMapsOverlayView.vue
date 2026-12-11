@@ -162,7 +162,9 @@ const overlayPosition = shallowRef<{ x: number, y: number } | undefined>(undefin
 // directly on the content element so CSS animations targeting `[data-state]`
 // react without any imperative DOM writes.
 const dataState = computed<'open' | 'closed'>(() =>
-  open.value !== false && overlayPosition.value !== undefined ? 'open' : 'closed',
+  open.value !== false && overlayPosition.value !== undefined
+    ? 'open'
+    : 'closed',
 )
 
 // Computed style for the anchor element. Vue patches the moved DOM node via
@@ -182,7 +184,9 @@ const overlayStyle = computed<Record<string, string | undefined>>(() => {
     left: `${x + (offset?.x ?? 0)}px`,
     top: `${y + (offset?.y ?? 0)}px`,
     transform: ANCHOR_TRANSFORMS[anchor],
-    zIndex: zIndex !== undefined ? String(zIndex) : undefined,
+    zIndex: zIndex !== undefined
+      ? String(zIndex)
+      : undefined,
     visibility: 'visible',
     pointerEvents: 'auto',
   }
@@ -239,7 +243,9 @@ function makeOverlayClass(mapsApi: typeof google.maps, map: google.maps.Map) {
         //   - the controlled `open` prop flipped to false during the frame
         //   - draw() never resolved a position (closed/missing position)
         //   - the anchor element is gone (component unmounted mid-frame)
-        const padding = typeof panOnOpen === 'number' ? panOnOpen : 40
+        const padding = typeof panOnOpen === 'number'
+          ? panOnOpen
+          : 40
         requestAnimationFrame(() => {
           if (open.value !== false && overlayAnchor.value && overlayPosition.value)
             panMapToFitOverlay(overlayAnchor.value, map, padding)
@@ -313,7 +319,9 @@ if (markerContext) {
   watch(
     () => {
       const markerPosition = markerContext.advancedMarkerElement.value?.position
-      return markerPosition ? normalizeLatLng(markerPosition) : undefined
+      return markerPosition
+        ? normalizeLatLng(markerPosition)
+        : undefined
     },
     () => { overlay.value?.draw() },
   )
@@ -325,8 +333,17 @@ if (markerContext) {
 // LatLng instances produce a stable identity in the watch source.
 watch(
   () => {
-    const p = position ? normalizeLatLng(position) : undefined
-    return [p?.lat, p?.lng, offset?.x, offset?.y, zIndex, anchor]
+    const p = position
+      ? normalizeLatLng(position)
+      : undefined
+    return [
+      p?.lat,
+      p?.lng,
+      offset?.x,
+      offset?.y,
+      zIndex,
+      anchor,
+    ]
   },
   () => { overlay.value?.draw() },
 )
@@ -339,7 +356,10 @@ watch(() => open.value, () => {
 })
 
 // Pane or blockMapInteraction change requires remount (setMap cycles onRemove + onAdd + draw)
-watch([() => pane, () => blockMapInteraction], () => {
+watch([
+  () => pane,
+  () => blockMapInteraction,
+], () => {
   if (overlay.value) {
     const map = overlay.value.getMap()
     overlay.value.setMap(null)

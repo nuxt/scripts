@@ -26,7 +26,10 @@ describe('plausibleAnalytics bundle.resolve', () => {
     const resolve = await getPlausibleResolve()
     const selfHosted = 'https://my-self-hosted-plausible.io/js/script.js'
     expect(
-      resolve({ scriptId: 'abc123', scriptInput: { src: selfHosted } } as any),
+      resolve({
+        scriptId: 'abc123',
+        scriptInput: { src: selfHosted },
+      } as any),
     ).toBe(selfHosted)
   })
 })

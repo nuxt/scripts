@@ -52,7 +52,9 @@ function toNetworkRequest(entry: PerformanceResourceTiming, proxyPrefix: string)
     initiatorType: entry.initiatorType,
     dns: entry.domainLookupEnd - entry.domainLookupStart,
     connect: entry.connectEnd - entry.connectStart,
-    ssl: entry.secureConnectionStart > 0 ? entry.connectEnd - entry.secureConnectionStart : 0,
+    ssl: entry.secureConnectionStart > 0
+      ? entry.connectEnd - entry.secureConnectionStart
+      : 0,
     ttfb: entry.responseStart - entry.requestStart,
     download: entry.responseEnd - entry.responseStart,
     isProxied,
@@ -87,7 +89,9 @@ function createDomainMatcher(domains: Set<string>, proxyPrefix: string, scriptSr
       if (proxyIdx !== -1) {
         const afterPrefix = entryUrl.pathname.slice(proxyIdx + proxyPath.length)
         const proxySegment = afterPrefix.split('/')[0]
-        const proxyDomain = proxySegment ? (aliasToDomain[proxySegment] || proxySegment) : undefined
+        const proxyDomain = proxySegment
+          ? (aliasToDomain[proxySegment] || proxySegment)
+          : undefined
         if (proxyDomain && domains.has(proxyDomain))
           return true
       }
@@ -160,7 +164,9 @@ function extractExternalHostname(src: string | undefined): string {
     return ''
   try {
     const hostname = new URL(src, window.location.origin).hostname
-    return hostname === window.location.hostname ? '' : hostname
+    return hostname === window.location.hostname
+      ? ''
+      : hostname
   }
   catch { return '' }
 }
@@ -181,13 +187,17 @@ function useNuxtScriptRuntimeConfig() {
 }
 
 export function resolveScriptKey(input: any): string {
-  return input.key || input.src || (typeof input.innerHTML === 'string' ? input.innerHTML : '')
+  return input.key || input.src || (typeof input.innerHTML === 'string'
+    ? input.innerHTML
+    : '')
 }
 
 export function useScript<T extends Record<symbol | string, any> = Record<symbol | string, any>>(input: UseScriptInput, options?: NuxtUseScriptOptions<T>): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>> {
   const explicitTrigger = options?.trigger
   const explicitWarmupStrategy = options?.warmupStrategy
-  input = typeof input === 'string' ? { src: input } : input
+  input = typeof input === 'string'
+    ? { src: input }
+    : input
   options = defu(options, useNuxtScriptRuntimeConfig()?.defaultScriptOptions) as NuxtUseScriptOptions<T>
   if (!import.meta.client && options.use) {
     options.use = (() => undefined) as typeof options.use
@@ -201,7 +211,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
       throw new Error('useScript with partytown requires a src')
     }
     useHead({
-      script: [{ src, type: 'text/partytown' as 'text/javascript' }],
+      script: [
+        { src, type: 'text/partytown' as 'text/javascript' },
+      ],
     })
     const nuxtApp = useNuxtApp() as NuxtScriptsApp
     ensureScripts(nuxtApp)
@@ -254,7 +266,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
       nuxtApp._scripts = nuxtApp._scripts || {}
       const scriptHostname = extractExternalHostname(src)
       const domains = new Set<string>([
-        ...(scriptHostname ? [scriptHostname] : []),
+        ...(scriptHostname
+          ? [scriptHostname]
+          : []),
         ...(options.devtools?.domains || []),
       ])
       const payload: NuxtDevToolsScriptInstance = {
@@ -262,7 +276,11 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
         src,
         $script: stub as any,
         events: [
-          { type: 'status', status: 'loaded', at: Date.now() },
+          {
+            type: 'status',
+            status: 'loaded',
+            at: Date.now(),
+          },
         ],
         networkRequests: [],
       }
@@ -396,9 +414,21 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
   const appInstance = Object.create(sharedInstance) as UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>>
   Object.defineProperties(appInstance, {
     status: { configurable: true, enumerable: true, value: publicStatus },
-    script: { configurable: true, enumerable: true, get: () => currentScript },
-    signal: { configurable: true, enumerable: true, get: () => currentScript.signal },
-    dispose: { configurable: true, enumerable: true, value: () => {} },
+    script: {
+      configurable: true,
+      enumerable: true,
+      get: () => currentScript,
+    },
+    signal: {
+      configurable: true,
+      enumerable: true,
+      get: () => currentScript.signal,
+    },
+    dispose: {
+      configurable: true,
+      enumerable: true,
+      value: () => {},
+    },
   })
   sharedInstance[NUXT_SCRIPT_CONTROLLER] = appInstance
   markRaw(appInstance as any)
@@ -519,16 +549,26 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
     const loadedFrom = options?.devtools?.loadedFrom as string | undefined
     const ctx = {
       id: sharedInstance.id,
-      ...(registryKey ? { registryKey } : {}),
-      ...(src ? { src } : {}),
-      ...(loadedFrom ? { loadedFrom } : {}),
+      ...(registryKey
+        ? { registryKey }
+        : {}),
+      ...(src
+        ? { src }
+        : {}),
+      ...(loadedFrom
+        ? { loadedFrom }
+        : {}),
     }
     const log = logger.withTag(registryKey || sharedInstance.id)
     const t0 = performance.now()
     let tLoadStart = 0
     log.debug('registered', {
       ...ctx,
-      trigger: typeof trigger === 'object' ? (trigger instanceof Promise ? 'promise' : JSON.stringify(trigger)) : trigger,
+      trigger: typeof trigger === 'object'
+        ? (trigger instanceof Promise
+            ? 'promise'
+            : JSON.stringify(trigger))
+        : trigger,
     })
     addCleanup(headHooks.hook('script:updated', (entry) => {
       if (entry.script !== currentScript)
@@ -540,7 +580,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
       const payload: Record<string, any> = { ...ctx, status, elapsedMs: elapsed }
       if (status === 'loaded' && tLoadStart)
         payload.loadMs = Math.round(performance.now() - tLoadStart)
-      const fn = status === 'error' ? log.warn : log.debug
+      const fn = status === 'error'
+        ? log.warn
+        : log.debug
       fn(`status: ${status}`, payload)
     }))
     const _origLoad = sharedInstance.load
@@ -611,7 +653,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
       // Network request tracking via Resource Timing API
       const scriptHostname = extractExternalHostname(input.src)
       const domains = new Set<string>([
-        ...(scriptHostname ? [scriptHostname] : []),
+        ...(scriptHostname
+          ? [scriptHostname]
+          : []),
         ...(options.devtools?.domains || []),
       ])
       let disconnectObserver = observeNetworkRequests(payload, domains, syncScripts, input.src)

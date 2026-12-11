@@ -7,12 +7,20 @@ import { defineComponent, h, nextTick, onBeforeUnmount, provide, shallowRef } fr
 import { MAPLIBRE_MAP_INJECTION_KEY, useMapLibreResource } from '../../packages/script/src/runtime/components/MapLibre/useMapLibreResource'
 
 function createProvider(immediate = true, clearBeforeChildren = false) {
-  const map = shallowRef<any>(immediate ? { id: 'map' } : undefined)
-  const maplibre = shallowRef<any>(immediate ? { version: '5.24.0' } : undefined)
+  const map = shallowRef<any>(immediate
+    ? { id: 'map' }
+    : undefined)
+  const maplibre = shallowRef<any>(immediate
+    ? { version: '5.24.0' }
+    : undefined)
 
   const Provider = defineComponent({
     setup(_, { slots }) {
-      provide(MAPLIBRE_MAP_INJECTION_KEY, { map, maplibre, defaultAttributionControl: shallowRef() })
+      provide(MAPLIBRE_MAP_INJECTION_KEY, {
+        map,
+        maplibre,
+        defaultAttributionControl: shallowRef(),
+      })
       if (clearBeforeChildren) {
         onBeforeUnmount(() => {
           map.value = undefined
@@ -33,12 +41,21 @@ describe('useMapLibreResource', () => {
 
     const Child = defineComponent({
       setup() {
-        return { resource: useMapLibreResource({ create, cleanup: vi.fn() }) }
+        return {
+          resource: useMapLibreResource({
+            create,
+            cleanup: vi.fn(),
+          }),
+        }
       },
       render: () => h('span'),
     })
 
-    const wrapper = mount(Provider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(Provider, {
+      slots: {
+        default: () => h(Child),
+      },
+    })
     await nextTick()
     expect(create).not.toHaveBeenCalled()
 
@@ -57,12 +74,19 @@ describe('useMapLibreResource', () => {
 
     const Child = defineComponent({
       setup() {
-        useMapLibreResource({ create: () => resource, cleanup })
+        useMapLibreResource({
+          create: () => resource,
+          cleanup,
+        })
         return () => h('span')
       },
     })
 
-    const wrapper = mount(Provider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(Provider, {
+      slots: {
+        default: () => h(Child),
+      },
+    })
     await nextTick()
     wrapper.unmount()
 

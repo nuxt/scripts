@@ -5,7 +5,13 @@ import { getRegistrySchemaFields } from '../../packages/script/src/types-source'
 // Camera props of <ScriptMapLibreMap>. A camera prop advertised as
 // `v-model`-bindable needs a matching `update:<prop>` emit, or the binding
 // silently never fires.
-const CAMERA_PROPS = ['center', 'zoom', 'bearing', 'pitch', 'bounds']
+const CAMERA_PROPS = [
+  'center',
+  'zoom',
+  'bearing',
+  'pitch',
+  'bounds',
+]
 
 function advertisedVModelProps(markdown: string): string[] {
   const prose = markdown.replace(/```[\s\S]*?```/g, '')

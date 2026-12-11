@@ -19,7 +19,9 @@ declare global {
 
 export function useScriptUmamiAnalytics<T extends UmamiAnalyticsApi>(_options?: UmamiAnalyticsInput) {
   return useRegistryScript<T, typeof UmamiAnalyticsOptions>('umamiAnalytics', (options) => {
-    const domains = Array.isArray(options?.domains) ? options.domains.join(',') : options?.domains
+    const domains = Array.isArray(options?.domains)
+      ? options.domains.join(',')
+      : options?.domains
 
     let beforeSendFunctionName: string | undefined
     if (import.meta.client) {
@@ -40,12 +42,16 @@ export function useScriptUmamiAnalytics<T extends UmamiAnalyticsApi>(_options?: 
         'src': 'https://cloud.umami.is/script.js',
         'data-website-id': options.websiteId,
         'data-host-url': options?.hostUrl || undefined,
-        'data-auto-track': typeof options?.autoTrack === 'boolean' ? options.autoTrack : true,
+        'data-auto-track': typeof options?.autoTrack === 'boolean'
+          ? options.autoTrack
+          : true,
         'data-domains': domains || undefined,
         'data-tag': options?.tag || undefined,
         'data-before-send': beforeSendFunctionName || undefined,
       },
-      schema: import.meta.dev ? UmamiAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? UmamiAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use() {
           return window.umami

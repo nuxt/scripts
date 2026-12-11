@@ -5,7 +5,9 @@ type LemonSqueezyHandler = (event: LemonSqueezyEventPayload) => void
 
 const lemonSqueezyHandlers = new Map<symbol, LemonSqueezyHandler>()
 const dispatchLemonSqueezyEvent: LemonSqueezyHandler = (event) => {
-  for (const handler of [...lemonSqueezyHandlers.values()])
+  for (const handler of [
+    ...lemonSqueezyHandlers.values(),
+  ])
     handler(event)
 }
 
@@ -24,8 +26,11 @@ function unregisterLemonSqueezyHandler(owner: symbol) {
   const removed = lemonSqueezyHandlers.delete(owner)
   if (!removed || lemonSqueezyHandlers.size > 0)
     return
-  if (import.meta.client && typeof window.LemonSqueezy?.Setup === 'function')
-    window.LemonSqueezy.Setup({ eventHandler() {} })
+  if (import.meta.client && typeof window.LemonSqueezy?.Setup === 'function') {
+    window.LemonSqueezy.Setup({
+      eventHandler() {},
+    })
+  }
 }
 </script>
 
@@ -79,7 +84,9 @@ onBeforeUnmount(() => {
 
 const rootAttrs = computed(() => {
   return {
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }
 })
 </script>

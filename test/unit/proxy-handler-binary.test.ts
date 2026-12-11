@@ -24,7 +24,9 @@ describe('proxy handler - compressed binary payloads (#618)', () => {
     const upstreamApp = createApp()
     upstreamApp.use(defineEventHandler(async (event) => {
       const raw = Buffer.from(await event.req.arrayBuffer())
-      capturedUpstreamBody = raw ? Buffer.from(raw) : Buffer.alloc(0)
+      capturedUpstreamBody = raw
+        ? Buffer.from(raw)
+        : Buffer.alloc(0)
       return { status: 1 }
     }))
 
@@ -70,7 +72,9 @@ describe('proxy handler - compressed binary payloads (#618)', () => {
         body: body instanceof Buffer
           ? body
           : body
-            ? (typeof body === 'string' ? body : JSON.stringify(body))
+            ? (typeof body === 'string'
+                ? body
+                : JSON.stringify(body))
             : undefined,
       })
       return response.json()
@@ -93,7 +97,12 @@ describe('proxy handler - compressed binary payloads (#618)', () => {
   it('preserves gzip-compressed body sent as text/plain (PostHog gzip-js)', async () => {
     const payload = JSON.stringify({
       api_key: 'phc_test',
-      batch: [{ event: '$pageview', properties: { $current_url: 'https://example.com' } }],
+      batch: [
+        {
+          event: '$pageview',
+          properties: { $current_url: 'https://example.com' },
+        },
+      ],
     })
     const compressed = gzipSync(Buffer.from(payload))
 
@@ -121,7 +130,17 @@ describe('proxy handler - compressed binary payloads (#618)', () => {
   })
 
   it('preserves raw binary body (application/octet-stream)', async () => {
-    const binary = Buffer.from([0x00, 0x01, 0x80, 0xFF, 0xFE, 0xC0, 0xAF, 0x1F, 0x8B])
+    const binary = Buffer.from([
+      0x00,
+      0x01,
+      0x80,
+      0xFF,
+      0xFE,
+      0xC0,
+      0xAF,
+      0x1F,
+      0x8B,
+    ])
 
     await fetch(`http://localhost:${proxyPort}/batch`, {
       method: 'POST',
@@ -154,7 +173,10 @@ describe('proxy handler - compressed binary payloads (#618)', () => {
   })
 
   it('still handles JSON bodies correctly (regression)', async () => {
-    const json = { event: '$pageview', properties: { url: 'https://example.com' } }
+    const json = {
+      event: '$pageview',
+      properties: { url: 'https://example.com' },
+    }
 
     await fetch(`http://localhost:${proxyPort}/batch`, {
       method: 'POST',

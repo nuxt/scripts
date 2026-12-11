@@ -39,7 +39,9 @@ describe('validateConsentState', () => {
 
   it('warns when region is not an array of strings', () => {
     expect(collectWarnings({ region: 'AU' })[0]).toContain('region')
-    expect(collectWarnings({ region: ['AU', 2] })[0]).toContain('region')
+    expect(collectWarnings({
+      region: ['AU', 2],
+    })[0]).toContain('region')
   })
 
   it('warns when the state is not an object', () => {

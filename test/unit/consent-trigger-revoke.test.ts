@@ -14,7 +14,9 @@ async function getPromiseState(promise: Promise<unknown>) {
   await new Promise(resolve => setTimeout(resolve, 0))
   const pending = {}
   return Promise.race([promise, pending])
-    .then(value => value === pending ? 'pending' : 'fulfilled')
+    .then(value => value === pending
+      ? 'pending'
+      : 'fulfilled')
 }
 
 function deferred() {

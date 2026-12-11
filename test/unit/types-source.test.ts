@@ -39,8 +39,19 @@ vi.mock('../../packages/script/src/registry-types.json', () => ({
     },
     schemaFields: {
       TestOptions: [
-        { name: 'apiKey', type: 'string', required: true, description: 'The API key.', defaultValue: '\'abc\'' },
-        { name: 'enabled', type: 'boolean', required: false, description: 'Whether tracking is enabled' },
+        {
+          name: 'apiKey',
+          type: 'string',
+          required: true,
+          description: 'The API key.',
+          defaultValue: '\'abc\'',
+        },
+        {
+          name: 'enabled',
+          type: 'boolean',
+          required: false,
+          description: 'Whether tracking is enabled',
+        },
       ],
     },
   },

@@ -150,7 +150,14 @@ const NAVIGATOR_PROPS: Record<string, keyof ScriptApis> = {
 }
 
 // Screen property → API category
-const SCREEN_PROPS = new Set(['width', 'height', 'colorDepth', 'pixelDepth', 'availWidth', 'availHeight'])
+const SCREEN_PROPS = new Set([
+  'width',
+  'height',
+  'colorDepth',
+  'pixelDepth',
+  'availWidth',
+  'availHeight',
+])
 
 // Global identifiers that map directly to an API category
 const GLOBAL_IDENTIFIERS: Record<string, keyof ScriptApis> = {
@@ -240,7 +247,11 @@ function detectApisFromSourceAst(source: string, filename: string): Partial<Reco
       if (node.type === 'MemberExpression') {
         const obj = (node as any).object
         const prop = (node as any).property
-        const propName = prop?.type === 'Identifier' ? prop.name : prop?.type === 'Literal' ? prop.value : null
+        const propName = prop?.type === 'Identifier'
+          ? prop.name
+          : prop?.type === 'Literal'
+            ? prop.value
+            : null
         if (!propName)
           return
 
@@ -276,7 +287,9 @@ function detectApisFromSourceAst(source: string, filename: string): Partial<Reco
         if (obj?.type === 'MemberExpression') {
           const innerObj = obj.object
           const innerProp = obj.property
-          const innerPropName = innerProp?.type === 'Identifier' ? innerProp.name : null
+          const innerPropName = innerProp?.type === 'Identifier'
+            ? innerProp.name
+            : null
           if (innerPropName === 'navigator' && NAVIGATOR_PROPS[propName])
             mark(NAVIGATOR_PROPS[propName])
           if (innerPropName === 'screen' && SCREEN_PROPS.has(propName))
@@ -319,7 +332,9 @@ function detectApisFromSourceAst(source: string, filename: string): Partial<Reco
         // *.fetch()
         if (callee?.type === 'MemberExpression') {
           const cProp = callee.property
-          const cPropName = cProp?.type === 'Identifier' ? cProp.name : null
+          const cPropName = cProp?.type === 'Identifier'
+            ? cProp.name
+            : null
           if (cPropName === 'fetch')
             mark('fetch')
         }
@@ -619,12 +634,16 @@ const SECONDARY_URL_EXTRACTORS: Record<string, (bodies: string[]) => string[]> =
   hotjar(bodies) {
     const allText = bodies.join(' ')
     const match = HOTJAR_MODULE_RE.exec(allText)
-    return match ? [`https://script.hotjar.com/modules.${match[1]}.js`] : []
+    return match
+      ? [`https://script.hotjar.com/modules.${match[1]}.js`]
+      : []
   },
   crisp(bodies) {
     const allText = bodies.join(' ')
     const match = CRISP_HASH_RE.exec(allText)
-    return match ? [`https://client.crisp.chat/static/javascripts/client_default_${match[1]}.js`] : []
+    return match
+      ? [`https://client.crisp.chat/static/javascripts/client_default_${match[1]}.js`]
+      : []
   },
   intercom(bodies) {
     const allText = bodies.join(' ')
@@ -670,7 +689,9 @@ async function fetchSecondaryScripts(key: string, existingBodies: string[], alre
     try {
       const hostname = new URL(url).hostname
       const parts = hostname.split('.')
-      const baseDomain = parts.length >= 2 ? parts.slice(-2).join('.') : hostname
+      const baseDomain = parts.length >= 2
+        ? parts.slice(-2).join('.')
+        : hostname
       if (!baseDomains.has(baseDomain))
         continue
     }
@@ -843,7 +864,9 @@ function buildHtml(key: string, meta: { urls: string[], testId?: string | number
   if (init && meta.testId !== undefined)
     // eslint-disable-next-line no-template-curly-in-string
     init = init.replaceAll('${ID}', String(meta.testId))
-  const initTag = init ? `<script>${init}</script>` : ''
+  const initTag = init
+    ? `<script>${init}</script>`
+    : ''
   const scripts = meta.urls.map(u => `<script src="${u}"></script>`).join('\n')
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${initTag}\n${scripts}</body></html>`
 }
@@ -863,8 +886,13 @@ function startServer(): Promise<{ port: number, close: () => void }> {
     })
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address()
-      const port = typeof addr === 'object' && addr ? addr.port : 0
-      resolve({ port, close: () => server.close() })
+      const port = typeof addr === 'object' && addr
+        ? addr.port
+        : 0
+      resolve({
+        port,
+        close: () => server.close(),
+      })
     })
   })
 }
@@ -926,7 +954,23 @@ async function main() {
   for (const [key, meta] of Object.entries(scriptMeta)) {
     if (meta.urls.length === 0) {
       console.log(`${key}: no URLs, skipping`)
-      sizes[key] = { totalTransferKb: 0, totalDecodedKb: 0, loadTimeMs: 0, collectsWebVitals: false, apis: { ...EMPTY_APIS }, cookies: [], network: { requestCount: 0, domains: [], outboundBytes: 0, inboundBytes: 0, injectedElements: [] }, performance: EMPTY_PERF, scripts: [] }
+      sizes[key] = {
+        totalTransferKb: 0,
+        totalDecodedKb: 0,
+        loadTimeMs: 0,
+        collectsWebVitals: false,
+        apis: { ...EMPTY_APIS },
+        cookies: [],
+        network: {
+          requestCount: 0,
+          domains: [],
+          outboundBytes: 0,
+          inboundBytes: 0,
+          injectedElements: [],
+        },
+        performance: EMPTY_PERF,
+        scripts: [],
+      }
       continue
     }
 
@@ -1060,8 +1104,12 @@ async function main() {
       const cdpEntry = cdpData.get(entry.name)
 
       // Prefer Performance API, fall back to CDP for CORS-blocked entries
-      const transferBytes = entry.transferSize > 0 ? entry.transferSize : (cdpEntry?.transferSize ?? 0)
-      const decodedBytes = entry.decodedBodySize > 0 ? entry.decodedBodySize : (cdpEntry?.decodedSize ?? transferBytes)
+      const transferBytes = entry.transferSize > 0
+        ? entry.transferSize
+        : (cdpEntry?.transferSize ?? 0)
+      const decodedBytes = entry.decodedBodySize > 0
+        ? entry.decodedBodySize
+        : (cdpEntry?.decodedSize ?? transferBytes)
       const encoding = cdpEntry?.encoding ?? 'none'
 
       if (transferBytes === 0 && decodedBytes === 0)
@@ -1130,7 +1178,9 @@ async function main() {
       console.log(`  ⚡ Collects Web Vitals`)
 
     // Detect APIs: merge runtime instrumentation + AST analysis of every loaded script
-    const accessedApis = await page.evaluate(() => [...(window as any).__apiAccess || []])
+    const accessedApis = await page.evaluate(() => [
+      ...(window as any).__apiAccess || [],
+    ])
     const apis: ScriptApis = { ...EMPTY_APIS }
     // Runtime detection
     for (const api of accessedApis) {
@@ -1165,7 +1215,9 @@ async function main() {
         secure: c.secure,
         sameSite: c.sameSite || 'None',
         session: c.session,
-        lifetimeDays: c.expires > 0 ? Math.round((c.expires - Date.now() / 1000) / 86400) : -1,
+        lifetimeDays: c.expires > 0
+          ? Math.round((c.expires - Date.now() / 1000) / 86400)
+          : -1,
         firstParty: c.domain === '127.0.0.1' || c.domain === 'localhost',
       }))
     if (scriptCookies.length)
@@ -1186,8 +1238,12 @@ async function main() {
       // DOM-appended elements
       for (const el of document.querySelectorAll('iframe[src], img[src], script[src]')) {
         const src = el.getAttribute('src') || ''
-        if (src && !src.startsWith('http://127.0.0.1') && !src.startsWith('data:') && !origUrls.includes(src))
-          els.push({ tag: el.tagName.toLowerCase(), src })
+        if (src && !src.startsWith('http://127.0.0.1') && !src.startsWith('data:') && !origUrls.includes(src)) {
+          els.push({
+            tag: el.tagName.toLowerCase(),
+            src,
+          })
+        }
       }
       // Off-DOM tracking pixels (new Image().src = url, never appended to DOM)
       const seen = new Set(els.map(e => e.src))
@@ -1213,8 +1269,11 @@ async function main() {
 
     if (externalRequestCount > 0)
       console.log(`  📡 Network: ${externalRequestCount} requests, ${network.domains.length} domains, ${Math.round(outboundBytes / 1024)}KB out, ${Math.round(inboundBytes / 1024)}KB in`)
-    if (scriptDurationMs > 0)
-      console.log(`  ⏱️  Performance: ${scriptDurationMs}ms script, ${taskDurationMs}ms task, ${heapDeltaKb > 0 ? `+${heapDeltaKb}KB heap` : ''}`)
+    if (scriptDurationMs > 0) {
+      console.log(`  ⏱️  Performance: ${scriptDurationMs}ms script, ${taskDurationMs}ms task, ${heapDeltaKb > 0
+        ? `+${heapDeltaKb}KB heap`
+        : ''}`)
+    }
     if (injectedElements.length > 0)
       console.log(`  🧩 Injected: ${injectedElements.map(e => `<${e.tag}>`).join(', ')}`)
 

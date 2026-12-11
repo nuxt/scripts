@@ -93,11 +93,15 @@ export function requireRegistryEndpoint(componentName: string, registryKey: stri
 
 export function useRegistryScript<T extends Record<string | symbol, any>, O = EmptyOptionsSchema>(registryKey: keyof ScriptRegistry | string, optionsFn: OptionsFn<O>, _userOptions?: RegistryScriptInput<O>): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>> {
   const scriptConfig = scriptRuntimeConfig(registryKey as RegistryScriptKey)
-  const userOptions = defu(_userOptions || {}, typeof scriptConfig === 'object' ? scriptConfig : {})
+  const userOptions = defu(_userOptions || {}, typeof scriptConfig === 'object'
+    ? scriptConfig
+    : {})
   const options = optionsFn(userOptions as InferIfSchema<O>, { scriptInput: userOptions.scriptInput as UseScriptInput & { src?: string } })
 
   function registerScript(input: UseScriptInput, scriptOptions: NuxtUseScriptOptions<T>) {
-    const key = resolveScriptKey(typeof input === 'string' ? { src: input } : input)
+    const key = resolveScriptKey(typeof input === 'string'
+      ? { src: input }
+      : input)
     // Registry defaults also stay passive when a caller reuses an existing resource.
     if (_userOptions?.scriptOptions?.trigger === undefined && useNuxtApp().$scripts?.[key])
       scriptOptions = { ...scriptOptions, trigger: 'manual' }
@@ -105,7 +109,10 @@ export function useRegistryScript<T extends Record<string | symbol, any>, O = Em
   }
 
   if (options.scriptMode === 'npm') {
-    const scriptOptions = { ...userOptions.scriptOptions, ...options.scriptOptions } as NuxtUseScriptOptions<T>
+    const scriptOptions = {
+      ...userOptions.scriptOptions,
+      ...options.scriptOptions,
+    } as NuxtUseScriptOptions<T>
     const resolveApi = scriptOptions.use
     const clientUse = resolveClientUse(resolveApi)
     delete scriptOptions.use
@@ -147,7 +154,10 @@ export function useRegistryScript<T extends Record<string | symbol, any>, O = Em
     // Merge query params: user params override default params
     const defaultQuery = parseQuery(defaultUrl.search || '')
     const customQuery = parseQuery(customUrl.search || '')
-    const mergedQuery = { ...defaultQuery, ...customQuery }
+    const mergedQuery = {
+      ...defaultQuery,
+      ...customQuery,
+    }
 
     // Build the final URL with the custom base and merged query params
     const baseUrl = customUrl.href?.split('?')[0] || userSrc
@@ -159,7 +169,10 @@ export function useRegistryScript<T extends Record<string | symbol, any>, O = Em
   }
 
   const scriptInput = defu(finalScriptInput as any, userOptions.scriptInput as any, { key: registryKey }) as any as UseScriptInput
-  const scriptOptions = { ...userOptions?.scriptOptions, ...options.scriptOptions }
+  const scriptOptions = {
+    ...userOptions?.scriptOptions,
+    ...options.scriptOptions,
+  }
   if (scriptOptions.use) {
     scriptOptions.use = resolveClientUse(scriptOptions.use as NuxtUseScriptOptions['use']) as typeof scriptOptions.use
   }
@@ -216,7 +229,9 @@ export function useRegistryScript<T extends Record<string | symbol, any>, O = Em
 
   if (import.meta.dev) {
     // A URL injected by the bundler still needs validation.
-    const bundledSrc = '_bundledSrc' in userOptions ? userOptions._bundledSrc : undefined
+    const bundledSrc = '_bundledSrc' in userOptions
+      ? userOptions._bundledSrc
+      : undefined
     const configuredSrc = typeof scriptConfig === 'object' && scriptConfig?.scriptInput?.src
     const hasCustomSrc = userSrc && (userSrc !== bundledSrc || configuredSrc)
     scriptOptions._validate = () => {

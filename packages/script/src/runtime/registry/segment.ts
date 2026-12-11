@@ -43,7 +43,14 @@ declare global {
   }
 }
 
-const methods = ['track', 'page', 'identify', 'group', 'alias', 'reset']
+const methods = [
+  'track',
+  'page',
+  'identify',
+  'group',
+  'alias',
+  'reset',
+]
 
 export function useScriptSegment<T extends SegmentApi>(_options?: SegmentInput) {
   return useRegistryScript<T, typeof SegmentOptions>('segment', (options) => {
@@ -73,7 +80,9 @@ export function useScriptSegment<T extends SegmentApi>(_options?: SegmentInput) 
             }
             window[k].page()
           },
-      schema: import.meta.dev ? SegmentOptions : undefined,
+      schema: import.meta.dev
+        ? SegmentOptions
+        : undefined,
       scriptOptions: {
         use() {
           return methods.reduce((acc, key) => {

@@ -30,7 +30,9 @@ function semanticErrors(sourceText: string): string[] {
         : defaultHost.getSourceFile(fileName, languageVersionOrOptions, onError, shouldCreateNewSourceFile)
     },
     readFile(fileName) {
-      return fileName === 'generated-props.ts' ? sourceText : defaultHost.readFile(fileName)
+      return fileName === 'generated-props.ts'
+        ? sourceText
+        : defaultHost.readFile(fileName)
     },
     fileExists(fileName) {
       return fileName === 'generated-props.ts' || defaultHost.fileExists(fileName)
@@ -38,7 +40,10 @@ function semanticErrors(sourceText: string): string[] {
     writeFile() {},
   }
   const program = ts.createProgram(['generated-props.ts'], { strict: true, noEmit: true }, host)
-  return [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]
+  return [
+    ...program.getSyntacticDiagnostics(file),
+    ...program.getSemanticDiagnostics(file),
+  ]
     .map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '))
 }
 

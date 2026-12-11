@@ -101,7 +101,9 @@ export function useScriptRybbitAnalytics<T extends RybbitAnalyticsApi>(_options?
   return useRegistryScript<T, typeof RybbitAnalyticsOptions>('rybbitAnalytics', (options) => {
     return {
       scriptInput: {
-        'src': options?.analyticsHost ? `${options.analyticsHost}/script.js` : 'https://app.rybbit.io/api/script.js',
+        'src': options?.analyticsHost
+          ? `${options.analyticsHost}/script.js`
+          : 'https://app.rybbit.io/api/script.js',
         'data-site-id': String(options?.siteId),
         'data-auto-track-pageview': options?.autoTrackPageview,
         'data-track-spa': options?.trackSpa,
@@ -110,12 +112,20 @@ export function useScriptRybbitAnalytics<T extends RybbitAnalyticsApi>(_options?
         'data-track-errors': options?.trackErrors,
         'data-session-replay': options?.sessionReplay,
         'data-web-vitals': options?.webVitals,
-        'data-skip-patterns': options?.skipPatterns ? JSON.stringify(options.skipPatterns) : undefined,
-        'data-mask-patterns': options?.maskPatterns ? JSON.stringify(options.maskPatterns) : undefined,
-        'data-debounce': options?.debounce ? options.debounce.toString() : undefined,
+        'data-skip-patterns': options?.skipPatterns
+          ? JSON.stringify(options.skipPatterns)
+          : undefined,
+        'data-mask-patterns': options?.maskPatterns
+          ? JSON.stringify(options.maskPatterns)
+          : undefined,
+        'data-debounce': options?.debounce
+          ? options.debounce.toString()
+          : undefined,
         'data-api-key': options?.apiKey,
       },
-      schema: import.meta.dev ? RybbitAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? RybbitAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use() {
           // Flush queue when use() is called (happens on status changes)

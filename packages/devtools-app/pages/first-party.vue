@@ -2,7 +2,14 @@
 import { reactive } from 'vue'
 import { firstPartyData } from '~/composables/state'
 
-const privacyFlags = ['ip', 'userAgent', 'language', 'screen', 'timezone', 'hardware'] as const
+const privacyFlags = [
+  'ip',
+  'userAgent',
+  'language',
+  'screen',
+  'timezone',
+  'hardware',
+] as const
 const privacyFlagLabels: Record<string, string> = {
   ip: 'IP Address',
   userAgent: 'User Agent',
@@ -42,11 +49,15 @@ function privacyLevelClass(level: string) {
 }
 
 function mechanismClass(m: string) {
-  return m === 'bundle-rewrite-intercept' ? 'mechanism-bundle' : 'mechanism-config'
+  return m === 'bundle-rewrite-intercept'
+    ? 'mechanism-bundle'
+    : 'mechanism-config'
 }
 
 function mechanismLabel(m: string) {
-  return m === 'bundle-rewrite-intercept' ? 'Bundle + Rewrite' : 'Config Injection'
+  return m === 'bundle-rewrite-intercept'
+    ? 'Bundle + Rewrite'
+    : 'Config Injection'
 }
 </script>
 

@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
   useRegistryScript: vi.fn(),
 }))
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
+vi.mock('@unhead/vue', () => ({
+  useHead: vi.fn(),
+}))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
   useRegistryScript: mocks.useRegistryScript,
@@ -19,7 +21,11 @@ vi.mock('../../packages/script/src/runtime/utils', () => ({
 function setup(options: Record<string, unknown> = { siteId: '3270462' }) {
   mocks.useRegistryScript.mockImplementation((_key: string, factory: (o: any) => any) => {
     mocks.definition = factory(options)
-    return { status: ref('awaitingLoad'), signal: new AbortController().signal, load: vi.fn() }
+    return {
+      status: ref('awaitingLoad'),
+      signal: new AbortController().signal,
+      load: vi.fn(),
+    }
   })
   useScriptStatableAnalytics(options as any)
   return {
@@ -60,7 +66,10 @@ describe('statable analytics', () => {
   })
 
   it('renders sticky props as data-statable-* attributes', () => {
-    const { scriptInput } = setup({ siteId: '3270462', props: { env: 'production', cohort: 'beta' } })
+    const { scriptInput } = setup({
+      siteId: '3270462',
+      props: { env: 'production', cohort: 'beta' },
+    })
     expect(scriptInput['data-statable-env']).toBe('production')
     expect(scriptInput['data-statable-cohort']).toBe('beta')
   })

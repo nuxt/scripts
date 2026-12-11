@@ -36,7 +36,9 @@ export default function lruCacheDriver(opts: LruCacheDriverOptions = {}) {
     removeItem: (key: string) => {
       cache.delete(key)
     },
-    getKeys: () => [...cache.keys()],
+    getKeys: () => [
+      ...cache.keys(),
+    ],
     clear: () => {
       cache.clear()
     },
@@ -48,8 +50,11 @@ export default function lruCacheDriver(opts: LruCacheDriverOptions = {}) {
 
 // unstorage passes serialized strings to `setItem` and binary payloads to `setItemRaw`
 function byteLength(value: unknown): number {
-  if (typeof value === 'string')
-    return typeof Buffer !== 'undefined' ? Buffer.byteLength(value) : value.length
+  if (typeof value === 'string') {
+    return typeof Buffer !== 'undefined'
+      ? Buffer.byteLength(value)
+      : value.length
+  }
   if (value instanceof ArrayBuffer || ArrayBuffer.isView(value))
     return value.byteLength
   return JSON.stringify(value)?.length ?? 0

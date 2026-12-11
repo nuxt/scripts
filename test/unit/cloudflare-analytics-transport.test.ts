@@ -27,8 +27,14 @@ describe('cloudflare web analytics transport', () => {
       proxyConfigs: buildProxyConfigsFromRegistry(scripts),
       proxyPrefix: '/_scripts/p',
       nuxt: {
-        options: { buildDir: '.nuxt', app: { baseURL: '/' }, runtimeConfig: { app: {} } },
-        hooks: { hook: vi.fn() },
+        options: {
+          buildDir: '.nuxt',
+          app: { baseURL: '/' },
+          runtimeConfig: { app: {} },
+        },
+        hooks: {
+          hook: vi.fn(),
+        },
       } as any,
     }).vite()
 
@@ -45,13 +51,17 @@ describe('cloudflare web analytics transport', () => {
       runInNewContext(asset.content.toString(), {
         navigator: { sendBeacon },
         __nuxtScripts: { sendBeacon },
-        self: { location: { origin: 'https://example.com' } },
+        self: {
+          location: { origin: 'https://example.com' },
+        },
       })
     }
 
-    expect(sent).toEqual([{
-      url: 'https://cloudflareinsights.com/cdn-cgi/rum',
-      body: '{"eventType":1}',
-    }])
+    expect(sent).toEqual([
+      {
+        url: 'https://cloudflareinsights.com/cdn-cgi/rum',
+        body: '{"eventType":1}',
+      },
+    ])
   })
 })

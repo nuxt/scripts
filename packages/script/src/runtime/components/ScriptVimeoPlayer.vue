@@ -259,8 +259,15 @@ watch(status, (status) => {
 const keyboardTriggerable = computed(() => {
   if (ready.value)
     return false
-  const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
-  return triggers.some(t => typeof t === 'string' && !['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+  const triggers = Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]
+  return triggers.some(t => typeof t === 'string' && ![
+    'immediate',
+    'onNuxtReady',
+    'visibility',
+    'visible',
+  ].includes(t))
 })
 
 function onPlaceholderKeydown(e: KeyboardEvent) {
@@ -269,12 +276,20 @@ function onPlaceholderKeydown(e: KeyboardEvent) {
   e.preventDefault()
   if (!rootEl.value)
     return
-  const triggers = (Array.isArray(props.trigger) ? props.trigger : [props.trigger]).filter(Boolean) as string[]
+  const triggers = (Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]).filter(Boolean) as string[]
   for (const t of triggers) {
     if (typeof t !== 'string')
       continue
-    if (['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+    if ([
+      'immediate',
+      'onNuxtReady',
+      'visibility',
+      'visible',
+    ].includes(t)) {
       continue
+    }
     rootEl.value.dispatchEvent(new Event(t, { bubbles: false }))
   }
 }
@@ -300,7 +315,9 @@ const rootAttrs = computed(() => {
       'position': 'relative',
       'backgroundColor': 'black',
     },
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }) as HTMLAttributes
 })
 

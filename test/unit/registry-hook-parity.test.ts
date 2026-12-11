@@ -19,7 +19,9 @@ const communityScript: RegistryScript = {
   import: { name: 'useScriptCommunityAnalytics', from: '/vendor/community-analytics' },
   schema: FathomAnalyticsOptions,
   envDefaults: { site: '' },
-  serverHandlers: [{ route: '/_scripts/community-analytics/config', handler: '/vendor/community-analytics/handler' }],
+  serverHandlers: [
+    { route: '/_scripts/community-analytics/config', handler: '/vendor/community-analytics/handler' },
+  ],
 }
 
 const dropInFathom: RegistryScript = {
@@ -70,7 +72,9 @@ describe('scripts:registry hook entries', () => {
 
   it('resolves envDefaults into public runtime config', async () => {
     vi.stubEnv('NUXT_PUBLIC_SCRIPTS_COMMUNITY_ANALYTICS_SITE', '4242')
-    const nuxt = await load([communityScript], { communityAnalytics: { trigger: 'onNuxtReady' } })
+    const nuxt = await load([communityScript], {
+      communityAnalytics: { trigger: 'onNuxtReady' },
+    })
 
     expect((nuxt.options.runtimeConfig.public.scripts as any).communityAnalytics.site).toBe('4242')
   })
@@ -82,14 +86,18 @@ describe('scripts:registry hook entries', () => {
   })
 
   it('warns when a required field is missing', async () => {
-    await load([communityScript], { communityAnalytics: { trigger: 'onNuxtReady' } })
+    await load([communityScript], {
+      communityAnalytics: { trigger: 'onNuxtReady' },
+    })
 
     expect(warnings()).toContainEqual(expect.stringContaining('registry.communityAnalytics: missing required field \'site\''))
   })
 
   it('counts an env var toward required fields', async () => {
     vi.stubEnv('NUXT_PUBLIC_SCRIPTS_COMMUNITY_ANALYTICS_SITE', '4242')
-    await load([communityScript], { communityAnalytics: { trigger: 'onNuxtReady' } })
+    await load([communityScript], {
+      communityAnalytics: { trigger: 'onNuxtReady' },
+    })
 
     expect(warnings()).not.toContainEqual(expect.stringContaining('missing required field'))
   })
@@ -108,7 +116,13 @@ describe('scripts:registry hook entries', () => {
   })
 
   it('skips a disabled entry whose key Object.prototype also has', async () => {
-    const prototypeKeyScript = { ...communityScript, registryKey: 'toString' as RegistryScript['registryKey'], serverHandlers: [{ route: '/_scripts/to-string/config', handler: '/vendor/handler' }] }
+    const prototypeKeyScript = {
+      ...communityScript,
+      registryKey: 'toString' as RegistryScript['registryKey'],
+      serverHandlers: [
+        { route: '/_scripts/to-string/config', handler: '/vendor/handler' },
+      ],
+    }
     const nuxt = await load([prototypeKeyScript], { toString: false })
 
     expect(nuxt.options.serverHandlers.map(handler => handler.route)).not.toContain('/_scripts/to-string/config')
@@ -117,15 +131,27 @@ describe('scripts:registry hook entries', () => {
 
   it('accepts false and zero for required fields', async () => {
     // Validation reads only `schema.entries`. A field without `type: 'optional'` is required.
-    const schema = { entries: { enabled: { type: 'boolean' }, sampleRate: { type: 'number' } } } as unknown as RegistryScript['schema']
+    const schema = {
+      entries: {
+        enabled: { type: 'boolean' },
+        sampleRate: { type: 'number' },
+      },
+    } as unknown as RegistryScript['schema']
     const flagsScript = { ...communityScript, schema, envDefaults: undefined }
-    await load([flagsScript], { communityAnalytics: { enabled: false, sampleRate: 0, trigger: 'onNuxtReady' } })
+    await load([flagsScript], {
+      communityAnalytics: { enabled: false, sampleRate: 0, trigger: 'onNuxtReady' },
+    })
 
     expect(warnings()).not.toContainEqual(expect.stringContaining('missing required field'))
   })
 
   it('uses the first entry when hook entries share a new registryKey', async () => {
-    const duplicate = { ...communityScript, serverHandlers: [{ route: '/_scripts/community-analytics/duplicate', handler: '/vendor/duplicate' }] }
+    const duplicate = {
+      ...communityScript,
+      serverHandlers: [
+        { route: '/_scripts/community-analytics/duplicate', handler: '/vendor/duplicate' },
+      ],
+    }
     const nuxt = await load([communityScript, duplicate], { communityAnalytics: {} })
 
     const routes = nuxt.options.serverHandlers.map(handler => handler.route)
@@ -148,7 +174,9 @@ describe('scripts:registry hook entries', () => {
   })
 
   it('keeps the core entry when a hook entry reuses its registryKey', async () => {
-    const nuxt = await load([dropInFathom], { fathomAnalytics: { trigger: 'onNuxtReady' } })
+    const nuxt = await load([dropInFathom], {
+      fathomAnalytics: { trigger: 'onNuxtReady' },
+    })
 
     const plugin = nuxt.options.build.templates.find(template => template.filename?.endsWith('nuxt-scripts/plugin.mjs'))
     const contents = await plugin!.getContents!({ nuxt, app: {} as any, options: {} })

@@ -33,7 +33,15 @@ export const scriptMeta = {
   },
   posthog: {
     urls: ['https://us-assets.i.posthog.com/static/array.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'user-identity', 'session-replay', 'heatmaps', 'ab-testing'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'user-identity',
+      'session-replay',
+      'heatmaps',
+      'ab-testing',
+    ],
     testId: 'phc_test',
   },
   fathomAnalytics: {
@@ -42,7 +50,14 @@ export const scriptMeta = {
   },
   matomoAnalytics: {
     urls: ['https://cdn.matomo.cloud/demo.matomo.cloud/matomo.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'user-identity', 'heatmaps', 'ab-testing'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'user-identity',
+      'heatmaps',
+      'ab-testing',
+    ],
   },
   rybbitAnalytics: {
     urls: ['https://app.rybbit.io/api/script.js'],
@@ -50,11 +65,21 @@ export const scriptMeta = {
   },
   pulseAnalytics: {
     urls: ['https://js.ciphera.net/script.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'scrolls'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'scrolls',
+    ],
   },
   statableAnalytics: {
     urls: ['https://statable.com/js/3078194/s.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'scrolls'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'scrolls',
+    ],
   },
   databuddyAnalytics: {
     urls: ['https://cdn.databuddy.cc/databuddy.js'],
@@ -62,15 +87,31 @@ export const scriptMeta = {
   },
   mixpanelAnalytics: {
     urls: ['https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'user-identity'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'user-identity',
+    ],
   },
   segment: {
     urls: ['https://cdn.segment.com/analytics.js/v1/KBXOGxgqMFjm2mxtJDJg0iDn5AnGYb9C/analytics.min.js'],
-    trackedData: ['page-views', 'events', 'conversions', 'user-identity'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'user-identity',
+    ],
   },
   googleAnalytics: {
     urls: ['https://www.googletagmanager.com/gtag/js?id=G-TR58L0EF8P'],
-    trackedData: ['page-views', 'events', 'conversions', 'user-identity', 'audiences'],
+    trackedData: [
+      'page-views',
+      'events',
+      'conversions',
+      'user-identity',
+      'audiences',
+    ],
   },
   umamiAnalytics: {
     urls: ['https://cloud.umami.is/script.js'],
@@ -84,37 +125,72 @@ export const scriptMeta = {
   // Ads / Pixels
   bingUet: {
     urls: ['https://bat.bing.com/bat.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: '247021147',
   },
   metaPixel: {
     urls: ['https://connect.facebook.net/en_US/fbevents.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: '3925006',
   },
   xPixel: {
     urls: ['https://static.ads-twitter.com/uwt.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: 'ol7lz',
   },
   tiktokPixel: {
     urls: ['https://analytics.tiktok.com/i18n/pixel/events.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: 'C5ABC1234F5678',
   },
   snapchatPixel: {
     urls: ['https://sc-static.net/scevent.min.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: '2295cbcc-cb3f-4727-8c09-1133b742722c',
   },
   redditPixel: {
     urls: ['https://www.redditstatic.com/ads/pixel.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: 'a2_ilz4u0kbdr3v',
   },
   linkedinInsight: {
     urls: ['https://snap.licdn.com/li.lms-analytics/insight.min.js'],
-    trackedData: ['page-views', 'conversions', 'retargeting', 'audiences'],
+    trackedData: [
+      'page-views',
+      'conversions',
+      'retargeting',
+      'audiences',
+    ],
     testId: '111143',
   },
   googleAdsense: {
@@ -129,12 +205,25 @@ export const scriptMeta = {
   // Session replay / Heatmaps
   hotjar: {
     urls: ['https://static.hotjar.com/c/hotjar-3925006.js?sv=6'],
-    trackedData: ['page-views', 'session-replay', 'heatmaps', 'clicks', 'scrolls', 'form-submissions'],
+    trackedData: [
+      'page-views',
+      'session-replay',
+      'heatmaps',
+      'clicks',
+      'scrolls',
+      'form-submissions',
+    ],
     testId: 3925006,
   },
   clarity: {
     urls: ['https://www.clarity.ms/tag/mqk2m9dr2v'],
-    trackedData: ['page-views', 'session-replay', 'heatmaps', 'clicks', 'scrolls'],
+    trackedData: [
+      'page-views',
+      'session-replay',
+      'heatmaps',
+      'clicks',
+      'scrolls',
+    ],
     testId: 'mqk2m9dr2v',
   },
 

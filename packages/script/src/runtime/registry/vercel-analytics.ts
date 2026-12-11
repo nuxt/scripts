@@ -90,10 +90,14 @@ export function useScriptVercelAnalytics<T extends VercelAnalyticsApi>(_options?
 
     return {
       scriptInput,
-      schema: import.meta.dev ? VercelAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? VercelAnalyticsOptions
+        : undefined,
       scriptOptions: {
         // Load on client hydration for accurate web vitals unless the user chose a later trigger.
-        trigger: trigger && trigger !== 'server' ? trigger : 'client',
+        trigger: trigger && trigger !== 'server'
+          ? trigger
+          : 'client',
         use: () => ({
           va: (...args: [string, unknown?]) => window.va?.(...args),
           track(name: string, properties?: Record<string, AllowedPropertyValues>) {
@@ -126,7 +130,9 @@ export function useScriptVercelAnalytics<T extends VercelAnalyticsApi>(_options?
             }
             // Set mode — auto detects via build environment, explicit sets directly
             if (options?.mode === 'auto' || !options?.mode) {
-              window.vam = import.meta.dev ? 'development' : 'production'
+              window.vam = import.meta.dev
+                ? 'development'
+                : 'production'
             }
             else {
               window.vam = options.mode

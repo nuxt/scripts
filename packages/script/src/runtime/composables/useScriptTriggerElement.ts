@@ -52,7 +52,9 @@ function useElementVisibilityPromise(element: MaybeComputedElementRef) {
  */
 export function useScriptTriggerElement(options: ElementScriptTriggerOptions): Promise<boolean> & { ssrAttrs?: Record<string, string> } | 'onNuxtReady' {
   const { el, trigger } = options
-  const triggers = (Array.isArray(options.trigger) ? options.trigger : [options.trigger]).filter(Boolean) as string[]
+  const triggers = (Array.isArray(options.trigger)
+    ? options.trigger
+    : [options.trigger]).filter(Boolean) as string[]
   if (!trigger || triggers.includes('immediate') || triggers.includes('onNuxtReady')) {
     return 'onNuxtReady'
   }
@@ -77,7 +79,9 @@ export function useScriptTriggerElement(options: ElementScriptTriggerOptions): P
     return Object.assign(inert, { ssrAttrs })
   }
   const p = new Promise<boolean>((resolve) => {
-    const target = typeof el !== 'undefined' ? (el as EventTarget) : document.body
+    const target = typeof el !== 'undefined'
+      ? (el as EventTarget)
+      : document.body
     const _ = useEventListener(
       target,
       triggers,

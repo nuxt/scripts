@@ -3,11 +3,19 @@ import { createServer } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
+const { rawFetchMock } = vi.hoisted(() => ({
+  rawFetchMock: vi.fn(),
+}))
 
 vi.mock('#nuxt-scripts/nitro', () => ({
   defineCachedFunction: (handler: (...args: any[]) => any) => handler,
-  useRuntimeConfig: () => ({ public: { 'nuxt-scripts': { gravatarProxy: { cacheMaxAge: 60 } } } }),
+  useRuntimeConfig: () => ({
+    public: {
+      'nuxt-scripts': {
+        gravatarProxy: { cacheMaxAge: 60 },
+      },
+    },
+  }),
 }))
 
 vi.mock('ofetch', () => ({

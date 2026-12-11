@@ -3,13 +3,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { validateScriptsEnvVars } from '../../packages/script/src/validate-env'
 
 const scripts = [
-  { registryKey: 'clarity', envDefaults: { id: '' } },
-  { registryKey: 'facebookPixel', envDefaults: { id: '' } },
-  { registryKey: 'matomoAnalytics', envDefaults: { matomoUrl: '', siteId: '' } },
+  {
+    registryKey: 'clarity',
+    envDefaults: { id: '' },
+  },
+  {
+    registryKey: 'facebookPixel',
+    envDefaults: { id: '' },
+  },
+  {
+    registryKey: 'matomoAnalytics',
+    envDefaults: { matomoUrl: '', siteId: '' },
+  },
 ] as unknown as RegistryScript[]
 
 function makeLogger() {
-  return { warn: vi.fn() }
+  return {
+    warn: vi.fn(),
+  }
 }
 
 describe('validateScriptsEnvVars', () => {

@@ -21,7 +21,10 @@ function createResponse() {
       body = value
     }),
   } as unknown as ServerResponse
-  return { response, body: () => body }
+  return {
+    response,
+    body: () => body,
+  }
 }
 
 describe('standalone devtools lifecycle', () => {
@@ -32,10 +35,14 @@ describe('standalone devtools lifecycle', () => {
     } as any)
 
     const use = vi.fn()
-    hooks.get('vite:serverCreated')!({ middlewares: { use } })
+    hooks.get('vite:serverCreated')!({
+      middlewares: { use },
+    })
     const handler = use.mock.calls[0]![1]
 
-    const payload = Buffer.from(JSON.stringify({ scripts: { label: 'ready 😀' } }))
+    const payload = Buffer.from(JSON.stringify({
+      scripts: { label: 'ready 😀' },
+    }))
     const emojiOffset = payload.indexOf(Buffer.from('😀'))
     const postRequest = createRequest('POST')
     const postResponse = createResponse()

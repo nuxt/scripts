@@ -13,7 +13,9 @@ function runWidgetJs() {
     showPopupWidget: vi.fn(),
     closePopupWidget: vi.fn(),
   }
-  const target = (window as any).Calendly === undefined ? {} : (window as any).Calendly
+  const target = (window as any).Calendly === undefined
+    ? {}
+    : (window as any).Calendly
   ;(window as any).Calendly = target
   for (const name in api)
     target[name] = api[name as keyof typeof api]
@@ -45,7 +47,9 @@ describe('calendly queue', () => {
   })
 
   it('replays proxy calls made before widget.js loads', async () => {
-    const script = useScriptCalendly({ scriptOptions: { trigger: 'manual' } })
+    const script = useScriptCalendly({
+      scriptOptions: { trigger: 'manual' },
+    })
     const options = { url: 'https://calendly.com/example/30min' }
 
     script.proxy.Calendly.initPopupWidget(options)
@@ -66,7 +70,10 @@ describe('calendly queue', () => {
   it('keeps replaying and loads when one queued call throws', async () => {
     // A distinct src gives this test its own script instance.
     const src = `${WIDGET_SRC}?case=throw`
-    const script = useScriptCalendly({ scriptInput: { src }, scriptOptions: { trigger: 'manual' } })
+    const script = useScriptCalendly({
+      scriptInput: { src },
+      scriptOptions: { trigger: 'manual' },
+    })
     const options = { url: 'https://calendly.com/example/30min' }
 
     script.proxy.Calendly.initInlineWidget(options)

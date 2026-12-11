@@ -9,12 +9,16 @@ const ALIASES = { 'us.i.posthog.com': 'ph' }
 /** Runs the generated intercept plugin on `https://my-site.test` and returns the URLs it hands to native fetch. */
 async function fetchThroughIntercept(proxyPrefix: string, urls: string[]): Promise<unknown[]> {
   const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
-  const generated = generateInterceptPluginContents(proxyPrefix, { domains: ['www.google-analytics.com'] })
+  const generated = generateInterceptPluginContents(proxyPrefix, {
+    domains: ['www.google-analytics.com'],
+  })
     .replace('import { defineNuxtPlugin } from \'nuxt/app\'\n\n', '')
     .replace('export default ', '')
   const sandbox = {
     defineNuxtPlugin: (plugin: { setup: () => void }) => plugin,
-    navigator: { sendBeacon: vi.fn() },
+    navigator: {
+      sendBeacon: vi.fn(),
+    },
     location: { origin: 'https://my-site.test' },
     XMLHttpRequest: class { open() {} },
     Image: class {},
@@ -103,7 +107,10 @@ describe('proxy alias - generated runtime code (#814)', () => {
       const configuredDomains = resolveConfiguredProxyDomains({
         scriptInput: { src: 'https://www.googletagmanager.com/gtag/js?id=G-TEST' },
       }, configs.googleAnalytics)
-      const resolveUrl = evaluateResolveUrl(generatePartytownResolveUrl('/_scripts/p', {}, [...configs.googleAnalytics!.domains, ...configuredDomains]))
+      const resolveUrl = evaluateResolveUrl(generatePartytownResolveUrl('/_scripts/p', {}, [
+        ...configs.googleAnalytics!.domains,
+        ...configuredDomains,
+      ]))
       const location = new URL('https://my-site.test/')
 
       expect(resolveUrl(new URL('https://www.googletagmanager.com/gtag/js?id=G-TEST'), location)).toBeUndefined()

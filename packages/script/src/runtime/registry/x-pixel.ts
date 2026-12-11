@@ -75,7 +75,9 @@ export function useScriptXPixel<T extends XPixelApi>(_options?: XPixelInput) {
               ['config', options?.id],
             ]
           },
-      schema: import.meta.dev ? XPixelOptions : undefined,
+      schema: import.meta.dev
+        ? XPixelOptions
+        : undefined,
       scriptOptions: {
         use() {
           return { twq: window.twq }

@@ -105,7 +105,9 @@ describe('tiktokPixel', async () => {
           typeofPage: typeof ttq?.page,
           typeofTrack: typeof ttq?.track,
           // clientInit queued grantConsent (defaultConsent) + page (trackPageView)
-          queued: Array.isArray(ttq) ? ttq.map((e: any[]) => e[0]) : null,
+          queued: Array.isArray(ttq)
+            ? ttq.map((e: any[]) => e[0])
+            : null,
         }
       })
       expect(shape.isArray).toBe(true)
@@ -137,7 +139,11 @@ describe('tiktokPixel', async () => {
         const before = ttq.length
         // Method form and legacy array push both append [method, ...args] tuples.
         ttq.track('ViewContent', { content_id: 'method-form' })
-        ttq.push(['track', 'ViewContent', { content_id: 'callable-form' }])
+        ttq.push([
+          'track',
+          'ViewContent',
+          { content_id: 'callable-form' },
+        ])
         return { before, after: ttq.length }
       })
       expect(result.after).toBe(result.before + 2)
@@ -161,7 +167,12 @@ describe('tiktokPixel', async () => {
       ;(window as any).__caps = [] as Array<{ url: string, body: string }>
       const rec = (url: unknown, body: unknown) => {
         try {
-          ;(window as any).__caps.push({ url: String(url), body: typeof body === 'string' ? body : String(body ?? '') })
+          ;(window as any).__caps.push({
+            url: String(url),
+            body: typeof body === 'string'
+              ? body
+              : String(body ?? ''),
+          })
         }
         catch { /* ignore non-serialisable bodies */ }
       }

@@ -25,7 +25,9 @@ type SourceOptions = NonNullable<ScriptMapLibreGeoJsonProps['sourceOptions']>
 // Renders no DOM of its own. A render function that returns `null` gives a
 // comment node on the server and the client. A template that holds only a
 // comment, or nothing, renders nothing on the server, so hydration mismatches.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<ScriptMapLibreGeoJsonProps>()
 
@@ -78,7 +80,9 @@ interface MapErrorEvent {
 }
 
 function toError(event: MapErrorEvent): Error {
-  return event.error instanceof Error ? event.error : new Error(event.error.message, { cause: event.error })
+  return event.error instanceof Error
+    ? event.error
+    : new Error(event.error.message, { cause: event.error })
 }
 
 /**
@@ -160,7 +164,9 @@ function onSourceDataLoading(event: MapLibreGl.MapSourceDataEvent): void {
   }
   const updateId = pendingClusterUpdateIds.at(-1)
   pendingClusterUpdateIds = []
-  runningRound = updateId === undefined ? { kind: 'foreign' } : { kind: 'cluster', updateId }
+  runningRound = updateId === undefined
+    ? { kind: 'foreign' }
+    : { kind: 'cluster', updateId }
 }
 
 /** Ends the running round, so a later error is never attributed to it. */
@@ -418,7 +424,9 @@ function planClusterUpdate(map: MapLibreGl.Map): { source: MapLibreGl.GeoJSONSou
   // A style mid-swap has dropped the source. The rebuild path waits for the new style.
   if (!isStyleMutable && map.isStyleLoaded() !== true)
     return undefined
-  const source = ownedSourceId ? map.getSource(ownedSourceId) : undefined
+  const source = ownedSourceId
+    ? map.getSource(ownedSourceId)
+    : undefined
   if (source?.type !== 'geojson')
     return undefined
   const options = liveClusterUpdate(appliedSourceOptions, detachSourceOptions())
@@ -460,7 +468,10 @@ function applyStyleBlock(
   after: Record<string, unknown>,
   set: (name: string, value: unknown) => void,
 ): void {
-  for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
+  for (const name of new Set([
+    ...Object.keys(before),
+    ...Object.keys(after),
+  ])) {
     if (JSON.stringify(before[name]) !== JSON.stringify(after[name]))
       set(name, after[name])
   }

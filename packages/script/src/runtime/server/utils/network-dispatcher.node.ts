@@ -177,7 +177,9 @@ export const createNetworkDispatcher: CreateNetworkDispatcher = async (createLoo
   }
   return {
     fetch: ((input, init) => requestThroughAgent(
-      new URL(input instanceof Request ? input.url : String(input)),
+      new URL(input instanceof Request
+        ? input.url
+        : String(input)),
       init ?? {},
       agents,
     )) as typeof globalThis.fetch,

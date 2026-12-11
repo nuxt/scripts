@@ -22,5 +22,7 @@ export function buildProxyUrl(path: string, query: Record<string, unknown>): str
       parts.push(`${encodedKey}=${encodeURIComponent(String(value))}`)
     }
   }
-  return parts.length ? `${path}?${parts.join('&')}` : path
+  return parts.length
+    ? `${path}?${parts.join('&')}`
+    : path
 }

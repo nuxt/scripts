@@ -9,7 +9,12 @@ export type NormalizedScriptOptions = Partial<Omit<NuxtUseScriptOptionsSerializa
 }
 
 /** Keys hoisted from the flat config object into scriptOptions during normalization. */
-const SCRIPT_OPTION_KEYS = ['trigger', 'proxy', 'bundle', 'partytown'] as const satisfies readonly (keyof NuxtUseScriptOptionsSerializable)[]
+const SCRIPT_OPTION_KEYS = [
+  'trigger',
+  'proxy',
+  'bundle',
+  'partytown',
+] as const satisfies readonly (keyof NuxtUseScriptOptionsSerializable)[]
 
 /**
  * Extract required field names from a valibot object schema.
@@ -41,7 +46,10 @@ export function normalizeRegistryConfig(registry: Record<string, unknown>): void
       continue
     }
     if (entry === 'mock') {
-      registry[key] = [{}, { trigger: 'manual', skipValidation: true }] satisfies NormalizedRegistryEntry
+      registry[key] = [
+        {},
+        { trigger: 'manual', skipValidation: true },
+      ] satisfies NormalizedRegistryEntry
     }
     else if (typeof entry === 'object' && !Array.isArray(entry)) {
       const input: Record<string, unknown> = {}

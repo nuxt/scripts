@@ -38,7 +38,7 @@ useScriptStatableAnalytics({
 
 ## Custom events
 
-Use `proxy.t(name, props)` to record an event. Calls made before the tracker loads run once it is ready. Properties can be strings, numbers or booleans.
+Use `proxy.t(name, props)`{lang="ts"} to record an event. Calls made before the tracker loads run once it is ready. Properties can be strings, numbers or booleans.
 
 ::code-group
 

@@ -142,7 +142,9 @@ onMounted(() => {
 })
 
 function toCssUnit(value: string | number): string {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 const PIXEL_VALUE_RE = /^\d+(?:px)?$/i
@@ -155,8 +157,12 @@ function isPixelValue(value: string | number): boolean {
 
 function transformMapStyles(styles: google.maps.MapTypeStyle[]): string[] {
   return styles.map((s) => {
-    const feature = s.featureType ? `feature:${s.featureType}` : ''
-    const element = s.elementType ? `element:${s.elementType}` : ''
+    const feature = s.featureType
+      ? `feature:${s.featureType}`
+      : ''
+    const element = s.elementType
+      ? `element:${s.elementType}`
+      : ''
     const rules = (s.stylers || []).map((styler) => {
       return Object.entries(styler).map(([key, value]) => {
         if (key === 'color' && typeof value === 'string')
@@ -251,7 +257,9 @@ if (import.meta.server) {
     link: [
       {
         // @ts-expect-error untyped
-        rel: props.loading === 'eager' ? 'preconnect' : 'dns-prefetch',
+        rel: props.loading === 'eager'
+          ? 'preconnect'
+          : 'dns-prefetch',
         href: 'https://maps.googleapis.com',
       },
     ],

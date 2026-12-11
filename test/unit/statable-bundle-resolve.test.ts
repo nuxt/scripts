@@ -44,7 +44,13 @@ describe('statableAnalytics dev validation', () => {
     expect(result.issues).toBeUndefined()
   })
 
-  it.each([' ', 'abc', '3270462abc', '3270462/other', ' 3270462 '])('rejects a non-numeric siteId: %s', (siteId) => {
+  it.each([
+    ' ',
+    'abc',
+    '3270462abc',
+    '3270462/other',
+    ' 3270462 ',
+  ])('rejects a non-numeric siteId: %s', (siteId) => {
     const result = validate({ siteId })
     expect(result.issues?.length).toBeGreaterThan(0)
   })

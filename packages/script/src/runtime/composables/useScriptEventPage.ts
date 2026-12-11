@@ -8,7 +8,9 @@ export function useScriptEventPage(onChange?: (payload: TrackedPage) => void) {
   const head = injectHead()
   const payload = ref<TrackedPage>({
     path: route.fullPath,
-    title: import.meta.client ? document.title : '',
+    title: import.meta.client
+      ? document.title
+      : '',
   })
   // no know to know the title on the server until the page is rendered
   if (import.meta.server)

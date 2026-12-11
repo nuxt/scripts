@@ -251,7 +251,9 @@ function extractNamedTypeDeclarations(source: string | null, fileName: string): 
 
   const { program } = parseSync(fileName, source)
   for (const programNode of program.body) {
-    const node = programNode.type === 'ExportNamedDeclaration' ? programNode.declaration : programNode
+    const node = programNode.type === 'ExportNamedDeclaration'
+      ? programNode.declaration
+      : programNode
     if (node?.type !== 'TSInterfaceDeclaration' && node?.type !== 'TSTypeAliasDeclaration')
       continue
     declarations.set(node.id.name, { node, source })
@@ -359,7 +361,9 @@ function collectPropsFields(typeNode: any, source: string, resolveTypeNode: Type
     return collectPropsFields(typeNode.typeAnnotation, source, resolveTypeNode)
   if (typeNode?.type === 'TSTypeReference') {
     const resolved = resolveTypeNode(typeNode)
-    return resolved.node === typeNode ? [] : collectPropsFields(resolved.node, resolved.source, resolveTypeNode)
+    return resolved.node === typeNode
+      ? []
+      : collectPropsFields(resolved.node, resolved.source, resolveTypeNode)
   }
   if (typeNode?.type !== 'TSIntersectionType' && typeNode?.type !== 'TSUnionType')
     return extractPropsFields(typeNode, source)
@@ -372,7 +376,10 @@ function collectPropsFields(typeNode: any, source: string, resolveTypeNode: Type
       fields.set(field.name, { ...field })
       continue
     }
-    const types = new Set([...existing.type.split(' | '), ...field.type.split(' | ')])
+    const types = new Set([
+      ...existing.type.split(' | '),
+      ...field.type.split(' | '),
+    ])
     existing.type = [...types].join(' | ')
     existing.required = existing.required || field.required
     existing.description ??= field.description
@@ -382,7 +389,9 @@ function collectPropsFields(typeNode: any, source: string, resolveTypeNode: Type
     for (const field of fields.values())
       field.required = members.every((member: SchemaFieldMeta[]) => member.some(entry => entry.name === field.name && entry.required))
   }
-  return [...fields.values()]
+  return [
+    ...fields.values(),
+  ]
 }
 
 function extractComponentMeta(scriptSource: string, fileName: string, namedTypes = new Map<string, NamedTypeDeclaration>()): ComponentMeta | null {
@@ -448,7 +457,9 @@ function extractComponentMeta(scriptSource: string, fileName: string, namedTypes
         const typeParam = node.typeArguments?.params?.[0]
         models.push({
           name: `v-model:${modelName}`,
-          type: typeParam ? resolveTSType(typeParam, scriptSource) : 'any',
+          type: typeParam
+            ? resolveTSType(typeParam, scriptSource)
+            : 'any',
           required: false,
         })
         return
@@ -585,7 +596,9 @@ function extractComponentMeta(scriptSource: string, fileName: string, namedTypes
               if (paramType) {
                 const resolved = resolveTSType(paramType, typeSource)
                 // Avoid leaking unresolvable `typeof` references from runtime variables
-                propsType = resolved.includes('typeof') ? 'object' : resolved
+                propsType = resolved.includes('typeof')
+                  ? 'object'
+                  : resolved
               }
             }
 
@@ -643,7 +656,12 @@ function extractComponentMeta(scriptSource: string, fileName: string, namedTypes
       }
 
       const code = typeSource.slice(typeArg.start, typeArg.end)
-      propsResult = { code, kind: isLiteral ? 'interface' : 'type', defaults, fields }
+      propsResult = {
+        code,
+        kind: isLiteral ? 'interface' : 'type',
+        defaults,
+        fields,
+      }
     },
   })
 
@@ -654,7 +672,10 @@ function extractComponentMeta(scriptSource: string, fileName: string, namedTypes
     code: propsResult.code,
     kind: propsResult.kind,
     defaults: propsResult.defaults,
-    fields: [...propsResult.fields, ...models],
+    fields: [
+      ...propsResult.fields,
+      ...models,
+    ],
     events,
     models,
     slots,
@@ -813,7 +834,9 @@ for (const [componentName, meta] of Object.entries(componentMetas)) {
     types[slug].push({
       name: `${componentName}Slots`,
       kind: 'interface',
-      code: `interface ${componentName}Slots {\n${meta.slots.map(s => `  ${s.name}${s.required ? '' : '?'}: ${s.type === '-' ? '() => any' : `(props: ${s.type}) => any`}`).join('\n')}\n}`,
+      code: `interface ${componentName}Slots {\n${meta.slots.map(s => `  ${s.name}${s.required ? '' : '?'}: ${s.type === '-'
+        ? '() => any'
+        : `(props: ${s.type}) => any`}`).join('\n')}\n}`,
     })
   }
 }

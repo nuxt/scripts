@@ -23,7 +23,10 @@ if (mode !== 'push' && mode !== 'workflow_run')
 
 const plan = planRelease(versions, mode === 'push'
   ? { _tag: 'Tag', tag: process.env.GITHUB_REF_NAME || '' }
-  : { _tag: 'Merge', previousVersion: readVersion(execFileSync('git', ['show', 'HEAD^:package.json'], { encoding: 'utf8' })) })
+  : {
+      _tag: 'Merge',
+      previousVersion: readVersion(execFileSync('git', ['show', 'HEAD^:package.json'], { encoding: 'utf8' })),
+    })
 
 if (plan._tag === 'Err')
   throw new Error(plan.message)

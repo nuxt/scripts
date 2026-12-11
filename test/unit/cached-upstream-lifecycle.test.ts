@@ -42,16 +42,23 @@ describe('upstream cache storage ownership', () => {
       await symlink(sourceDir, driverDir, 'junction')
       const nitroOptions: { storage?: Record<string, { driver: string }>, kv?: Record<string, { driver: string }> } = {}
       ensureNuxtScriptsCacheStorage(nitroOptions, join(driverDir, 'lru-cache-driver.ts'), nitroVersion)
-      const mounts = nitroVersion >= 3 ? nitroOptions.kv! : nitroOptions.storage!
+      const mounts = nitroVersion >= 3
+        ? nitroOptions.kv!
+        : nitroOptions.storage!
 
       // Nitro imports custom storage drivers directly, outside the bundler.
-      expect(() => execFileSync(process.execPath, ['--input-type=module-typescript', '-e', `
+      expect(() => execFileSync(process.execPath, [
+        '--input-type=module-typescript',
+        '-e',
+        `
         import assert from 'node:assert/strict'
         const { default: createDriver } = await import(process.argv[1])
         const driver = createDriver({ max: 2 })
         driver.setItem('key', 'value')
         assert.equal(driver.getItem('key'), 'value')
-      `, mounts[NUXT_SCRIPTS_CACHE_BASE]!.driver], { stdio: 'pipe' })).not.toThrow()
+      `,
+        mounts[NUXT_SCRIPTS_CACHE_BASE]!.driver,
+      ], { stdio: 'pipe' })).not.toThrow()
     }
     finally {
       await rm(root, { recursive: true, force: true })
@@ -60,7 +67,9 @@ describe('upstream cache storage ownership', () => {
 
   it('preserves an application cache mount', () => {
     const mount = { driver: 'redis', url: 'redis://localhost:6379' }
-    const nitroOptions = { storage: { [NUXT_SCRIPTS_CACHE_BASE]: mount } }
+    const nitroOptions = {
+      storage: { [NUXT_SCRIPTS_CACHE_BASE]: mount },
+    }
 
     ensureNuxtScriptsCacheStorage(nitroOptions, '/nuxt-scripts/lru-cache-driver')
 
@@ -90,8 +99,12 @@ describe('upstream cache storage ownership', () => {
 
   it('preserves an application mount under either key on Nitro v3', () => {
     const userMount = { driver: 'redis' }
-    const legacy: { storage?: Record<string, unknown>, kv?: Record<string, unknown> } = { storage: { [NUXT_SCRIPTS_CACHE_BASE]: userMount } }
-    const current: { storage?: Record<string, unknown>, kv?: Record<string, unknown> } = { kv: { [NUXT_SCRIPTS_CACHE_BASE]: userMount } }
+    const legacy: { storage?: Record<string, unknown>, kv?: Record<string, unknown> } = {
+      storage: { [NUXT_SCRIPTS_CACHE_BASE]: userMount },
+    }
+    const current: { storage?: Record<string, unknown>, kv?: Record<string, unknown> } = {
+      kv: { [NUXT_SCRIPTS_CACHE_BASE]: userMount },
+    }
 
     ensureNuxtScriptsCacheStorage(legacy, '/nuxt-scripts/lru-cache-driver', 3)
     ensureNuxtScriptsCacheStorage(current, '/nuxt-scripts/lru-cache-driver', 3)
