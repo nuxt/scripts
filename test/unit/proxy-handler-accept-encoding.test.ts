@@ -10,7 +10,7 @@ import { createNetworkDispatcher } from '../../packages/script/src/runtime/serve
 
 const SCRIPT = 'window.vendor = true'
 
-const upstream = vi.hoisted(() => ({ origin: '', dispatcher: undefined as PublicNetworkDispatcher | undefined }))
+const upstream = vi.hoisted(() => ({ origin: '', dispatcher: undefined as PublicNetworkDispatcher | undefined, acceptEncoding: '' as string | undefined }))
 
 vi.mock('#nuxt-scripts/nitro', () => ({
   useRuntimeConfig: () => ({
@@ -45,7 +45,13 @@ describe('proxy handler - upstream content encoding', () => {
   beforeAll(async () => {
     // Answers with zstd whenever the request offers it, like plausible.io does.
     upstreamServer = createServer((req, res) => {
+      upstream.acceptEncoding = req.headers['accept-encoding']
       const accepted = String(req.headers['accept-encoding'] || '')
+      if (accepted === 'identity') {
+        res.writeHead(200, { 'content-type': 'text/javascript' })
+        res.end(SCRIPT)
+        return
+      }
       if (accepted.includes('zstd')) {
         res.writeHead(200, { 'content-type': 'text/javascript', 'content-encoding': 'zstd' })
         res.end(zstdCompressSync(Buffer.from(SCRIPT)))
@@ -96,7 +102,14 @@ describe('proxy handler - upstream content encoding', () => {
 
   it('returns a decoded body when the browser accepts zstd', async () => {
     const response = await proxyRequest({ 'accept-encoding': 'gzip, deflate, br, zstd' })
+    expect(upstream.acceptEncoding).toBe('gzip, deflate, br')
     expect(response.headers['content-encoding']).toBeUndefined()
+    expect(response.body.toString()).toBe(SCRIPT)
+  })
+
+  it('keeps an identity-only request uncompressed, as browsers send for byte ranges', async () => {
+    const response = await proxyRequest({ 'accept-encoding': 'identity', 'range': 'bytes=0-5' })
+    expect(upstream.acceptEncoding).toBe('identity')
     expect(response.body.toString()).toBe(SCRIPT)
   })
 })

@@ -42,6 +42,25 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const REQUEST_BODY_HEADERS = ['content-encoding', 'content-type']
 const CACHE_AND_RANGE_REQUEST_HEADERS = new Set(['if-modified-since', 'if-none-match', 'if-range', 'range'])
 const PREFLIGHT_REQUEST_HEADERS = new Set(['access-control-request-headers', 'access-control-request-method'])
+/** Content codings every network dispatcher decodes. */
+const DECODABLE_CONTENT_CODINGS = new Set(['br', 'deflate', 'gzip', 'identity', 'x-gzip'])
+const ZERO_QUALITY_RE = /^q=0(?:\.0{0,3})?$/
+
+/**
+ * Keep only the Accept-Encoding entries the proxy can decode. A rejecting wildcard
+ * (`*;q=0`) stays, so an identity-only request for a byte range stays uncompressed.
+ * With nothing left, the network dispatcher negotiates its own encodings.
+ */
+function toDecodableAcceptEncoding(value: string): string | undefined {
+  const entries = value.split(',').map(entry => entry.trim()).filter((entry) => {
+    const [coding = '', ...params] = entry.split(';').map(part => part.trim().toLowerCase())
+    if (coding === '*')
+      return params.some(param => ZERO_QUALITY_RE.test(param))
+    return DECODABLE_CONTENT_CODINGS.has(coding)
+  })
+  return entries.length ? entries.join(', ') : undefined
+}
+
 const SKIP_RESPONSE_HEADERS = new Set([
   'alt-svc',
   'clear-site-data',
@@ -457,10 +476,14 @@ export default defineEventHandler(async (event) => {
     if (connectionNamedHeaders?.has(lowerKey))
       continue
 
-    // The response loses Content-Encoding on the way back, so the network dispatcher
-    // must negotiate an encoding it decodes. The browser may also offer zstd.
-    if (lowerKey === 'accept-encoding')
+    // The response loses Content-Encoding on the way back, so upstream may use only
+    // encodings the network dispatcher decodes. Browsers also offer zstd.
+    if (lowerKey === 'accept-encoding') {
+      const decodable = toDecodableAcceptEncoding(value)
+      if (decodable)
+        headers[lowerKey] = decodable
       continue
+    }
 
     // User-Agent — controlled by userAgent flag
     if (lowerKey === 'user-agent') {
