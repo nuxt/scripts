@@ -123,7 +123,14 @@ export function useScriptCalendly<T extends CalendlyApi>(
     schema: import.meta.dev ? CalendlyOptions : undefined,
     scriptOptions: {
       use() {
-        return { Calendly: window.Calendly }
+        const calendly = window.Calendly
+        // widget.js copies its methods onto the `clientInit` stub and never
+        // reads `q`. Replay the queued calls: after widget.js loads they reach
+        // the real methods, and before that the stub queues them again.
+        const queued = calendly?.q?.splice(0) as [keyof CalendlyApi['Calendly'], ...unknown[]][] | undefined
+        for (const [method, ...args] of queued || [])
+          (calendly[method] as ((...args: unknown[]) => void) | undefined)?.(...args)
+        return { Calendly: calendly }
       },
     },
     clientInit: import.meta.server
