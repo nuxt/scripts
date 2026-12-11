@@ -545,16 +545,49 @@ function isPixelValue(value: string | number | undefined): boolean {
   return false
 }
 
+// Keyboard accessibility: dispatch the configured trigger event on Enter/Space
+// so users navigating via keyboard can load the map.
+const keyboardTriggerable = computed(() => {
+  if (status.value !== 'awaitingLoad')
+    return false
+  const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
+  // useScriptTriggerElement ignores event names when the list has an immediate or visibility trigger.
+  if (triggers.some(t => typeof t === 'string' && ['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t)))
+    return false
+  return triggers.some(t => typeof t === 'string')
+})
+
+function onPlaceholderKeydown(e: KeyboardEvent) {
+  // Keys from slot controls belong to those controls.
+  if (e.target !== e.currentTarget)
+    return
+  if (e.key !== 'Enter' && e.key !== ' ')
+    return
+  e.preventDefault()
+  if (!rootEl.value)
+    return
+  const triggers = (Array.isArray(props.trigger) ? props.trigger : [props.trigger]).filter(Boolean) as string[]
+  for (const t of triggers) {
+    if (typeof t !== 'string')
+      continue
+    if (['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+      continue
+    rootEl.value.dispatchEvent(new Event(t, { bubbles: false }))
+  }
+}
+
 const rootAttrs = computed(() => {
+  const interactive = keyboardTriggerable.value
   return defu(props.rootAttrs, {
     'aria-busy': status.value === 'loading',
     'aria-label': status.value === 'awaitingLoad'
-      ? 'Google Maps'
+      ? (interactive ? 'Load Google Maps' : 'Google Maps')
       : status.value === 'loading'
         ? 'Google Maps Loading'
         : 'Google Maps',
     'aria-live': 'polite',
-    'role': 'application',
+    'role': interactive ? 'button' : 'application',
+    'tabindex': interactive ? 0 : undefined,
     'style': {
       cursor: 'pointer',
       position: 'relative',
@@ -594,7 +627,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="rootEl" v-bind="rootAttrs">
+  <div ref="rootEl" v-bind="rootAttrs" @keydown="keyboardTriggerable ? onPlaceholderKeydown($event) : undefined">
     <div v-show="isMapReady" ref="mapEl" :style="{ width: '100%', height: '100%', maxWidth: '100%' }" />
     <slot v-if="!isMapReady" name="placeholder" />
     <slot v-if="status !== 'awaitingLoad' && !isMapReady" name="loading">
