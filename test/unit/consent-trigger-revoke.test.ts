@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { useScriptTriggerConsent } from '../../packages/script/src/runtime/composables/useScriptTriggerConsent'
+import { getConsentLoadTrigger } from '../../packages/script/src/runtime/utils/consent-trigger'
 
 vi.mock('nuxt/app', () => ({
   onNuxtReady: (callback: () => void) => callback(),
@@ -156,5 +157,18 @@ describe('useScriptTriggerConsent revoke during postConsentTrigger', () => {
     gates[1]!.resolve()
     await gates[1]!.promise
     expect(await getPromiseState(trigger)).toBe('fulfilled')
+  })
+  it('keeps a load queued when another registration of the same load is cleaned up', async () => {
+    const trigger = useScriptTriggerConsent()
+    const onLoad = getConsentLoadTrigger(trigger)!
+    const load = vi.fn()
+
+    const cleanupFirst = onLoad(load)
+    onLoad(load)
+    cleanupFirst()
+    trigger.accept()
+
+    expect(await getPromiseState(trigger)).toBe('fulfilled')
+    expect(load).toHaveBeenCalledOnce()
   })
 })

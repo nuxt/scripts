@@ -61,8 +61,9 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
     }
   }
 
-  // `useScript()` hands each script's `load` to `onLoad`; they run when the gate opens.
-  const loads = new Set<() => void>()
+  // `useScript()` hands each script's `load` to `onLoad`; they run when the gate opens. Each
+  // registration gets its own entry, so one cleanup cannot drop another registration of the same load.
+  const queue = new Set<{ load: () => void }>()
   let open = false
   // Counts grants, so a post-consent trigger from an earlier grant cannot open the gate.
   let grants = 0
@@ -71,9 +72,10 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
       load()
       return () => {}
     }
-    loads.add(load)
+    const entry = { load }
+    queue.add(entry)
     return () => {
-      loads.delete(load)
+      queue.delete(entry)
     }
   }
 
@@ -90,9 +92,14 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
           return
         open = true
         _resolve()
-        for (const load of loads)
-          load()
-        loads.clear()
+        // A load can revoke consent, for example from a status watcher. Check before each load;
+        // skipped loads stay queued for the next grant.
+        for (const entry of queue) {
+          if (!consented.value || grant !== grants)
+            return
+          queue.delete(entry)
+          entry.load()
+        }
       })
     }
     watch(consented, (newValue, oldValue) => {

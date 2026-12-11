@@ -68,4 +68,26 @@ describe('useScript with a consent trigger', () => {
     expect(consentAtLoad).toEqual([true])
     script.remove()
   })
+  it('does not load the next script when the first load revokes consent', async () => {
+    const trigger = useScriptTriggerConsent()
+    const first = useScript({ src: '/consent-shared-first.js' }, { trigger })
+    const second = useScript({ src: '/consent-shared-second.js' }, { trigger })
+    const stop = watch(first.status, (status) => {
+      if (status === 'loading')
+        trigger.revoke()
+    }, { flush: 'sync' })
+
+    trigger.accept()
+    await settleTask()
+    stop()
+
+    expect(first.status.value).toBe('loading')
+    expect(second.status.value).toBe('awaitingLoad')
+
+    trigger.accept()
+
+    await vi.waitFor(() => expect(scriptTag('/consent-shared-second.js')).not.toBeNull())
+    first.remove()
+    second.remove()
+  })
 })
