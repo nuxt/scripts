@@ -11,6 +11,7 @@ import { resolveTrigger } from '#build/nuxt-scripts-trigger-resolver'
 import { debugEnabled } from '../debug'
 import { logger } from '../logger'
 import { createAbortError } from '../utils/abortable-promise'
+import { isConsentTrigger } from '../utils/consent-trigger'
 import { createHydrationStatus, SCRIPT_STATUS_PAYLOAD_KEY } from '../utils/hydration-status'
 
 type NuxtScriptsApp = ReturnType<typeof useNuxtApp> & {
@@ -185,6 +186,7 @@ export function resolveScriptKey(input: any): string {
 
 export function useScript<T extends Record<symbol | string, any> = Record<symbol | string, any>>(input: UseScriptInput, options?: NuxtUseScriptOptions<T>): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>> {
   const explicitTrigger = options?.trigger
+  const explicitWarmupStrategy = options?.warmupStrategy
   input = typeof input === 'string' ? { src: input } : input
   options = defu(options, useNuxtScriptRuntimeConfig()?.defaultScriptOptions) as NuxtUseScriptOptions<T>
   if (!import.meta.client && options.use) {
@@ -309,6 +311,11 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
   // Implicit consumers observe the existing resource without adding a loading condition.
   if (exists && explicitTrigger === undefined)
     options.trigger = 'manual'
+
+  // A global warmup hint would contact the third party before consent or a manual load.
+  // Check before dev validation can replace the trigger with a pending promise.
+  if (explicitWarmupStrategy === undefined && (options.trigger === 'manual' || isConsentTrigger(options.trigger)))
+    options.warmupStrategy = undefined
 
   const err = options._validate?.()
   if (import.meta.dev && import.meta.client && err) {
