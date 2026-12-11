@@ -457,6 +457,11 @@ export default defineEventHandler(async (event) => {
     if (connectionNamedHeaders?.has(lowerKey))
       continue
 
+    // The response loses Content-Encoding on the way back, so the network dispatcher
+    // must negotiate an encoding it decodes. The browser may also offer zstd.
+    if (lowerKey === 'accept-encoding')
+      continue
+
     // User-Agent — controlled by userAgent flag
     if (lowerKey === 'user-agent') {
       headers[key] = privacy.userAgent ? normalizeUserAgent(value) : value
