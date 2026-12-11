@@ -2498,11 +2498,11 @@ packages:
       rollup:
         optional: true
 
-  '@rollup/plugin-node-resolve@16.0.3':
-    resolution: {integrity: sha512-lUYM3UBGuM93CnMPG1YocWu7X802BrNF3jW2zny5gQyLQgRFJhV1Sq0Zi74+dh/6NBx1DxFC4b4GXg9wUCG5Qg==}
+  '@rollup/plugin-node-resolve@16.1.0':
+    resolution: {integrity: sha512-5/xBzTRevUxt3oWxHfRHYwjBAy+vzGascjYEi0y0BfpBAKjMM2FWOf6GIvoLg5mMdtJqxgDUINAnoUv2goxxLA==}
     engines: {node: '>=14.0.0'}
     peerDependencies:
-      rollup: ^2.78.0||^3.0.0||^4.0.0
+      rollup: ^2.78.0||^3.0.0||^4.0.0||^5.0.0
     peerDependenciesMeta:
       rollup:
         optional: true
@@ -9728,7 +9728,7 @@ snapshots:
     optionalDependencies:
       rollup: 4.70.2
 
-  '@rollup/plugin-node-resolve@16.0.3(rollup@4.70.2)':
+  '@rollup/plugin-node-resolve@16.1.0(rollup@4.70.2)':
     dependencies:
       '@rollup/pluginutils': 5.6.0(rollup@4.70.2)
       '@types/resolve': 1.20.2
@@ -13295,7 +13295,7 @@ snapshots:
       '@rollup/plugin-commonjs': 29.1.0(rollup@4.70.2)
       '@rollup/plugin-inject': 5.0.5(rollup@4.70.2)
       '@rollup/plugin-json': 6.2.0(rollup@4.70.2)
-      '@rollup/plugin-node-resolve': 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-node-resolve': 16.1.0(rollup@4.70.2)
       '@rollup/plugin-replace': 6.0.3(rollup@4.70.2)
       '@rollup/plugin-terser': 1.1.0(rollup@4.70.2)
       '@vercel/nft': 1.11.22(rollup@4.70.2)(supports-color@10.2.2)
@@ -14846,7 +14846,7 @@ snapshots:
       '@rollup/plugin-alias': 5.1.1(rollup@4.70.2)
       '@rollup/plugin-commonjs': 28.0.9(rollup@4.70.2)
       '@rollup/plugin-json': 6.2.0(rollup@4.70.2)
-      '@rollup/plugin-node-resolve': 16.0.3(rollup@4.70.2)
+      '@rollup/plugin-node-resolve': 16.1.0(rollup@4.70.2)
       '@rollup/plugin-replace': 6.0.3(rollup@4.70.2)
       '@rollup/pluginutils': 5.6.0(rollup@4.70.2)
       citty: 0.1.6
