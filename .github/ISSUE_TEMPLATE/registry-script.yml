@@ -1,0 +1,58 @@
+name: 🧩 Registry script request
+description: Request a new script in the registry.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The product must be public for 12 months or more and meet one adoption signal, or two if you work for the vendor.
+        Read the [registry rules](https://scripts.nuxt.com/docs/getting-started/contributing#add-a-registry-script) before you answer.
+        Only a request that a maintainer accepts may get a pull request.
+  - type: input
+    validations: {required: true}
+    attributes:
+      label: Vendor and product name
+  - type: input
+    validations: {required: true}
+    attributes:
+      label: Website URL
+  - type: textarea
+    validations: {required: true}
+    attributes:
+      label: First public date
+      description: Give the date and a link to the first public release (npm or GitHub) or the first Wayback Machine capture.
+  - type: textarea
+    validations: {required: true}
+    attributes:
+      label: Adoption signals
+      description: 'Give one or more, each with a link: npm SDK with 10,000+ downloads a month, 1,000+ GitHub stars, Tranco top 100,000, or a Wappalyzer listing.'
+  - type: dropdown
+    validations: {required: true}
+    attributes:
+      label: Your affiliation with the vendor
+      options:
+        - No affiliation
+        - I work for the vendor
+        - I own the vendor
+        - I am paid by the vendor
+  - type: dropdown
+    validations: {required: true}
+    attributes:
+      label: Does the vendor publish its own Nuxt module?
+      options:
+        - Yes, it has one
+        - No, it has none
+  - type: textarea
+    validations: {required: true}
+    attributes:
+      label: Proxy or consent support the hook cannot give
+      description: If the vendor has a Nuxt module, tell us which proxy or consent support it cannot add through the `scripts:registry` hook. If not, write "n/a".
+  - type: input
+    validations: {required: true}
+    attributes:
+      label: Vendor script or API docs
+  - type: input
+    validations: {required: true}
+    attributes:
+      label: GitHub handle of the person who answers issues about the script
+      placeholder: '@handle'
