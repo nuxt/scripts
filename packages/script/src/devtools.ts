@@ -75,6 +75,16 @@ export async function setupDevtools(nuxt: Nuxt, version: string, options: Devtoo
   }))
 }
 
+function isLocalOrigin(origin: string) {
+  try {
+    const { hostname } = new URL(origin)
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname.endsWith('.localhost')
+  }
+  catch {
+    return false
+  }
+}
+
 export function setupStandaloneApi(nuxt: Nuxt) {
   // In-memory store for serialized script state
   let scriptsState: { scripts: Record<string, any>, version?: string, firstPartyData?: any, updatedAt: number } = {
@@ -84,10 +94,14 @@ export function setupStandaloneApi(nuxt: Nuxt) {
 
   nuxt.hook('vite:serverCreated', (server) => {
     server.middlewares.use(DEVTOOLS_API_STATE_ROUTE, (req: IncomingMessage, res: ServerResponse) => {
-      // CORS headers for standalone devtools running on a different origin
-      res.setHeader('Access-Control-Allow-Origin', '*')
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+      // The standalone devtools UI runs on another local port. Other origins get no CORS headers.
+      const origin = req.headers.origin
+      if (origin && isLocalOrigin(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin)
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+        res.setHeader('Vary', 'Origin')
+      }
 
       if (req.method === 'OPTIONS') {
         res.statusCode = 204
@@ -102,6 +116,15 @@ export function setupStandaloneApi(nuxt: Nuxt) {
       }
 
       if (req.method === 'POST') {
+        // A JSON content type forces a CORS preflight, so a cross-site form or text/plain request cannot write.
+        const contentType = req.headers['content-type']?.split(';')[0]?.trim().toLowerCase()
+        if (contentType !== 'application/json') {
+          req.once('error', () => {})
+          req.resume()
+          res.statusCode = 415
+          res.end('unsupported media type')
+          return
+        }
         const chunks: Buffer[] = []
         let size = 0
         let finished = false
