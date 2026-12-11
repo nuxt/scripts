@@ -1,5 +1,5 @@
 import { createResolver } from '@nuxt/kit'
-import { createPage, url } from '@nuxt/test-utils/e2e'
+import { $fetch, createPage, url } from '@nuxt/test-utils/e2e'
 import { parseURL } from 'ufo'
 import { describe, expect, it } from 'vitest'
 import { setupFixture } from '../utils/setup-fixture'
@@ -9,6 +9,8 @@ const { resolve } = createResolver(import.meta.url)
 describe('basic', async () => {
   await setupFixture({
     rootDir: resolve('../fixtures/extend-registry'),
+    // Set at runtime only: the build never sees this value.
+    env: { NUXT_PUBLIC_SCRIPTS_MY_COMMUNITY_SCRIPT_SITE_ID: '7272' },
   })
   it('extended registry script loads and executes function', { timeout: 30000 }, async () => {
     const page = await createPage()
@@ -38,5 +40,11 @@ describe('basic', async () => {
         },
       ]
     `)
+  })
+
+  it('hook entry server handler reads its env var from runtime config', async () => {
+    const response = await $fetch<{ siteId: number | null }>('/_scripts/my-community-script/config')
+    // Nuxt parses numeric env values at runtime.
+    expect(response).toEqual({ siteId: 7272 })
   })
 })

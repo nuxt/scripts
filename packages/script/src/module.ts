@@ -249,7 +249,23 @@ export function findMissingRequiredFields(
   mergedPublicScript: Record<string, any> | undefined,
 ): string[] {
   const { scriptOptions: _, ...effectiveInput } = mergedPublicScript ?? rawInput ?? {}
-  return requiredFields.filter(f => !effectiveInput[f])
+  // `false` and `0` are valid values. An empty string is an unset env default.
+  return requiredFields.filter(f => effectiveInput[f] === undefined || effectiveInput[f] === null || effectiveInput[f] === '')
+}
+
+/**
+ * Resolve each `envDefaults` field from `NUXT_PUBLIC_SCRIPTS_<KEY>_<FIELD>`.
+ * A field without an env var keeps its default value.
+ */
+export function resolveEnvDefaults(
+  registryKey: string,
+  envDefaults: Record<string, string>,
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const resolved: Record<string, string> = {}
+  for (const [field, defaultValue] of Object.entries(envDefaults))
+    resolved[field] = env[`NUXT_PUBLIC_SCRIPTS_${toScreamingSnake(registryKey)}_${toScreamingSnake(field)}`] || defaultValue
+  return resolved
 }
 
 export interface ModuleOptions {
@@ -502,15 +518,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       )
     }
 
-    // Surface env vars under `NUXT_PUBLIC_SCRIPTS_*` that won't be consumed:
-    // wrong key (typo / marketing name), wrong field, or script not registered.
-    validateScriptsEnvVars(
-      scripts,
-      new Set(Object.keys(config.registry || {}).filter(k => (config.registry as any)?.[k] !== false)),
-      logger,
-      Object.keys(config.globals || {}),
-    )
-
     nuxt.options.runtimeConfig['nuxt-scripts'] = {
       version: version!,
     } as any
@@ -632,14 +639,14 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     }
 
     // Validate required fields using schemas from registry scripts
-    if (config.registry) {
-      for (const [key, entry] of Object.entries(config.registry)) {
+    function validateRegistryEntries(findScript: (key: string) => RegistryScript | undefined) {
+      for (const [key, entry] of Object.entries(config.registry || {})) {
         if (!entry)
           continue
         const [input, scriptOptions] = entry as [Record<string, any>, any?]
         if (scriptOptions?.skipValidation)
           continue
-        const script = scripts.find(s => s.registryKey === key)
+        const script = findScript(key)
         if (!script?.schema)
           continue
         // Component-only scripts (e.g. xEmbed, instagramEmbed, blueskyEmbed) have
@@ -687,6 +694,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         }
       }
     }
+    validateRegistryEntries(key => scripts.find(s => s.registryKey === key))
 
     // Expose globals input via runtimeConfig so it can be overridden per
     // deployment via NUXT_PUBLIC_SCRIPTS_GLOBALS_<KEY>_<FIELD> env vars
@@ -751,6 +759,35 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         if (script.registryKey)
           scriptByKey.set(script.registryKey, script)
       }
+
+      // A hook entry with a new registry key gets the build-time features of a core entry.
+      // An entry that reuses a core key does not: the core entry keeps these features.
+      // When hook entries share a new key, the first one wins, as in the generated plugin.
+      const hookScripts: RegistryScript[] = []
+      for (const script of registryScripts) {
+        const key = script.registryKey
+        if (key && !scripts.some(core => core.registryKey === key) && !hookScripts.some(hook => hook.registryKey === key))
+          hookScripts.push(script)
+      }
+      const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
+      for (const script of hookScripts) {
+        const key = script.registryKey!
+        // Runtime config and configured input win over env values.
+        if (script.envDefaults && isRegistryKeyEnabled(key))
+          publicScripts[key] = defu(publicScripts[key], resolveEnvDefaults(key, script.envDefaults))
+        registerServerHandlers(script)
+      }
+      validateRegistryEntries(key => hookScripts.find(script => script.registryKey === key))
+      publishServerEndpoints()
+
+      // Surface env vars under `NUXT_PUBLIC_SCRIPTS_*` that won't be consumed:
+      // wrong key (typo / marketing name), wrong field, or script not registered.
+      validateScriptsEnvVars(
+        [...scripts, ...hookScripts],
+        new Set(Object.keys(config.registry || {}).filter(k => (config.registry as any)?.[k] !== false)),
+        logger,
+        Object.keys(config.globals || {}),
+      )
 
       // Resolve capabilities for each configured script and auto-detect partytown scripts
       const partytownScripts = new Set<string>()
@@ -993,15 +1030,18 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // Register server handlers for enabled registry scripts
     const scriptsPrefix = config.prefix || '/_scripts'
     const enabledEndpoints: Record<string, boolean> = {}
+    // Normalization deletes `false` entries. The own-key check stops a key such as
+    // `toString` from matching an inherited `Object.prototype` value.
+    function isRegistryKeyEnabled(key: string) {
+      return !!config.registry && Object.hasOwn(config.registry, key) && !!config.registry[key as keyof typeof config.registry]
+    }
     const unsupportedEndpoints: string[] = []
-    for (const script of scripts) {
+    function registerServerHandlers(script: RegistryScript) {
       if (!script.serverHandlers?.length || !script.registryKey)
-        continue
+        return
 
-      const isEnabled = config.registry?.[script.registryKey as keyof typeof config.registry]
-
-      if (!isEnabled)
-        continue
+      if (!isRegistryKeyEnabled(script.registryKey))
+        return
 
       enabledEndpoints[script.registryKey] = !!nitroVersion
       // Registry handlers cache upstream responses with Nitro's `defineCachedFunction`.
@@ -1029,6 +1069,8 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         ) as any
       }
     }
+    for (const script of scripts)
+      registerServerHandlers(script)
 
     // Nitro's default memory storage has no eviction policy. Every proxy and
     // embed cache shares this bounded mount, including proxy-only registries
@@ -1046,17 +1088,22 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       ensureNuxtScriptsCacheStorage(nuxt.options.nitro as any, cacheDriver)
     }
 
-    if (unsupportedEndpoints.length) {
-      const builder = nuxt.options.server?.builder
-      const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
-      logger.warn(`[nuxt-scripts] Server endpoints for ${unsupportedEndpoints.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
-    }
+    // Setup publishes core endpoints. `modules:done` publishes them again with hook entries.
+    function publishServerEndpoints() {
+      const unsupported = unsupportedEndpoints.splice(0)
+      if (unsupported.length) {
+        const builder = nuxt.options.server?.builder
+        const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
+        logger.warn(`[nuxt-scripts] Server endpoints for ${unsupported.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
+      }
 
-    // Publish enabled endpoints to client for component opt-in checks
-    nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-      { endpoints: enabledEndpoints },
-      nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
-    ) as any
+      // Publish enabled endpoints to client for component opt-in checks
+      nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
+        { endpoints: enabledEndpoints },
+        nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
+      ) as any
+    }
+    publishServerEndpoints()
   },
 })
 
