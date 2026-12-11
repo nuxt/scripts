@@ -312,6 +312,11 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
   if (exists && explicitTrigger === undefined)
     options.trigger = 'manual'
 
+  // A global warmup hint would contact the third party before consent or a manual load.
+  // Check before dev validation can replace the trigger with a pending promise.
+  if (explicitWarmupStrategy === undefined && (options.trigger === 'manual' || isConsentTrigger(options.trigger)))
+    options.warmupStrategy = undefined
+
   const err = options._validate?.()
   if (import.meta.dev && import.meta.client && err) {
     // never resolves
@@ -332,10 +337,6 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
     if (options.trigger === 'onNuxtReady') {
       options.trigger = onNuxtReady
     }
-  }
-  else if (explicitWarmupStrategy === undefined && (options.trigger === 'manual' || isConsentTrigger(options.trigger))) {
-    // A global warmup hint would contact the third party before consent or a manual load.
-    options.warmupStrategy = undefined
   }
 
   const unheadOptions = { ...options, scope: true as const }
