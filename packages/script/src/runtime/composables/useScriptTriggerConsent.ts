@@ -2,6 +2,7 @@ import type { Ref } from 'vue'
 import type { ConsentScriptTriggerOptions } from '../types'
 import { onNuxtReady, requestIdleCallback, tryUseNuxtApp } from 'nuxt/app'
 import { isRef, ref, toValue, watch } from 'vue'
+import { markConsentTrigger } from '../utils/consent-trigger'
 
 interface UseConsentScriptTriggerApi extends Promise<void> {
   /**
@@ -29,7 +30,7 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
     p.accept = () => {}
     p.revoke = () => {}
     p.consented = ref(false)
-    return p
+    return markConsentTrigger(p)
   }
 
   const consented = ref<boolean>(false)
@@ -116,5 +117,5 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
 
   promise.consented = consented
 
-  return promise as UseConsentScriptTriggerApi
+  return markConsentTrigger(promise as UseConsentScriptTriggerApi)
 }
