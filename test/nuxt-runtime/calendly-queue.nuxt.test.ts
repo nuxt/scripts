@@ -20,17 +20,17 @@ function runWidgetJs() {
   return api
 }
 
-async function waitForScriptElement() {
+async function waitForScriptElement(src = WIDGET_SRC) {
   await vi.waitFor(() => {
-    expect(document.querySelector(`script[src="${WIDGET_SRC}"]`)).toBeTruthy()
+    expect(document.querySelector(`script[src="${src}"]`)).toBeTruthy()
   })
-  return document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SRC}"]`)!
+  return document.querySelector<HTMLScriptElement>(`script[src="${src}"]`)!
 }
 
 // happy-dom does not fetch external scripts and fires `error` instead; the test
 // stands in for widget.js, so block that event before unhead sees it.
 function blockScriptError(event: Event) {
-  if ((event.target as HTMLScriptElement | null)?.src === WIDGET_SRC)
+  if ((event.target as HTMLScriptElement | null)?.src?.startsWith(WIDGET_SRC))
     event.stopImmediatePropagation()
 }
 
@@ -60,6 +60,31 @@ describe('calendly queue', () => {
       expect(api.initPopupWidget).toHaveBeenCalledWith(options)
     })
     expect(api.initPopupWidget).toHaveBeenCalledOnce()
+    script.remove()
+  })
+
+  it('keeps replaying and loads when one queued call throws', async () => {
+    // A distinct src gives this test its own script instance.
+    const src = `${WIDGET_SRC}?case=throw`
+    const script = useScriptCalendly({ scriptInput: { src }, scriptOptions: { trigger: 'manual' } })
+    const options = { url: 'https://calendly.com/example/30min' }
+
+    script.proxy.Calendly.initInlineWidget(options)
+    script.proxy.Calendly.initPopupWidget(options)
+
+    const loaded = script.load()
+    const el = await waitForScriptElement(src)
+    const api = runWidgetJs()
+    api.initInlineWidget.mockImplementation(() => {
+      throw new Error('missing parentElement')
+    })
+    el.dispatchEvent(new Event('load'))
+    await loaded
+
+    await vi.waitFor(() => {
+      expect(api.initPopupWidget).toHaveBeenCalledWith(options)
+    })
+    expect(script.status.value).toBe('loaded')
     script.remove()
   })
 })

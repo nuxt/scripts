@@ -1,5 +1,6 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead } from '@unhead/vue'
+import { logger } from '../logger'
 import { useRegistryScript } from '../utils'
 import { CalendlyOptions } from './schemas'
 
@@ -128,8 +129,15 @@ export function useScriptCalendly<T extends CalendlyApi>(
         // reads `q`. Replay the queued calls: after widget.js loads they reach
         // the real methods, and before that the stub queues them again.
         const queued = calendly?.q?.splice(0) as [keyof CalendlyApi['Calendly'], ...unknown[]][] | undefined
-        for (const [method, ...args] of queued || [])
-          (calendly[method] as ((...args: unknown[]) => void) | undefined)?.(...args)
+        for (const [method, ...args] of queued || []) {
+          try {
+            (calendly[method] as ((...args: unknown[]) => void) | undefined)?.(...args)
+          }
+          catch (error) {
+            // One bad call must not block later calls or script readiness.
+            logger.error(`[calendly] Queued ${method}() call failed`, error)
+          }
+        }
         return { Calendly: calendly }
       },
     },
