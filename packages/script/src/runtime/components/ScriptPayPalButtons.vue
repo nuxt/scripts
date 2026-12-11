@@ -85,14 +85,16 @@ let disposed = false
 
 // Props win over the registry config (`NUXT_PUBLIC_SCRIPTS_PAYPAL_CLIENT_ID`).
 const registryConfig = scriptRuntimeConfig('paypal') as Partial<PayPalInput> | undefined
-const clientToken = props.clientToken || (props.clientId ? undefined : registryConfig?.clientToken)
-const auth = clientToken
-  ? { clientToken }
-  : { clientId: props.clientId || registryConfig?.clientId }
+function resolveAuth() {
+  const clientToken = props.clientToken || (props.clientId ? undefined : registryConfig?.clientToken)
+  return clientToken
+    ? { clientToken }
+    : { clientId: props.clientId || registryConfig?.clientId }
+}
 
 const trigger = useScriptTriggerElement({ trigger: props.trigger, el: rootEl })
 const { onLoaded, status } = useScriptPayPal({
-  ...auth,
+  ...resolveAuth(),
   ...props.paypalScriptOptions,
   scriptOptions: {
     ...props.paypalScriptOptions.scriptOptions,
@@ -105,7 +107,7 @@ onMounted(() => {
     if (!el.value)
       return
     const instanceOptions = {
-      ...auth,
+      ...resolveAuth(),
       components: props.components,
       ...(props.pageType && { pageType: props.pageType }),
       ...(props.locale && { locale: props.locale }),
