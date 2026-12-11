@@ -107,6 +107,32 @@ describe('scripts:registry hook entries', () => {
     expect(nuxt.options.serverHandlers.map(handler => handler.route)).not.toContain('/_scripts/community-analytics/config')
   })
 
+  it('skips a disabled entry whose key Object.prototype also has', async () => {
+    const prototypeKeyScript = { ...communityScript, registryKey: 'toString' as RegistryScript['registryKey'], serverHandlers: [{ route: '/_scripts/to-string/config', handler: '/vendor/handler' }] }
+    const nuxt = await load([prototypeKeyScript], { toString: false })
+
+    expect(nuxt.options.serverHandlers.map(handler => handler.route)).not.toContain('/_scripts/to-string/config')
+    expect(Object.hasOwn(nuxt.options.runtimeConfig.public.scripts as object, 'toString')).toBe(false)
+  })
+
+  it('accepts false and zero for required fields', async () => {
+    // Validation reads only `schema.entries`. A field without `type: 'optional'` is required.
+    const schema = { entries: { enabled: { type: 'boolean' }, sampleRate: { type: 'number' } } } as unknown as RegistryScript['schema']
+    const flagsScript = { ...communityScript, schema, envDefaults: undefined }
+    await load([flagsScript], { communityAnalytics: { enabled: false, sampleRate: 0, trigger: 'onNuxtReady' } })
+
+    expect(warnings()).not.toContainEqual(expect.stringContaining('missing required field'))
+  })
+
+  it('uses the first entry when hook entries share a new registryKey', async () => {
+    const duplicate = { ...communityScript, serverHandlers: [{ route: '/_scripts/community-analytics/duplicate', handler: '/vendor/duplicate' }] }
+    const nuxt = await load([communityScript, duplicate], { communityAnalytics: {} })
+
+    const routes = nuxt.options.serverHandlers.map(handler => handler.route)
+    expect(routes).toContain('/_scripts/community-analytics/config')
+    expect(routes).not.toContain('/_scripts/community-analytics/duplicate')
+  })
+
   it('accepts env vars for hook entries in the env typo check', async () => {
     vi.stubEnv('NUXT_PUBLIC_SCRIPTS_COMMUNITY_ANALYTICS_SITE', '4242')
     await load([communityScript], { communityAnalytics: {} })

@@ -249,7 +249,8 @@ export function findMissingRequiredFields(
   mergedPublicScript: Record<string, any> | undefined,
 ): string[] {
   const { scriptOptions: _, ...effectiveInput } = mergedPublicScript ?? rawInput ?? {}
-  return requiredFields.filter(f => !effectiveInput[f])
+  // `false` and `0` are valid values. An empty string is an unset env default.
+  return requiredFields.filter(f => effectiveInput[f] === undefined || effectiveInput[f] === null || effectiveInput[f] === '')
 }
 
 /**
@@ -761,12 +762,18 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
       // A hook entry with a new registry key gets the build-time features of a core entry.
       // An entry that reuses a core key does not: the core entry keeps these features.
-      const hookScripts = [...scriptByKey.values()].filter(script => !scripts.some(core => core.registryKey === script.registryKey))
+      // When hook entries share a new key, the first one wins, as in the generated plugin.
+      const hookScripts: RegistryScript[] = []
+      for (const script of registryScripts) {
+        const key = script.registryKey
+        if (key && !scripts.some(core => core.registryKey === key) && !hookScripts.some(hook => hook.registryKey === key))
+          hookScripts.push(script)
+      }
       const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
       for (const script of hookScripts) {
         const key = script.registryKey!
         // Runtime config and configured input win over env values.
-        if (script.envDefaults && config.registry?.[key as keyof typeof config.registry])
+        if (script.envDefaults && isRegistryKeyEnabled(key))
           publicScripts[key] = defu(publicScripts[key], resolveEnvDefaults(key, script.envDefaults))
         registerServerHandlers(script)
       }
@@ -1023,14 +1030,17 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // Register server handlers for enabled registry scripts
     const scriptsPrefix = config.prefix || '/_scripts'
     const enabledEndpoints: Record<string, boolean> = {}
+    // Normalization deletes `false` entries. The own-key check stops a key such as
+    // `toString` from matching an inherited `Object.prototype` value.
+    function isRegistryKeyEnabled(key: string) {
+      return !!config.registry && Object.hasOwn(config.registry, key) && !!config.registry[key as keyof typeof config.registry]
+    }
     const unsupportedEndpoints: string[] = []
     function registerServerHandlers(script: RegistryScript) {
       if (!script.serverHandlers?.length || !script.registryKey)
         return
 
-      const isEnabled = config.registry?.[script.registryKey as keyof typeof config.registry]
-
-      if (!isEnabled)
+      if (!isRegistryKeyEnabled(script.registryKey))
         return
 
       enabledEndpoints[script.registryKey] = !!nitroVersion
