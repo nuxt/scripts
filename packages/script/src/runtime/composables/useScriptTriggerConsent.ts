@@ -61,10 +61,15 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
 
   const promise = new Promise<void>((_resolve) => {
     // A post-consent trigger may finish after consent was revoked; only release the load while consent holds.
-    // Both watchers flush synchronously so `consented` is current when a trigger finishes.
+    // Both watchers flush synchronously so `consented` is current when a trigger finishes. The microtask
+    // recheck lets a revoke in the same tick as the accept cancel the load.
     const resolve = () => {
-      if (consented.value)
-        _resolve()
+      if (!consented.value)
+        return
+      queueMicrotask(() => {
+        if (consented.value)
+          _resolve()
+      })
     }
     watch(consented, (newValue, oldValue) => {
       if (newValue && !oldValue) {

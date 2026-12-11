@@ -8,7 +8,9 @@ vi.mock('nuxt/app', () => ({
   tryUseNuxtApp: () => null,
 }))
 
-function getPromiseState(promise: Promise<unknown>) {
+async function getPromiseState(promise: Promise<unknown>) {
+  // Let queued microtasks settle before reading the state.
+  await new Promise(resolve => setTimeout(resolve, 0))
   const pending = {}
   return Promise.race([promise, pending])
     .then(value => value === pending ? 'pending' : 'fulfilled')
@@ -97,6 +99,15 @@ describe('useScriptTriggerConsent revoke during postConsentTrigger', () => {
     expect(releases).toHaveLength(2)
     releases[1]!()
     expect(await getPromiseState(trigger)).toBe('fulfilled')
+  })
+
+  it('does not load when consent is accepted and revoked in the same tick', async () => {
+    const trigger = useScriptTriggerConsent()
+
+    trigger.accept()
+    trigger.revoke()
+
+    expect(await getPromiseState(trigger)).toBe('pending')
   })
 
   it('loads after consent is granted again', async () => {
