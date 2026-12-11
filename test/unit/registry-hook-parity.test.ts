@@ -133,6 +133,63 @@ describe('scripts:registry hook entries', () => {
   })
 })
 
+describe('scripts:registry core replacements', () => {
+  let rootDir: string
+  let nuxt: Nuxt | undefined
+
+  beforeEach(async () => {
+    rootDir = await mkdtemp(join(tmpdir(), 'nuxt-scripts-hook-replace-'))
+    vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(async () => {
+    await nuxt?.close()
+    nuxt = undefined
+    await rm(rootDir, { recursive: true, force: true })
+    vi.restoreAllMocks()
+  })
+
+  async function loadWithReplacement(replacement: RegistryScript) {
+    nuxt = await loadNuxt({
+      cwd: rootDir,
+      overrides: {
+        _prepare: true,
+        compatibilityDate: '2025-07-01',
+        modules: [nuxtScripts],
+        hooks: {
+          'scripts:registry': (scripts: RegistryScript[]) => {
+            scripts.push({ ...replacement })
+          },
+        } as any,
+        scripts: { registry: { fathomAnalytics: { trigger: 'onNuxtReady' } } },
+      },
+    })
+    return nuxt
+  }
+
+  it('loads a replacement with its own composable name from the plugin', async () => {
+    const nuxt = await loadWithReplacement({
+      registryKey: 'fathomAnalytics',
+      import: { name: 'useScriptVendorFathom', from: '/vendor/fathom' },
+    })
+
+    const plugin = nuxt.options.build.templates.find(template => template.filename?.endsWith('nuxt-scripts/plugin.mjs'))
+    const contents = await plugin!.getContents!({ nuxt, app: {} as any, options: {} })
+    expect(contents).toContain('import { useScriptVendorFathom } from \'/vendor/fathom\'')
+    expect(contents).toContain('const fathomAnalytics = useScriptVendorFathom(')
+  })
+
+  it('uses the envDefaults of the replacement', async () => {
+    const nuxt = await loadWithReplacement({
+      registryKey: 'fathomAnalytics',
+      import: { name: 'useScriptFathomAnalytics', from: '/vendor/fathom' },
+      envDefaults: { site: 'vendor-default' },
+    })
+
+    expect((nuxt.options.runtimeConfig.public.scripts as any).fathomAnalytics.site).toBe('vendor-default')
+  })
+})
+
 describe('resolveEnvDefaults', () => {
   it('reads NUXT_PUBLIC_SCRIPTS_<KEY>_<FIELD> and falls back to the default', () => {
     const env = { NUXT_PUBLIC_SCRIPTS_COMMUNITY_ANALYTICS_SITE_ID: '4242' }
@@ -170,6 +227,11 @@ describe('replaceRegistryScriptsByKey', () => {
     const first: RegistryScript = { registryKey: key('c'), label: 'first' }
     const second: RegistryScript = { registryKey: key('c'), label: 'second' }
     expect(replaceRegistryScriptsByKey([coreA, first, second], [coreA])).toEqual([coreA, second])
+  })
+
+  it('keeps one position when a hook pushes the same entry twice', () => {
+    const vendor: RegistryScript = { registryKey: key('d'), label: 'vendor d' }
+    expect(replaceRegistryScriptsByKey([coreA, vendor, vendor], [coreA])).toEqual([coreA, vendor])
   })
 
   it('keeps a core entry that a hook mutates in place', () => {

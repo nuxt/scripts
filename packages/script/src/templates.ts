@@ -128,7 +128,9 @@ export function templatePlugin(config: Partial<ModuleOptions>, registry: Require
     const [, scriptOptions] = entry
     if (!scriptOptions?.trigger)
       continue
-    const importDefinition = registry.find(i => i.import.name.toLowerCase() === `usescript${k.toLowerCase()}`)
+    // Prefer the entry's `registryKey`. Entries without one match by composable name.
+    const importDefinition = registry.find(i => i.registryKey === k)
+      ?? registry.find(i => i.import.name.toLowerCase() === `usescript${k.toLowerCase()}`)
     if (importDefinition) {
       resolvedRegistryKeys.push(k)
       imports.unshift(`import { ${importDefinition.import.name} } from '${importDefinition.import.from}'`)

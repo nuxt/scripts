@@ -281,7 +281,16 @@ export function replaceRegistryScriptsByKey<T extends RegistryScript>(registrySc
     if (!byKey.has(script.registryKey) || !core.has(script))
       byKey.set(script.registryKey, script)
   }
-  return registryScripts.filter(script => !script.registryKey || byKey.get(script.registryKey) === script)
+  const kept = new Set<string>()
+  return registryScripts.filter((script) => {
+    const key = script.registryKey
+    if (!key)
+      return true
+    if (byKey.get(key) !== script || kept.has(key))
+      return false
+    kept.add(key)
+    return true
+  })
 }
 
 export interface ModuleOptions {
@@ -493,23 +502,15 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       normalizeRegistryConfig(config.registry as Record<string, any>)
       nuxt.options.runtimeConfig.public = nuxt.options.runtimeConfig.public || {}
 
-      // Auto-populate env var defaults for enabled registry scripts so that
-      // NUXT_PUBLIC_SCRIPTS_<SCRIPT>_<KEY> works without manual runtimeConfig.
-      // Nuxt resolves env vars against runtimeConfig before modules run, so if the
-      // user didn't declare the path, env vars are silently dropped. We read
-      // process.env directly to recover them.
+      // Env var defaults are added in `modules:done`, after the `scripts:registry`
+      // hook, so they come from the final registry entry.
       const registryWithDefaults: Record<string, any> = {}
       for (const [key, entry] of Object.entries(config.registry)) {
         if (entry === false)
           continue
         const input = (entry as any[])[0]
         const scriptOptions = (entry as any[])[1]
-        const envDefaults = scripts.find(s => s.registryKey === key)?.envDefaults
-        const base: Record<string, any> = {}
-        if (!envDefaults || !Object.keys(envDefaults).length)
-          Object.assign(base, input)
-        else
-          Object.assign(base, defu(input, resolveEnvDefaults(key, envDefaults)))
+        const base: Record<string, any> = { ...input }
         // Inherit loading settings, but keep infrastructure-only triggers at module level.
         if (scriptOptions && Object.keys(scriptOptions).length > 0) {
           const inheritedScriptOptions = { ...scriptOptions }
@@ -682,12 +683,17 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
       // Below this point, hook entries get the same build-time treatment as core entries.
       const registryScripts = replaceRegistryScriptsByKey(hookedScripts, scripts)
+      // Auto-populate env var defaults for enabled registry scripts so that
+      // NUXT_PUBLIC_SCRIPTS_<SCRIPT>_<KEY> works without manual runtimeConfig.
+      // Nuxt resolves env vars against runtimeConfig before modules run, so if the
+      // user didn't declare the path, env vars are silently dropped. We read
+      // process.env directly to recover them.
       const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
       for (const script of registryScripts) {
         const key = script.registryKey
         if (!key || !config.registry?.[key] || !script.envDefaults || !Object.keys(script.envDefaults).length)
           continue
-        // Configured input wins over env values, as in the setup loop.
+        // Runtime config and configured input win over env values.
         publicScripts[key] = defu(publicScripts[key], resolveEnvDefaults(key, script.envDefaults))
       }
 
@@ -708,6 +714,12 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
       // compare the registryScripts to the original registry to find new scripts
       const registryScriptsWithImport = registryScripts.filter(i => !!i.import?.name) as Required<RegistryScript>[]
+      // A replaced core composable stays auto-imported when the replacement uses
+      // another name. The transformer matches by name, so it still needs that entry.
+      const transformScripts = [
+        ...registryScriptsWithImport,
+        ...scripts.filter(i => !!i.import?.name && !registryScripts.includes(i)),
+      ] as Required<RegistryScript>[]
       const newScripts = registryScriptsWithImport.filter(i => !scripts.some(r => r.import?.name === i.import.name))
 
       registerTypeTemplates({ config, newScripts })
@@ -1048,7 +1060,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         addBuildPlugin(NuxtScriptsCheckScripts())
       addBuildPlugin(NuxtScriptBundleTransformer({
         nuxt,
-        scripts: registryScriptsWithImport,
+        scripts: transformScripts,
         registryConfig: nuxt.options.runtimeConfig.public.scripts as Record<string, any> | undefined,
         proxyConfigs,
         proxyConfiguredKeys,
