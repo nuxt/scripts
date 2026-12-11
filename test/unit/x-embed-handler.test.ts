@@ -5,8 +5,19 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
 
+// Nitro caches a resolved value and stores nothing when the resolver throws.
 vi.mock('#nuxt-scripts/nitro', () => ({
-  defineCachedFunction: (handler: (...args: any[]) => any) => handler,
+  defineCachedFunction: (handler: (...args: any[]) => any, options: any) => {
+    const store = new Map<string, unknown>()
+    return async (...args: any[]) => {
+      const key = options.getKey(...args)
+      if (store.has(key))
+        return store.get(key)
+      const value = await handler(...args)
+      store.set(key, value)
+      return value
+    }
+  },
   useRuntimeConfig: () => ({}),
 }))
 
@@ -87,5 +98,16 @@ describe('x embed handler', () => {
     rawFetchMock.mockResolvedValue(syndicationJson({}))
 
     expect((await requestTweet('22')).status).toBe(404)
+  })
+
+  it('serves the tweet once a tombstoned post becomes public again', async () => {
+    rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
+    expect((await requestTweet('23')).status).toBe(404)
+
+    // Past the short failure replay, well inside the 10 minute tweet cache.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * 60 * 1000)
+    rawFetchMock.mockResolvedValue(syndicationJson(TWEET))
+    expect((await requestTweet('23')).status).toBe(200)
+    vi.restoreAllMocks()
   })
 })
