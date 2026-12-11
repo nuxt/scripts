@@ -67,7 +67,7 @@ catalog:
   eslint-plugin-harlanzw: ^0.24.0
   h3: ^2.0.8
   h3-next: npm:h3@^2.0.8
-  happy-dom: ^20.14.5
+  happy-dom: ^21.0.0
   jest-image-snapshot: ^6.5.2
   lru-cache: ^11.6.0
   magic-string: ^1.4.5
