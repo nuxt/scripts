@@ -244,6 +244,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
   const { renderedScript = new Map() } = options
   const cacheDir = join(nuxt.options.buildDir, 'cache', 'scripts')
   let warnedBundleUnavailable = false
+  const warnedNonLiteralOptions = new Set<string>()
 
   // done after all transformation is done
   // copy all scripts to build
@@ -343,6 +344,17 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // integration case
                 // Get registry config for this script
                 registryConfig = options.registryConfig?.[registryKey || ''] || {}
+
+                // Options passed as a variable, member or spread are runtime values. The
+                // call cannot be rewritten safely, so it loads from its original URL.
+                if (node.arguments[0] && node.arguments[0].type !== 'ObjectExpression') {
+                  const bundleOff = options.bundle === false || registryConfig.scriptOptions?.bundle === false
+                  if (nuxt.options.dev && !bundleOff && !warnedNonLiteralOptions.has(fnName)) {
+                    warnedNonLiteralOptions.add(fnName)
+                    logger.warn(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.`)
+                  }
+                  return
+                }
 
                 const fnArg0: Record<string, any> = {}
 

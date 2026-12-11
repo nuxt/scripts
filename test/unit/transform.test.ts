@@ -248,6 +248,61 @@ describe('nuxtScriptTransformer', () => {
     `)
   })
 
+  describe('non-literal registry options', () => {
+    const scripts = [
+      {
+        registryKey: 'googleAnalytics',
+        bundle: {
+          resolve() {
+            return 'https://www.googletagmanager.com/gtag/js'
+          },
+        },
+        import: {
+          name: 'useScriptGoogleAnalytics',
+          from: '',
+        },
+      },
+    ] as any as Required<RegistryScript>[]
+    const registryConfig = { googleAnalytics: { id: 'G-CONFIG' } }
+    const message = '[Nuxt Scripts: Bundle Transformer] `useScriptGoogleAnalytics()` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.'
+
+    async function transformDev(code: string, options?: AssetBundlerTransformerOptions) {
+      const nuxt = { ...mockNuxt, options: { ...mockNuxt.options, dev: true } }
+      const plugin = NuxtScriptBundleTransformer({ scripts, registryConfig, ...options, nuxt }).vite() as any
+      return (await runTransform(plugin, { id: 'file.js', code }))?.code
+    }
+
+    it.each([
+      ['an identifier', `const opts = { id: 'G-1' }\nuseScriptGoogleAnalytics(opts)`],
+      ['a member expression', `useScriptGoogleAnalytics(config.ga)`],
+      ['a spread argument', `useScriptGoogleAnalytics(...args)`],
+      ['an identifier with bundle: false', `const opts = { id: 'G-1', scriptOptions: { bundle: false } }\nuseScriptGoogleAnalytics(opts)`],
+      ['an identifier with a bundle second argument', `useScriptGoogleAnalytics(opts, { bundle: true })`],
+    ])('skips bundling for %s', async (_, code) => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transform(code, { scripts, registryConfig })).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('warns once per composable in dev', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts)\nuseScriptGoogleAnalytics(other)`)).toBeUndefined()
+      expect(warn.mock.calls).toEqual([[message]])
+      warn.mockRestore()
+    })
+
+    it('does not warn in dev when the registry config turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      const code = await transformDev(`useScriptGoogleAnalytics(opts)`, {
+        registryConfig: { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } },
+      })
+      expect(code).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+  })
+
   describe('bundle property removal', () => {
     it.each([
       ['first, before a spread', `{ bundle: true, ...opts }`, `{ ...opts }`],
