@@ -103,6 +103,16 @@ The Vimeo video placeholder is lazy-loaded by default. For an above-the-fold vid
 
 ::
 
+### Privacy
+
+The `<ScriptVimeoPlayer>`{lang="html"} component enables Vimeo's Do Not Track (`dnt`) player option by default. With `dnt`, Vimeo sets no new cookies during the viewing session, except the essential security cookies. See Vimeo's [player cookies article](https://help.vimeo.com/hc/en-us/articles/26080940921361) for details.
+
+The player also stops collecting [session data and analytics](https://help.vimeo.com/hc/en-us/articles/12426260232977), so these views do not reach the video owner's stats. To restore the standard Vimeo behaviour, set `dnt` to `false`.
+
+```vue
+<ScriptVimeoPlayer :id="331567154" :vimeo-options="{ dnt: false }" />
+```
+
 ### Component API
 
 See the [Facade Component API](/docs/guides/facade-components#facade-components-api) for full props, events, and slots.
