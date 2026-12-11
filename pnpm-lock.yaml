@@ -177,7 +177,7 @@ catalogs:
       specifier: ^0.14.0
       version: 0.14.0
     '@nuxt/kit':
-      specifier: ^4.7.0
+      specifier: ^4.7.1
       version: 4.7.1
     '@nuxt/module-builder':
       specifier: 2.0.0-alpha.2
@@ -288,7 +288,7 @@ catalogs:
       specifier: ^4.20260730.0
       version: 4.20260730.0
     nuxt:
-      specifier: ^4.7.0
+      specifier: ^4.7.1
       version: 4.7.1
     ofetch:
       specifier: ^1.5.1

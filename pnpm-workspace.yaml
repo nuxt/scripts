@@ -37,7 +37,7 @@ catalog:
   '@googlemaps/markerclusterer': ^2.6.2
   '@nuxt/devtools-kit': ^3.4.4
   '@nuxt/fonts': ^0.14.0
-  '@nuxt/kit': ^4.7.0
+  '@nuxt/kit': ^4.7.1
   '@nuxt/module-builder': 2.0.0-alpha.2
   '@nuxt/test-utils': ^4.4.0
   '@nuxt/ui': ^4.13.1
@@ -74,7 +74,7 @@ catalog:
   magicast: ^0.5.5
   maplibre-gl: ^6.21.0
   miniflare: ^4.20260730.0
-  nuxt: ^4.7.0
+  nuxt: ^4.7.1
   ofetch: ^1.5.1
   ohash: ^2.0.12
   oxc-walker: ^1.1.1
