@@ -217,7 +217,7 @@ onMounted(() => {
   // @ts-ignore failing for end users
   onLoaded(async ({ Vimeo }) => {
     // Do Not Track stops Vimeo setting new cookies, matching the YouTube nocookie default
-    const vimeoOptions = defu(props.vimeoOptions, { dnt: true })
+    const vimeoOptions = { ...props.vimeoOptions, dnt: props.vimeoOptions?.dnt ?? true }
     if (!vimeoOptions.id && props.id) {
       vimeoOptions.id = props.id
     }
