@@ -59,7 +59,12 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
     }
   }
 
-  const promise = new Promise<void>((resolve) => {
+  const promise = new Promise<void>((_resolve) => {
+    // A post-consent trigger may finish after consent was revoked; only release the load while consent holds.
+    const resolve = () => {
+      if (consented.value)
+        _resolve()
+    }
     watch(consented, (newValue, oldValue) => {
       if (newValue && !oldValue) {
         // Consent granted - load script
@@ -89,8 +94,8 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
         // other trigger not supported
         runner(resolve)
       }
-      // Revocation is handled via the reactive `consented` ref, not promise rejection.
-      // Once resolved, a promise cannot be rejected — consumers should watch `consented` instead.
+      // Revoking before the post-consent trigger finishes cancels the load. Once resolved, a promise
+      // cannot be rejected, so consumers should watch `consented` to react to later revocation.
     }, { immediate: true })
   }) as UseConsentScriptTriggerApi
 
