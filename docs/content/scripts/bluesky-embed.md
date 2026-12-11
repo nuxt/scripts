@@ -24,7 +24,7 @@ Enabling the integration registers `/_scripts/embed/bluesky` for post data and `
 
 The post endpoint caches thread responses for 10 minutes and handle-to-DID lookups for 24 hours. It rewrites avatars, post images, and external-card thumbnails through the image endpoint. The component also turns rich-text facets into links for the `richText` slot prop.
 
-`richText` is escaped HTML. A link facet becomes a link only when its URI uses `http:` or `https:`. A link facet with another scheme, such as `javascript:`, renders as plain text.
+`richText` is escaped HTML. A link facet's URI becomes a link only when it uses `http:` or `https:`, so the component never links a URI such as `javascript:`. A facet with a rejected URI renders as plain text, unless another feature in that facet, such as a mention or tag, supplies a safe link.
 
 ::callout{color="amber"}
 The image proxy validates the initial hostname but currently follows redirects without validating each destination. Do not treat that allowlist as a complete SSRF boundary until redirect targets are checked too.
