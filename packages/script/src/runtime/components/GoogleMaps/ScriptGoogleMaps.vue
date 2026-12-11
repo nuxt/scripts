@@ -81,8 +81,6 @@ export interface ScriptGoogleMapsExpose {
     (key: 'marker'): Promise<google.maps.MarkerLibrary>
     (key: 'places'): Promise<google.maps.PlacesLibrary>
     (key: 'geometry'): Promise<google.maps.GeometryLibrary>
-    (key: 'drawing'): Promise<google.maps.DrawingLibrary>
-    (key: 'visualization'): Promise<google.maps.VisualizationLibrary>
     (key: string): Promise<any>
   }
 }
@@ -317,8 +315,6 @@ const libraries = new Map<string, any>()
 function importLibrary(key: 'marker'): Promise<google.maps.MarkerLibrary>
 function importLibrary(key: 'places'): Promise<google.maps.PlacesLibrary>
 function importLibrary(key: 'geometry'): Promise<google.maps.GeometryLibrary>
-function importLibrary(key: 'drawing'): Promise<google.maps.DrawingLibrary>
-function importLibrary(key: 'visualization'): Promise<google.maps.VisualizationLibrary>
 function importLibrary(key: string): Promise<any>
 function importLibrary<T>(key: string): Promise<T> {
   if (libraries.has(key))
