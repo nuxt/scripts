@@ -135,12 +135,39 @@ export function tiktokPixelSrc(region?: 'global' | 'us'): string {
 }
 
 // The deferred-method names TikTok's base code defers onto `ttq`.
-const TTQ_METHODS = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie', 'holdConsent', 'revokeConsent', 'grantConsent']
+const TTQ_METHODS = [
+  'page',
+  'track',
+  'identify',
+  'instances',
+  'debug',
+  'on',
+  'off',
+  'once',
+  'ready',
+  'alias',
+  'group',
+  'enableCookie',
+  'disableCookie',
+  'holdConsent',
+  'revokeConsent',
+  'grantConsent',
+]
 
 const SHA256_HEX = /^[a-f0-9]{64}$/i
 
 function warnUnhashedIdentify(props: Record<string, unknown>): void {
-  const hashFields = ['email', 'phone_number', 'external_id', 'first_name', 'last_name', 'city', 'state', 'country', 'zip_code']
+  const hashFields = [
+    'email',
+    'phone_number',
+    'external_id',
+    'first_name',
+    'last_name',
+    'city',
+    'state',
+    'country',
+    'zip_code',
+  ]
   const offenders = hashFields.filter((f) => {
     const v = props[f]
     return typeof v === 'string' && v.length > 0 && !SHA256_HEX.test(v)
@@ -185,10 +212,14 @@ export function useScriptTikTokPixel<T extends TikTokPixelApi>(_options?: TikTok
       }),
       crossorigin: false,
     },
-    schema: import.meta.dev ? TikTokPixelOptions : undefined,
+    schema: import.meta.dev
+      ? TikTokPixelOptions
+      : undefined,
     scriptOptions: {
       use() {
-        return { ttq: createTtqAdapter() }
+        return {
+          ttq: createTtqAdapter(),
+        }
       },
     },
     // TikTok's `events.js` consumes the official array-based snippet protocol:

@@ -70,7 +70,9 @@ describe('image proxy security', () => {
     upstreamPort = (upstreamServer.address() as { port: number }).port
 
     globalThis.fetch = (input, init) => {
-      const requestUrl = input instanceof Request ? input.url : String(input)
+      const requestUrl = input instanceof Request
+        ? input.url
+        : String(input)
       const url = new URL(requestUrl)
       if (url.hostname === 'cdn.example.com')
         return realFetch(`http://127.0.0.1:${upstreamPort}${url.pathname}${url.search}`, init)
@@ -80,7 +82,9 @@ describe('image proxy security', () => {
     }
 
     const app = createApp()
-    app.use(createImageProxyHandler({ allowedDomains: ['cdn.example.com'] }))
+    app.use(createImageProxyHandler({
+      allowedDomains: ['cdn.example.com'],
+    }))
     proxyServer = createServer(toNodeListener(app))
     await new Promise<void>(resolve => proxyServer.listen(0, '127.0.0.1', resolve))
     proxyPort = (proxyServer.address() as { port: number }).port

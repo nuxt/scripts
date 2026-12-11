@@ -33,7 +33,9 @@ export function useScriptGoogleAdsense<T extends GoogleAdsenseApi>(_options?: Go
     scriptInput: {
       src: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
     },
-    schema: import.meta.dev ? GoogleAdsenseOptions : undefined,
+    schema: import.meta.dev
+      ? GoogleAdsenseOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { adsbygoogle: window.adsbygoogle }

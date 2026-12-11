@@ -3,7 +3,9 @@ import type { AddressInfo } from 'node:net'
 import { createServer } from 'node:http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { closeMock } = vi.hoisted(() => ({ closeMock: vi.fn() }))
+const { closeMock } = vi.hoisted(() => ({
+  closeMock: vi.fn(),
+}))
 
 // Nitro caches a resolved value and stores nothing when the resolver throws.
 vi.mock('#nuxt-scripts/nitro', () => ({

@@ -4,9 +4,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { attachUsercentricsConsent } from '../../packages/script/src/runtime/utils/usercentrics-consent'
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
-vi.mock('nuxt/app', () => ({ useNuxtApp: vi.fn() }))
-vi.mock('../../packages/script/src/runtime/utils', () => ({ useRegistryScript: vi.fn() }))
+vi.mock('@unhead/vue', () => ({
+  useHead: vi.fn(),
+}))
+vi.mock('nuxt/app', () => ({
+  useNuxtApp: vi.fn(),
+}))
+vi.mock('../../packages/script/src/runtime/utils', () => ({
+  useRegistryScript: vi.fn(),
+}))
 
 const mocks = vi.hoisted(() => {
   const remove = vi.fn(() => true)
@@ -40,7 +46,9 @@ describe('usercentrics lifecycle', () => {
     instance.remove()
     await expect(initialWait).rejects.toThrow('aborted')
 
-    const api = { isInitialized: vi.fn(() => Promise.resolve(true)) }
+    const api = {
+      isInitialized: vi.fn(() => Promise.resolve(true)),
+    }
     window.__ucCmp = api as any
     await instance.load()
 

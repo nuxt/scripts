@@ -31,16 +31,26 @@ export function useScriptFathomAnalytics<T extends FathomAnalyticsApi>(_options?
       src: 'https://cdn.usefathom.com/script.js',
       // append the data attr's
       ...Object.entries(options)
-        .filter(([key]) => ['site', 'spa', 'auto', 'canonical', 'honorDnt'].includes(key))
+        .filter(([key]) => [
+          'site',
+          'spa',
+          'auto',
+          'canonical',
+          'honorDnt',
+        ].includes(key))
         .reduce((acc, [_key, value]) => {
           // need to convert camel case to kebab case
-          const key = _key === 'honorDnt' ? 'honor-dnt' : _key
+          const key = _key === 'honorDnt'
+            ? 'honor-dnt'
+            : _key
           // @ts-expect-error untyped
           acc[`data-${key}`] = value
           return acc
         }, {}),
     },
-    schema: import.meta.dev ? FathomAnalyticsOptions : undefined,
+    schema: import.meta.dev
+      ? FathomAnalyticsOptions
+      : undefined,
     scriptOptions: {
       use() {
         return window.fathom

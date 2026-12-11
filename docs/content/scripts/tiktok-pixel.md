@@ -85,7 +85,12 @@ async function checkout(order: { id: string, total: number }) {
 
   await $fetch('/api/tiktok/event', {
     method: 'POST',
-    body: { event: 'Purchase', event_id: eventId, order_id: order.id, value: order.total },
+    body: {
+      event: 'Purchase',
+      event_id: eventId,
+      order_id: order.id,
+      value: order.total
+    },
   })
 }
 </script>

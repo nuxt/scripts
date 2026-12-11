@@ -25,7 +25,9 @@ export function createNpmScriptProxy<T extends ScriptApi>(fallback: T, getApi: (
         let value: any
         if (api) {
           const current = walk(api, path).value
-          value = current == null ? undefined : Reflect.get(current, property, current)
+          value = current == null
+            ? undefined
+            : Reflect.get(current, property, current)
         }
         else {
           value = Reflect.get(fallbackValue, property, fallbackValue)

@@ -15,7 +15,10 @@ describe('normalizeRegistryConfig', () => {
   it('normalizes "mock" to [{}, { trigger: "manual", skipValidation: true }]', () => {
     const registry: Record<string, any> = { plausible: 'mock' }
     normalizeRegistryConfig(registry)
-    expect(registry.plausible).toEqual([{}, { trigger: 'manual', skipValidation: true }])
+    expect(registry.plausible).toEqual([
+      {},
+      { trigger: 'manual', skipValidation: true },
+    ])
   })
 
   it('wraps empty object in array', () => {
@@ -25,44 +28,73 @@ describe('normalizeRegistryConfig', () => {
   })
 
   it('wraps plain object without hoisted keys in array', () => {
-    const registry: Record<string, any> = { plausible: { domain: 'mysite.com' } }
+    const registry: Record<string, any> = {
+      plausible: { domain: 'mysite.com' },
+    }
     normalizeRegistryConfig(registry)
-    expect(registry.plausible).toEqual([{ domain: 'mysite.com' }])
+    expect(registry.plausible).toEqual([
+      { domain: 'mysite.com' },
+    ])
   })
 
   it('hoists trigger to scriptOptions', () => {
-    const registry: Record<string, any> = { ga: { id: 'G-xxx', trigger: 'onNuxtReady' } }
+    const registry: Record<string, any> = {
+      ga: { id: 'G-xxx', trigger: 'onNuxtReady' },
+    }
     normalizeRegistryConfig(registry)
-    expect(registry.ga).toEqual([{ id: 'G-xxx' }, { trigger: 'onNuxtReady' }])
+    expect(registry.ga).toEqual([
+      { id: 'G-xxx' },
+      { trigger: 'onNuxtReady' },
+    ])
   })
 
   it('hoists trigger: false to scriptOptions', () => {
-    const registry: Record<string, any> = { ga: { id: 'G-xxx', trigger: false } }
+    const registry: Record<string, any> = {
+      ga: { id: 'G-xxx', trigger: false },
+    }
     normalizeRegistryConfig(registry)
-    expect(registry.ga).toEqual([{ id: 'G-xxx' }, { trigger: false }])
+    expect(registry.ga).toEqual([
+      { id: 'G-xxx' },
+      { trigger: false },
+    ])
   })
 
   it('hoists proxy to scriptOptions', () => {
-    const registry: Record<string, any> = { plausible: { domain: 'mysite.com', proxy: false } }
+    const registry: Record<string, any> = {
+      plausible: { domain: 'mysite.com', proxy: false },
+    }
     normalizeRegistryConfig(registry)
-    expect(registry.plausible).toEqual([{ domain: 'mysite.com' }, { proxy: false }])
+    expect(registry.plausible).toEqual([
+      { domain: 'mysite.com' },
+      { proxy: false },
+    ])
   })
 
   it('hoists bundle and partytown to scriptOptions', () => {
-    const registry: Record<string, any> = { ga: { id: 'G-xxx', bundle: false, partytown: true } }
+    const registry: Record<string, any> = {
+      ga: { id: 'G-xxx', bundle: false, partytown: true },
+    }
     normalizeRegistryConfig(registry)
-    expect(registry.ga).toEqual([{ id: 'G-xxx' }, { bundle: false, partytown: true }])
+    expect(registry.ga).toEqual([
+      { id: 'G-xxx' },
+      { bundle: false, partytown: true },
+    ])
   })
 
   it('rejects removed tuple entries', () => {
-    const entry = [{ domain: 'mysite.com' }, { proxy: false }]
+    const entry = [
+      { domain: 'mysite.com' },
+      { proxy: false },
+    ]
     const registry: Record<string, any> = { plausible: entry }
     expect(() => normalizeRegistryConfig(registry)).toThrowError(/registry\.plausible.*invalid/i)
   })
 
   it.each(['scriptOptions', 'reverseProxyIntercept'])('rejects the removed %s field', (field) => {
     const registry: Record<string, any> = {
-      calendly: { [field]: { bundle: false } },
+      calendly: {
+        [field]: { bundle: false },
+      },
     }
 
     expect(() => normalizeRegistryConfig(registry)).toThrowError(`registry.calendly.${field} is no longer supported`)
@@ -88,8 +120,13 @@ describe('normalizeRegistryConfig', () => {
       stripe: false,
     }
     normalizeRegistryConfig(registry)
-    expect(registry.ga).toEqual([{ id: 'G-XXX' }])
-    expect(registry.posthog).toEqual([{}, { trigger: 'manual', skipValidation: true }])
+    expect(registry.ga).toEqual([
+      { id: 'G-XXX' },
+    ])
+    expect(registry.posthog).toEqual([
+      {},
+      { trigger: 'manual', skipValidation: true },
+    ])
     expect(registry.stripe).toBeUndefined()
   })
 })

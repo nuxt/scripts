@@ -5,7 +5,9 @@ import { bindGoogleMapsEvents, useGoogleMapsResource } from './useGoogleMapsReso
 // Renders no DOM of its own. A render function that returns `null` gives a
 // comment node on the server and the client. A template that holds only a
 // comment, or nothing, renders nothing on the server, so hydration mismatches.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<{
   /**

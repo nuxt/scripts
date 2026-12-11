@@ -25,5 +25,7 @@ export function isConsentTrigger(trigger: unknown): boolean {
 }
 
 export function getConsentLoadTrigger(trigger: unknown): ConsentLoadTrigger | undefined {
-  return isConsentTrigger(trigger) ? (trigger as { [CONSENT_LOAD]?: ConsentLoadTrigger })[CONSENT_LOAD] : undefined
+  return isConsentTrigger(trigger)
+    ? (trigger as { [CONSENT_LOAD]?: ConsentLoadTrigger })[CONSENT_LOAD]
+    : undefined
 }

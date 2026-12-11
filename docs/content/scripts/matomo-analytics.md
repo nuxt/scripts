@@ -69,7 +69,12 @@ useScriptEventPage((payload) => {
   proxy._paq.push(['trackPageView'])
 
   // Track additional custom events
-  proxy._paq.push(['trackEvent', 'Navigation', 'PageView', payload.path])
+  proxy._paq.push([
+    'trackEvent',
+    'Navigation',
+    'PageView',
+    payload.path
+  ])
 })
 ```
 

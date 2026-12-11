@@ -149,7 +149,9 @@ onMounted(() => {
     }
     catch (error) {
       mapInstance?.remove()
-      const cause = error instanceof Error ? error : new Error('Leaflet map initialization failed')
+      const cause = error instanceof Error
+        ? error
+        : new Error('Leaflet map initialization failed')
       initializationError.value = cause
       loadError.value = cause
       emit('error', cause)
@@ -174,7 +176,9 @@ const DIGITS_ONLY_RE = /^\d+$/
 const DIGITS_PX_RE = /^\d+px$/i
 
 function toCssUnit(value: string | number | undefined): string | undefined {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 function isPixelValue(value: string | number | undefined): boolean {
@@ -183,20 +187,30 @@ function isPixelValue(value: string | number | undefined): boolean {
 }
 
 function pixelValue(value: string | number | undefined): number | undefined {
-  return isPixelValue(value) ? Number.parseFloat(String(value)) : undefined
+  return isPixelValue(value)
+    ? Number.parseFloat(String(value))
+    : undefined
 }
 
 const rootAttrs = computed(() => ({
-  ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+  ...(trigger instanceof Promise
+    ? trigger.ssrAttrs || {}
+    : {}),
   ...props.rootAttrs,
-  'aria-busy': status.value === 'loading' ? true : undefined,
+  'aria-busy': status.value === 'loading'
+    ? true
+    : undefined,
   'style': [
     {
       position: 'relative' as CSSProperties['position'],
       maxWidth: '100%',
       width: toCssUnit(props.width),
-      height: isPixelValue(props.width) && isPixelValue(props.height) ? 'auto' : toCssUnit(props.height),
-      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height) ? `${pixelValue(props.width)} / ${pixelValue(props.height)}` : undefined,
+      height: isPixelValue(props.width) && isPixelValue(props.height)
+        ? 'auto'
+        : toCssUnit(props.height),
+      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height)
+        ? `${pixelValue(props.width)} / ${pixelValue(props.height)}`
+        : undefined,
     },
     props.rootAttrs?.style,
   ] as HTMLAttributes['style'],

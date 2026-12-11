@@ -7,7 +7,9 @@ import { useMapLibreResource } from './useMapLibreResource'
 // comment node on the server and the client. A comment-only template does not:
 // a production build strips the comment, so the server renders nothing and
 // hydration reports a mismatch.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<ScriptMapLibreFullscreenControlProps>()
 

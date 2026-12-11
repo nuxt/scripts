@@ -56,7 +56,9 @@ function gtmConsentCommandParts(e: any): [string, string, any?] | null {
     return null
   if (!Array.isArray(e) && !('length' in e && typeof (e as any).length === 'number'))
     return null
-  const row = Array.isArray(e) ? e : Array.from(e as ArrayLike<any>)
+  const row = Array.isArray(e)
+    ? e
+    : Array.from(e as ArrayLike<any>)
   if (row[0] !== 'consent')
     return null
   return [row[0] as string, row[1] as string, row[2]]
@@ -112,7 +114,11 @@ describe('consent defaults — clientInit ordering', () => {
     const result: any = useScriptGoogleTagManager({
       id: 'GTM-XXXX',
       defaultConsent: [
-        { analytics_storage: 'denied', region: ['ES', 'US-AK'], wait_for_update: 500 },
+        {
+          analytics_storage: 'denied',
+          region: ['ES', 'US-AK'],
+          wait_for_update: 500,
+        },
         { ad_storage: 'denied' },
       ],
     })
@@ -130,7 +136,11 @@ describe('consent defaults — clientInit ordering', () => {
     expect(consentEntries).toHaveLength(2)
     expect(startIdx).toBeGreaterThanOrEqual(0)
     for (const { i } of consentEntries) expect(i).toBeLessThan(startIdx)
-    expect(gtmConsentCommandParts(consentEntries[0].e)?.[2]).toMatchObject({ analytics_storage: 'denied', region: ['ES', 'US-AK'], wait_for_update: 500 })
+    expect(gtmConsentCommandParts(consentEntries[0].e)?.[2]).toMatchObject({
+      analytics_storage: 'denied',
+      region: ['ES', 'US-AK'],
+      wait_for_update: 500,
+    })
     expect(gtmConsentCommandParts(consentEntries[1].e)?.[2]).toMatchObject({ ad_storage: 'denied' })
   })
 
@@ -157,7 +167,9 @@ describe('consent defaults — clientInit ordering', () => {
     }
 
     const fromObject = runWith({ ad_storage: 'denied' })
-    const fromArray = runWith([{ ad_storage: 'denied' }])
+    const fromArray = runWith([
+      { ad_storage: 'denied' },
+    ])
 
     expect(fromArray).toEqual(fromObject)
   })
@@ -284,7 +296,11 @@ describe('consent defaults — clientInit ordering', () => {
     const result: any = useScriptGoogleAnalytics({
       id: 'G-XXXXXXXX',
       defaultConsent: [
-        { analytics_storage: 'denied', region: ['ES', 'US-AK'], wait_for_update: 500 },
+        {
+          analytics_storage: 'denied',
+          region: ['ES', 'US-AK'],
+          wait_for_update: 500,
+        },
         { ad_storage: 'denied' },
       ],
     })
@@ -303,7 +319,11 @@ describe('consent defaults — clientInit ordering', () => {
     expect(consentEntries).toHaveLength(2)
     expect(jsIdx).toBeGreaterThanOrEqual(0)
     for (const { i } of consentEntries) expect(i).toBeLessThan(jsIdx)
-    expect(consentEntries[0].e[2]).toMatchObject({ analytics_storage: 'denied', region: ['ES', 'US-AK'], wait_for_update: 500 })
+    expect(consentEntries[0].e[2]).toMatchObject({
+      analytics_storage: 'denied',
+      region: ['ES', 'US-AK'],
+      wait_for_update: 500,
+    })
     expect(consentEntries[1].e[2]).toMatchObject({ ad_storage: 'denied' })
   })
 
@@ -323,7 +343,9 @@ describe('consent defaults — clientInit ordering', () => {
     }
 
     const fromObject = runWith({ ad_storage: 'denied' })
-    const fromArray = runWith([{ ad_storage: 'denied' }])
+    const fromArray = runWith([
+      { ad_storage: 'denied' },
+    ])
 
     expect(fromArray).toEqual(fromObject)
   })
@@ -402,7 +424,11 @@ describe('per-script consent object', () => {
     const entry = dl.find(e => gtmConsentCommandParts(e)?.[1] === 'update')
     expect(entry).toBeDefined()
     expect(Array.isArray(entry)).toBe(false)
-    expect(gtmConsentCommandParts(entry)).toEqual(['consent', 'update', { analytics_storage: 'granted' }])
+    expect(gtmConsentCommandParts(entry)).toEqual([
+      'consent',
+      'update',
+      { analytics_storage: 'granted' },
+    ])
   })
 
   it('gtm: consent.default() queues Arguments(consent, default, state) to dataLayer', async () => {
@@ -415,7 +441,11 @@ describe('per-script consent object', () => {
     const entry = dl.find(e => gtmConsentCommandParts(e)?.[1] === 'default')
     expect(entry).toBeDefined()
     expect(Array.isArray(entry)).toBe(false)
-    expect(gtmConsentCommandParts(entry)).toEqual(['consent', 'default', { analytics_storage: 'denied' }])
+    expect(gtmConsentCommandParts(entry)).toEqual([
+      'consent',
+      'default',
+      { analytics_storage: 'denied' },
+    ])
   })
 
   it('ga: consent.default() pushes gtag consent default via dataLayer', async () => {
@@ -535,7 +565,11 @@ describe('per-script consent object', () => {
     // Before bat.js loads, window.uetq is a raw array; Array.push spreads the
     // 3 args as separate entries. The real UET queue drains them as a triple.
     const uetq = (window as any).uetq as any[]
-    expect(uetq).toEqual(['consent', 'update', { ad_storage: 'granted' }])
+    expect(uetq).toEqual([
+      'consent',
+      'update',
+      { ad_storage: 'granted' },
+    ])
   })
 
   it('clarity: consent.set(bool) calls clarity consent with the value', async () => {
@@ -555,7 +589,13 @@ describe('per-script consent object', () => {
   it('mixpanel: consent.optIn/optOut call opt_in_tracking/opt_out_tracking', async () => {
     const optIn = vi.fn()
     const optOut = vi.fn()
-    ;(window as any).mixpanel = { opt_in_tracking: optIn, opt_out_tracking: optOut, __SV: 1.2, _i: [], init: vi.fn() }
+    ;(window as any).mixpanel = {
+      opt_in_tracking: optIn,
+      opt_out_tracking: optOut,
+      __SV: 1.2,
+      _i: [],
+      init: vi.fn(),
+    }
     const { useScriptMixpanelAnalytics } = await import('../../packages/script/src/runtime/registry/mixpanel-analytics')
     const result: any = useScriptMixpanelAnalytics({ token: 'tok' })
     result._opts.clientInit()
@@ -580,7 +620,9 @@ describe('per-script consent object', () => {
   })
 
   it('posthog: does not initialize after its source-less loader is aborted', async () => {
-    const init = vi.fn(() => ({ capture: vi.fn() }))
+    const init = vi.fn(() => ({
+      capture: vi.fn(),
+    }))
     posthogInitImpl = init
     const { useScriptPostHog } = await import('../../packages/script/src/runtime/registry/posthog')
     const result: any = useScriptPostHog({ apiKey: 'phc_xxx' })

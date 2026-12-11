@@ -21,7 +21,9 @@ const currentVersions = await Promise.all(names.map(async (name) => {
   const tags = metadata['dist-tags']
   if (!tags || typeof tags !== 'object')
     throw new Error(`Registry distribution tags are invalid for ${name}.`)
-  return Object.hasOwn(tags, distTag) ? Reflect.get(tags, distTag) : undefined
+  return Object.hasOwn(tags, distTag)
+    ? Reflect.get(tags, distTag)
+    : undefined
 }))
 
 const manifest: unknown = JSON.parse(readFileSync('package.json', 'utf8'))

@@ -12,7 +12,10 @@ interface EnsurePackageInstalledOptions {
 }
 
 async function promptToInstall(name: string, installCommand: () => Promise<void>, options: EnsurePackageInstalledOptions) {
-  const installed = [options.rootDir, ...(options.searchPaths || [])].some((searchPath) => {
+  const installed = [
+    options.rootDir,
+    ...(options.searchPaths || []),
+  ].some((searchPath) => {
     try {
       return !!findPackageJSON(name, pathToFileURL(`${searchPath.replace(/\/$/, '')}/`))
     }
@@ -65,6 +68,11 @@ export function installNuxtModule(name: string, options?: EnsurePackageInstalled
     return
   return promptToInstall(name, async () => {
     const { runCommand } = await import(String('nuxi'))
-    await runCommand('module', ['add', name, '--cwd', nuxt.options.rootDir])
+    await runCommand('module', [
+      'add',
+      name,
+      '--cwd',
+      nuxt.options.rootDir,
+    ])
   }, { rootDir: nuxt.options.rootDir, searchPaths: nuxt.options.modulesDir, ...options })
 }

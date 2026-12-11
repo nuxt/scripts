@@ -123,7 +123,9 @@ describe('partytown integration', () => {
 
     // Verify partytown library is loaded
     const partytownLib = await page.evaluate(() => {
-      const scripts = [...document.querySelectorAll('script')]
+      const scripts = [
+        ...document.querySelectorAll('script'),
+      ]
       return scripts.some(s => s.id === 'partytown' || s.src?.includes('partytown'))
     })
     expect(partytownLib).toBe(true)

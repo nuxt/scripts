@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   definitions: new Map<string, any>(),
   useRegistryScript: vi.fn(),
   useScript: vi.fn(),
-  resolveScriptKey: (input: any) => input.key || input.src || (typeof input.innerHTML === 'string' ? input.innerHTML : ''),
+  resolveScriptKey: (input: any) => input.key || input.src || (typeof input.innerHTML === 'string'
+    ? input.innerHTML
+    : ''),
   createError: vi.fn(),
   useRuntimeConfig: vi.fn(() => ({
     public: {
@@ -23,7 +25,9 @@ const mocks = vi.hoisted(() => ({
   })),
 }))
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
+vi.mock('@unhead/vue', () => ({
+  useHead: vi.fn(),
+}))
 
 vi.mock('nuxt/app', () => ({
   useNuxtApp: () => ({}),
@@ -81,7 +85,9 @@ describe('registry script readiness resolvers', () => {
         status: ref('awaitingLoad'),
         signal: new AbortController().signal,
         load: vi.fn(),
-        proxy: new Proxy({}, { get: () => () => {} }),
+        proxy: new Proxy({}, {
+          get: () => () => {},
+        }),
       }
     })
   })
@@ -110,7 +116,10 @@ describe('registry script readiness resolvers', () => {
     const resolver = createResolverWait()
     const apiPromise = mocks.definitions.get('crisp').scriptOptions.resolve(resolver)
     const installedReady = window.CRISP_READY_TRIGGER
-    const api = { push: vi.fn(), is: vi.fn() }
+    const api = {
+      push: vi.fn(),
+      is: vi.fn(),
+    }
     ;(window as any).$crisp = api
 
     installedReady?.()
@@ -121,7 +130,9 @@ describe('registry script readiness resolvers', () => {
   })
 
   it('resolves Usercentrics from UC_CMP_API_READY and releases the listener', async () => {
-    const api = { isInitialized: vi.fn(async () => false) } as any
+    const api = {
+      isInitialized: vi.fn(async () => false),
+    } as any
     window.__ucCmp = api
     const removeEventListener = vi.spyOn(window, 'removeEventListener')
     useScriptUsercentrics({ rulesetId: 'ruleset-id' })
@@ -211,7 +222,9 @@ describe('registry script readiness resolvers', () => {
         status: scriptStatus,
         signal: new AbortController().signal,
         load: vi.fn(),
-        proxy: new Proxy({}, { get: () => () => {} }),
+        proxy: new Proxy({}, {
+          get: () => () => {},
+        }),
       }
     })
 
@@ -258,7 +271,9 @@ describe('registry script readiness resolvers', () => {
   // Tawk fires `tawkChatHidden` on hide but no matching event on show, so the
   // ref must resynchronize when a visibility command runs.
   it('resets isHidden when a visibility command runs after the widget was hidden', () => {
-    window.Tawk_API = { isChatHidden: vi.fn(() => false) } as any
+    window.Tawk_API = {
+      isChatHidden: vi.fn(() => false),
+    } as any
     const instance = useScriptTawkTo({ propertyId: 'test-property', widgetId: 'test-widget' })
 
     window.dispatchEvent(new CustomEvent('tawkChatHidden'))
@@ -272,8 +287,14 @@ describe('registry script readiness resolvers', () => {
   // object, and `proxy` lives on that shared object. Decorating the scope means
   // the second caller reads the undecorated proxy straight off the prototype.
   it('resyncs isHidden for every caller, not only the first', () => {
-    window.Tawk_API = { isChatHidden: vi.fn(() => false) } as any
-    const sharedScript: any = { proxy: new Proxy({}, { get: () => () => {} }) }
+    window.Tawk_API = {
+      isChatHidden: vi.fn(() => false),
+    } as any
+    const sharedScript: any = {
+      proxy: new Proxy({}, {
+        get: () => () => {},
+      }),
+    }
     mocks.useRegistryScript.mockImplementation((key: string, factory: (o: any) => any) => {
       mocks.definitions.set(key, factory({ propertyId: 'test-property', widgetId: 'test-widget' }))
       const scope = Object.create(sharedScript)

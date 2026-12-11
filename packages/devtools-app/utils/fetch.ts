@@ -31,7 +31,9 @@ export async function fetchScript(url: string, signal?: AbortSignal) {
   catch (error) {
     return {
       size: null,
-      error: error instanceof Error ? error : new Error(String(error)),
+      error: error instanceof Error
+        ? error
+        : new Error(String(error)),
     }
   }
   if (!size) {
@@ -63,7 +65,9 @@ async function getResponseSize(response: Response) {
       done = data.done
       total += data.value?.length || 0
     }
-    return total > 0 ? total : null
+    return total > 0
+      ? total
+      : null
   }
   finally {
     reader.releaseLock()

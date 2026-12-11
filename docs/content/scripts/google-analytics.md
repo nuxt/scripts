@@ -89,7 +89,40 @@ useScriptGoogleAnalytics({
       ad_user_data: 'denied',
       ad_personalization: 'denied',
       analytics_storage: 'denied',
-      region: ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'IS', 'LI', 'NO', 'CH'],
+      region: [
+        'AT',
+        'BE',
+        'BG',
+        'HR',
+        'CY',
+        'CZ',
+        'DK',
+        'EE',
+        'FI',
+        'FR',
+        'DE',
+        'GR',
+        'HU',
+        'IE',
+        'IT',
+        'LV',
+        'LT',
+        'LU',
+        'MT',
+        'NL',
+        'PL',
+        'PT',
+        'RO',
+        'SK',
+        'SI',
+        'ES',
+        'SE',
+        'GB',
+        'IS',
+        'LI',
+        'NO',
+        'CH'
+      ],
       wait_for_update: 500,
     },
     {
@@ -220,7 +253,14 @@ proxy.gtag('event', 'purchase', {
   transaction_id: 'T_12345',
   value: 59.98,
   currency: 'USD',
-  items: [{ item_id: 'SKU_12345', item_name: 'Widget', price: 29.99, quantity: 2 }]
+  items: [
+    {
+      item_id: 'SKU_12345',
+      item_name: 'Widget',
+      price: 29.99,
+      quantity: 2
+    }
+  ]
 })
 
 // Engagement

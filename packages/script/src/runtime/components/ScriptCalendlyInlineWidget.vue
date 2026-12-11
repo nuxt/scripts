@@ -65,7 +65,9 @@ defineSlots<{
 const rootEl = ref<HTMLDivElement>()
 const containerEl = ref<HTMLDivElement>()
 const triggerSignal = useScriptTriggerElement({ trigger, el: rootEl })
-const instance = useScriptCalendly({ scriptOptions: { trigger: triggerSignal } })
+const instance = useScriptCalendly({
+  scriptOptions: { trigger: triggerSignal },
+})
 const { onLoaded, status } = instance
 
 if (import.meta.server && aboveTheFold) {
@@ -106,7 +108,9 @@ const computedRootAttrs = computed<HTMLAttributes>(() => ({
   'role': 'application',
   'style': { position: 'relative', minHeight, width: '100%' } as CSSProperties,
   ...rootAttrs,
-  ...(triggerSignal instanceof Promise ? (triggerSignal as any).ssrAttrs || {} : {}),
+  ...(triggerSignal instanceof Promise
+    ? (triggerSignal as any).ssrAttrs || {}
+    : {}),
 }))
 </script>
 

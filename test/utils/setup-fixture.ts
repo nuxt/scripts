@@ -10,7 +10,9 @@ export function installFixtureIdleDeadline(options: { starveIdleCallbacks?: bool
   const nativeRequestIdleCallback = target.requestIdleCallback.bind(target)
   // Install the busy-renderer model and deadline together. Init script order is undefined.
   const requestIdleCallback: Window['requestIdleCallback'] = options.starveIdleCallbacks
-    ? (callback, options) => options?.timeout === undefined ? 0 : nativeRequestIdleCallback(callback, options)
+    ? (callback, options) => options?.timeout === undefined
+        ? 0
+        : nativeRequestIdleCallback(callback, options)
     : nativeRequestIdleCallback
   target.requestIdleCallback = (callback, options) => requestIdleCallback(callback, {
     timeout: 1000,
@@ -29,7 +31,9 @@ export function installFixtureIdleDeadline(options: { starveIdleCallbacks?: bool
  * `test/e2e/production-compile.test.ts` fails if this setting stops taking effect.
  */
 export const productionCompileConfig = {
-  vue: { compilerOptions: { comments: false } },
+  vue: {
+    compilerOptions: { comments: false },
+  },
 }
 
 /**

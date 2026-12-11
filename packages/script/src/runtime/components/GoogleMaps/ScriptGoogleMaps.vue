@@ -146,7 +146,9 @@ const apiKey = props.apiKey || scriptRuntimeConfig('googleMaps')?.apiKey
 
 const nuxtColorMode = computed(() => {
   const value = (tryUseNuxtApp()?.$colorMode as { value: string } | undefined)?.value
-  return value === 'dark' || value === 'light' ? value : undefined
+  return value === 'dark' || value === 'light'
+    ? value
+    : undefined
 })
 
 const currentColorMode = computed(() => props.colorMode || nuxtColorMode.value || 'light')
@@ -164,7 +166,9 @@ const currentMapId = computed(() => {
 const currentColorScheme = computed<google.maps.ColorScheme | undefined>(() => {
   if (!props.mapIds && !props.colorMode && !nuxtColorMode.value)
     return undefined
-  return currentColorMode.value === 'dark' ? 'DARK' as google.maps.ColorScheme : 'LIGHT' as google.maps.ColorScheme
+  return currentColorMode.value === 'dark'
+    ? 'DARK' as google.maps.ColorScheme
+    : 'LIGHT' as google.maps.ColorScheme
 })
 
 const mapsApi = shallowRef<typeof google.maps | undefined>()
@@ -197,7 +201,9 @@ const options = computed(() => {
   // sets `styles`, we drop `mapId` so styles apply. Otherwise fall back to a map ID
   // so `AdvancedMarkerElement` can function. The marker component warns if markers
   // are mounted against a styled (mapId-less) map.
-  const mapId = props.mapOptions?.styles ? undefined : (currentMapId.value || 'DEMO_MAP_ID')
+  const mapId = props.mapOptions?.styles
+    ? undefined
+    : (currentMapId.value || 'DEMO_MAP_ID')
   return defu(
     { center: centerOverride.value, mapId, colorScheme: currentColorScheme.value },
     props.mapOptions,
@@ -225,8 +231,12 @@ function getCenterWatchKey(center: ScriptGoogleMapsCenter): string | undefined {
     return undefined
   if (typeof raw === 'string')
     return `query:${raw}`
-  const lat = typeof (raw as any).lat === 'function' ? (raw as any).lat() : (raw as any).lat
-  const lng = typeof (raw as any).lng === 'function' ? (raw as any).lng() : (raw as any).lng
+  const lat = typeof (raw as any).lat === 'function'
+    ? (raw as any).lat()
+    : (raw as any).lat
+  const lng = typeof (raw as any).lng === 'function'
+    ? (raw as any).lng()
+    : (raw as any).lng
   if (lat != null && lng != null)
     return `latlng:${lat},${lng}`
   return undefined
@@ -286,7 +296,13 @@ async function resolveQueryToLatLng(query: string) {
   // Map instance: resolveQueryToLatLng is publicly exposed and may be called
   // before onLoaded has populated map.value, so constructing PlacesService
   // without map would throw.
-  await waitForMapsReady({ mapsApi, map, status, load, signal: lifecycleController.signal })
+  await waitForMapsReady({
+    mapsApi,
+    map,
+    status,
+    load,
+    signal: lifecycleController.signal,
+  })
 
   const placesService = new mapsApi.value!.places.PlacesService(map.value!)
   const result = await new Promise<google.maps.LatLng>((resolve, reject) => {
@@ -405,8 +421,12 @@ onMounted(() => {
     // discarding the user's pan. centerOverride wins over props in `defu`, so
     // the recomputed center matches the new map's actual center: the comparison
     // guard skips the redundant setCenter.
-    if (center)
-      centerOverride.value = { lat: center.lat(), lng: center.lng() }
+    if (center) {
+      centerOverride.value = {
+        lat: center.lat(),
+        lng: center.lng(),
+      }
+    }
     const previousMap = map.value
     mapsApi.value.event.clearInstanceListeners(previousMap)
     previousMap.unbindAll()
@@ -423,7 +443,12 @@ onMounted(() => {
       return
     const _options: google.maps.MapOptions = {
       ...options.value,
-      center: center ? { lat: center.lat(), lng: center.lng() } : options.value.center,
+      center: center
+        ? {
+            lat: center.lat(),
+            lng: center.lng(),
+          }
+        : options.value.center,
       zoom: zoom ?? options.value.zoom,
     }
     map.value = new mapsApi.value.Map(mapEl.value, _options)
@@ -471,8 +496,12 @@ onMounted(() => {
       // resetting user pan interactions on unrelated re-renders.
       const current = currentMap.getCenter()
       if (current) {
-        const newLat = typeof (center as any).lat === 'function' ? (center as any).lat() : (center as any).lat
-        const newLng = typeof (center as any).lng === 'function' ? (center as any).lng() : (center as any).lng
+        const newLat = typeof (center as any).lat === 'function'
+          ? (center as any).lat()
+          : (center as any).lat
+        const newLng = typeof (center as any).lng === 'function'
+          ? (center as any).lng()
+          : (center as any).lng
         if (current.lat() === newLat && current.lng() === newLng)
           return
       }
@@ -491,7 +520,9 @@ onMounted(() => {
     const _options: google.maps.MapOptions = {
       ...options.value,
       // @ts-expect-error broken
-      center: !center || isLocationQuery(center) ? undefined : center,
+      center: !center || isLocationQuery(center)
+        ? undefined
+        : center,
     }
     map.value = new api.Map(mapEl.value, _options)
     if (center && isLocationQuery(center)) {
@@ -546,10 +577,18 @@ function isPixelValue(value: string | number | undefined): boolean {
 const keyboardTriggerable = computed(() => {
   if (status.value !== 'awaitingLoad')
     return false
-  const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
+  const triggers = Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]
   // useScriptTriggerElement ignores event names when the list has an immediate or visibility trigger.
-  if (triggers.some(t => typeof t === 'string' && ['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t)))
+  if (triggers.some(t => typeof t === 'string' && [
+    'immediate',
+    'onNuxtReady',
+    'visibility',
+    'visible',
+  ].includes(t))) {
     return false
+  }
   // useScriptTriggerElement drops empty names, so they cannot dispatch a load event.
   return triggers.some(t => typeof t === 'string' && t !== '')
 })
@@ -563,12 +602,20 @@ function onPlaceholderKeydown(e: KeyboardEvent) {
   e.preventDefault()
   if (!rootEl.value)
     return
-  const triggers = (Array.isArray(props.trigger) ? props.trigger : [props.trigger]).filter(Boolean) as string[]
+  const triggers = (Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]).filter(Boolean) as string[]
   for (const t of triggers) {
     if (typeof t !== 'string')
       continue
-    if (['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+    if ([
+      'immediate',
+      'onNuxtReady',
+      'visibility',
+      'visible',
+    ].includes(t)) {
       continue
+    }
     rootEl.value.dispatchEvent(new Event(t, { bubbles: false }))
   }
 }
@@ -590,10 +637,16 @@ const rootAttrs = computed(() => {
       position: 'relative',
       maxWidth: '100%',
       width: toCssUnit(props.width),
-      height: isPixelValue(props.width) && isPixelValue(props.height) ? 'auto' : toCssUnit(props.height),
-      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height) ? `${props.width}/${props.height}` : undefined,
+      height: isPixelValue(props.width) && isPixelValue(props.height)
+        ? 'auto'
+        : toCssUnit(props.height),
+      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height)
+        ? `${props.width}/${props.height}`
+        : undefined,
     },
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }) as HTMLAttributes
 })
 

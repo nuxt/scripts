@@ -8,7 +8,9 @@ import { MAPLIBRE_MAP_INJECTION_KEY, useMapLibreResource } from './useMapLibreRe
 // comment node on the server and the client. A comment-only template does not:
 // a production build strips the comment, so the server renders nothing and
 // hydration reports a mismatch.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<ScriptMapLibreAttributionControlProps>()
 
@@ -37,12 +39,18 @@ function restore(map: MapLibre.Map): void {
 const control = useMapLibreResource<MapLibre.AttributionControl>({
   create({ maplibre, map }) {
     const builtIn = defaultControl?.value
-    replaced = builtIn && map.hasControl(builtIn) ? builtIn : undefined
+    replaced = builtIn && map.hasControl(builtIn)
+      ? builtIn
+      : undefined
     // The component options override the options of the map default.
     // The credits of the map default stay unless the component sets its own.
     const inherited = replaced?.options
     const options = inherited || props.options
-      ? { ...inherited, ...props.options, customAttribution: props.options?.customAttribution ?? inherited?.customAttribution }
+      ? {
+          ...inherited,
+          ...props.options,
+          customAttribution: props.options?.customAttribution ?? inherited?.customAttribution,
+        }
       : undefined
     const instance = new maplibre.AttributionControl(options)
     map.on('remove', onMapRemove)

@@ -56,7 +56,9 @@ export function useScriptClarity<T extends ClarityApi>(
     scriptInput: {
       src: `https://www.clarity.ms/tag/${options.id}`,
     },
-    schema: import.meta.dev ? ClarityOptions : undefined,
+    schema: import.meta.dev
+      ? ClarityOptions
+      : undefined,
     scriptOptions: {
       use() {
         return {

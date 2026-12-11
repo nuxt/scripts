@@ -35,7 +35,9 @@ export function useScriptLeaflet<T extends LeafletApi>(_options?: LeafletInput) 
           : {}),
       },
       clientInit: injectStyles ? ensureLeafletStyles : undefined,
-      schema: import.meta.dev ? LeafletOptions : undefined,
+      schema: import.meta.dev
+        ? LeafletOptions
+        : undefined,
       scriptOptions: {
         use() {
           const leaflet = window.L

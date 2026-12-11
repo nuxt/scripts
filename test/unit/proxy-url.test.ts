@@ -22,12 +22,16 @@ describe('buildProxyUrl', () => {
   })
 
   it('expands array values to repeated keys in input order', () => {
-    const result = buildProxyUrl('/api/proxy', { markers: ['a', 'b'] })
+    const result = buildProxyUrl('/api/proxy', {
+      markers: ['a', 'b'],
+    })
     expect(result).toBe('/api/proxy?markers=a&markers=b')
   })
 
   it('preserves array order across multiple items', () => {
-    const result = buildProxyUrl('/api/proxy', { x: ['3', '1', '2'] })
+    const result = buildProxyUrl('/api/proxy', {
+      x: ['3', '1', '2'],
+    })
     expect(result).toBe('/api/proxy?x=3&x=1&x=2')
   })
 
@@ -44,15 +48,29 @@ describe('buildProxyUrl', () => {
 
   it('skips null/undefined items inside arrays', () => {
     const result = buildProxyUrl('/api/proxy', {
-      tags: ['one', null as unknown as string, undefined as unknown as string, 'two'],
+      tags: [
+        'one',
+        null as unknown as string,
+        undefined as unknown as string,
+        'two',
+      ],
     })
     expect(result).toBe('/api/proxy?tags=one&tags=two')
   })
 
   it('is deterministic: same inputs produce identical URLs', () => {
-    const queryA = { a: '1', b: ['x', 'y'] }
-    const queryB = { a: '1', b: ['x', 'y'] }
+    const queryA = {
+      a: '1',
+      b: ['x', 'y'],
+    }
+    const queryB = {
+      a: '1',
+      b: ['x', 'y'],
+    }
     expect(buildProxyUrl('/api/proxy', queryA)).toBe(buildProxyUrl('/api/proxy', queryB))
-    expect(queryA).toEqual({ a: '1', b: ['x', 'y'] })
+    expect(queryA).toEqual({
+      a: '1',
+      b: ['x', 'y'],
+    })
   })
 })

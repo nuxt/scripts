@@ -52,12 +52,24 @@ vi.mock('../../packages/script/src/assets', () => ({
   bundleStorage: vi.fn(() => mockBundleStorage),
 }))
 vi.stubGlobal('fetch', vi.fn(() => {
-  return Promise.resolve({ arrayBuffer: vi.fn(() => Buffer.from('')), ok: true, headers: { get: vi.fn() } })
+  return Promise.resolve({
+    arrayBuffer: vi.fn(() => Buffer.from('')),
+    ok: true,
+    headers: {
+      get: vi.fn(),
+    },
+  })
 }))
 
 const mockNuxt = {
-  options: { buildDir: '.nuxt', app: { baseURL: '/' }, runtimeConfig: { app: {} } },
-  hooks: { hook: vi.fn() },
+  options: {
+    buildDir: '.nuxt',
+    app: { baseURL: '/' },
+    runtimeConfig: { app: {} },
+  },
+  hooks: {
+    hook: vi.fn(),
+  },
 } as any
 
 // we want to control normalizeScriptData() output
@@ -74,7 +86,9 @@ async function transformId(id: string, code: string, options?: AssetBundlerTrans
 }
 
 async function transform(code: string | string[], options?: AssetBundlerTransformerOptions) {
-  return transformId('file.js', Array.isArray(code) ? code.join('\n') : code, options)
+  return transformId('file.js', Array.isArray(code)
+    ? code.join('\n')
+    : code, options)
 }
 
 describe('nuxtScriptTransformer', () => {
@@ -131,7 +145,10 @@ describe('nuxtScriptTransformer', () => {
     )
     expect(registry).toBeUndefined()
     const message = '[Nuxt Scripts: Bundle Transformer] Bundling needs Nitro, so scripts load from their original URLs.'
-    expect(warn.mock.calls).toEqual([[message], [message]])
+    expect(warn.mock.calls).toEqual([
+      [message],
+      [message],
+    ])
     warn.mockRestore()
   })
 
@@ -139,7 +156,10 @@ describe('nuxtScriptTransformer', () => {
     const plausible = (await registry()).find(script => script.registryKey === 'plausibleAnalytics') as Required<RegistryScript>
     const code = await transform(
       `const instance = useScriptPlausibleAnalytics({ scriptId: config.public.plausibleId })`,
-      { bundle: false, scripts: [plausible] },
+      {
+        bundle: false,
+        scripts: [plausible],
+      },
     )
     expect(code).toBeUndefined()
   })
@@ -653,14 +673,18 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
 
       // Mock that cache exists and is fresh
       mockBundleStorage.hasItem.mockResolvedValue(true)
-      mockBundleStorage.getItem.mockResolvedValue({ timestamp: Date.now() })
+      mockBundleStorage.getItem.mockResolvedValue({
+        timestamp: Date.now(),
+      })
       mockBundleStorage.getItemRaw.mockResolvedValue(Buffer.from('cached content'))
 
       // Mock successful fetch for force download
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
       } as any)
 
       const code = await transform(
@@ -680,14 +704,18 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
     it('should bypass cache for registry scriptOptions.bundle force', async () => {
       // Mock that cache exists and is fresh
       mockBundleStorage.hasItem.mockResolvedValue(true)
-      mockBundleStorage.getItem.mockResolvedValue({ timestamp: Date.now() })
+      mockBundleStorage.getItem.mockResolvedValue({
+        timestamp: Date.now(),
+      })
       mockBundleStorage.getItemRaw.mockResolvedValue(Buffer.from('cached content'))
 
       // Mock successful fetch for force download
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
       } as any)
 
       const code = await transform(
@@ -730,7 +758,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
       } as any)
 
       const renderedScript = new Map()
@@ -765,7 +795,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
 
       // Mock that cache exists and is fresh
       mockBundleStorage.hasItem.mockResolvedValue(true)
-      mockBundleStorage.getItem.mockResolvedValue({ timestamp: Date.now() })
+      mockBundleStorage.getItem.mockResolvedValue({
+        timestamp: Date.now(),
+      })
       mockBundleStorage.getItemRaw.mockResolvedValue(cachedContent)
 
       const renderedScript = new Map()
@@ -791,7 +823,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       expect(mockBundleStorage.getItemRaw).toHaveBeenCalledWith('bundle:beacon.min.js')
 
       // renderedScript is keyed by the content-addressed public URL, so locate the entry by source.
-      const scriptEntry = [...renderedScript.values()].find(e => !(e instanceof Error) && e.src === 'https://static.cloudflareinsights.com/beacon.min.js')
+      const scriptEntry = [
+        ...renderedScript.values(),
+      ].find(e => !(e instanceof Error) && e.src === 'https://static.cloudflareinsights.com/beacon.min.js')
       expect(scriptEntry).toBeDefined()
       expect(scriptEntry?.content).toBe(cachedContent)
       expect(scriptEntry?.size).toBe(cachedContent.length / 1024)
@@ -1144,7 +1178,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1172,7 +1208,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1199,7 +1237,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1238,7 +1278,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1263,7 +1305,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1288,7 +1332,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1339,7 +1385,9 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked(fetch).mockResolvedValueOnce({
         ok: true,
         arrayBuffer: () => Promise.resolve(scriptContent),
-        headers: { get: () => null },
+        headers: {
+          get: () => null,
+        },
         _data: scriptContent,
       } as any)
 
@@ -1365,21 +1413,23 @@ const _sfc_main = /* @__PURE__ */ _defineComponent({
       vi.mocked($fetch).mockImplementationOnce(() => Promise.reject(new Error('fetch error')))
     })
 
-    const scripts = [{
-      label: 'NPM',
-      bundle: {
-        resolve() {
-          return 'bundle.js'
+    const scripts = [
+      {
+        label: 'NPM',
+        bundle: {
+          resolve() {
+            return 'bundle.js'
+          },
+        },
+        logo: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256"><path fill="#C12127" d="M0 256V0h256v256z"/><path fill="#FFF" d="M48 48h160v160h-32V80h-48v128H48z"/></svg>`,
+        category: 'utility',
+        import: {
+          name: 'useScriptNpm',
+          // key is based on package name
+          from: 'somewhere',
         },
       },
-      logo: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256"><path fill="#C12127" d="M0 256V0h256v256z"/><path fill="#FFF" d="M48 48h160v160h-32V80h-48v128H48z"/></svg>`,
-      category: 'utility',
-      import: {
-        name: 'useScriptNpm',
-        // key is based on package name
-        from: 'somewhere',
-      },
-    }]
+    ]
     it('should throw error if bundle fails and fallbackOnSrcOnBundleFail is false', async () => {
       await expect(async () => await transform(`const instance = useScriptNpm({
   packageName: 'js-confetti',

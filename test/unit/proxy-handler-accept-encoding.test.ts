@@ -64,7 +64,9 @@ describe('proxy handler - upstream content encoding', () => {
     upstream.origin = `http://vendor.test:${(upstreamServer.address() as AddressInfo).port}`
     upstream.dispatcher = await createNetworkDispatcher(() => ((_hostname: string, options: any, callback: any) => (
       options?.all
-        ? callback(null, [{ address: '127.0.0.1', family: 4 }])
+        ? callback(null, [
+            { address: '127.0.0.1', family: 4 },
+          ])
         : callback(null, '127.0.0.1', 4)
     )) as any)
 
@@ -93,7 +95,10 @@ describe('proxy handler - upstream content encoding', () => {
       }, (res) => {
         const chunks: Buffer[] = []
         res.on('data', chunk => chunks.push(chunk))
-        res.on('end', () => resolve({ headers: res.headers, body: Buffer.concat(chunks) }))
+        res.on('end', () => resolve({
+          headers: res.headers,
+          body: Buffer.concat(chunks),
+        }))
       })
       req.on('error', reject)
       req.end()

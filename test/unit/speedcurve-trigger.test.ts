@@ -7,9 +7,17 @@ import { useScriptSpeedCurve } from '../../packages/script/src/runtime/registry/
 
 vi.mock('nuxt/app', () => ({
   useHead: vi.fn(),
-  useRouter: () => ({ beforeEach: vi.fn(), afterEach: vi.fn() }),
-  useNuxtApp: () => ({ hook: vi.fn(), payload: { serverRendered: true } }),
-  useRuntimeConfig: () => ({ public: { 'scripts': {}, 'nuxt-scripts': {} } }),
+  useRouter: () => ({
+    beforeEach: vi.fn(),
+    afterEach: vi.fn(),
+  }),
+  useNuxtApp: () => ({
+    hook: vi.fn(),
+    payload: { serverRendered: true },
+  }),
+  useRuntimeConfig: () => ({
+    public: { 'scripts': {}, 'nuxt-scripts': {} },
+  }),
   createError: (e: any) => new Error(e.message),
   injectHead: vi.fn(),
   onNuxtReady: vi.fn(),
@@ -39,16 +47,25 @@ describe('useScriptSpeedCurve trigger', () => {
   })
 
   it('honors a trigger passed by the caller', () => {
-    useScriptSpeedCurve({ id: 'TEST_ID', scriptOptions: { trigger: 'manual' } })
+    useScriptSpeedCurve({
+      id: 'TEST_ID',
+      scriptOptions: { trigger: 'manual' },
+    })
     expect(trigger()).toBe('manual')
 
     const consent = Promise.resolve()
-    useScriptSpeedCurve({ id: 'TEST_ID', scriptOptions: { trigger: consent } })
+    useScriptSpeedCurve({
+      id: 'TEST_ID',
+      scriptOptions: { trigger: consent },
+    })
     expect(trigger()).toBe(consent)
   })
 
   it('loads a server trigger on the client so the LUX config applies first', () => {
-    useScriptSpeedCurve({ id: 'TEST_ID', scriptOptions: { trigger: 'server' } })
+    useScriptSpeedCurve({
+      id: 'TEST_ID',
+      scriptOptions: { trigger: 'server' },
+    })
     expect(trigger()).toBe('client')
   })
 })

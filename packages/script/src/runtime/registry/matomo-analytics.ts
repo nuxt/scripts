@@ -30,15 +30,23 @@ export interface MatomoConsent {
 
 export function useScriptMatomoAnalytics<T extends MatomoAnalyticsApi>(_options?: MatomoAnalyticsInput): UseScriptContext<T, MatomoConsent> {
   const instance = useRegistryScript<T, typeof MatomoAnalyticsOptions>('matomoAnalytics', (options) => {
-    const normalizedCloudId = options?.cloudId ? withoutTrailingSlash(withoutProtocol(options.cloudId)) : undefined
-    const origin = options?.matomoUrl ? options.matomoUrl : `https://cdn.matomo.cloud/${normalizedCloudId}/`
-    const _paq = import.meta.client ? (window._paq = window._paq || []) : []
+    const normalizedCloudId = options?.cloudId
+      ? withoutTrailingSlash(withoutProtocol(options.cloudId))
+      : undefined
+    const origin = options?.matomoUrl
+      ? options.matomoUrl
+      : `https://cdn.matomo.cloud/${normalizedCloudId}/`
+    const _paq = import.meta.client
+      ? (window._paq = window._paq || [])
+      : []
     return {
       scriptInput: {
         src: withBase(`/matomo.js`, origin),
         crossorigin: false,
       },
-      schema: import.meta.dev ? MatomoAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? MatomoAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use() {
           // Ensure _paq is always available as a queue, even before script loads
@@ -78,7 +86,10 @@ export function useScriptMatomoAnalytics<T extends MatomoAnalyticsApi>(_options?
               _paq.push(['setTrackerUrl', options?.trackerUrl ?? withBase(`/matomo.php`, options?.matomoUrl || '')])
             }
             else if (normalizedCloudId) {
-              _paq.push(['setTrackerUrl', withBase(`/matomo.php`, withHttps(normalizedCloudId))])
+              _paq.push([
+                'setTrackerUrl',
+                withBase(`/matomo.php`, withHttps(normalizedCloudId)),
+              ])
             }
             _paq.push(['setSiteId', String(options?.siteId ?? '') || '1'])
             if (options?.watch !== false) {

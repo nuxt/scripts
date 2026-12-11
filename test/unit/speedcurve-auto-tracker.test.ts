@@ -10,8 +10,13 @@ const mockHook = vi.fn()
 vi.mock('nuxt/app', () => ({
   useHead: vi.fn(),
   useRouter: () => ({ beforeEach: mockBeforeEach, afterEach: mockAfterEach }),
-  useNuxtApp: () => ({ hook: mockHook, payload: { serverRendered: true } }),
-  useRuntimeConfig: () => ({ public: { 'scripts': {}, 'nuxt-scripts': {} } }),
+  useNuxtApp: () => ({
+    hook: mockHook,
+    payload: { serverRendered: true },
+  }),
+  useRuntimeConfig: () => ({
+    public: { 'scripts': {}, 'nuxt-scripts': {} },
+  }),
   createError: (e: any) => new Error(e.message),
   injectHead: vi.fn(),
   onNuxtReady: vi.fn(),
@@ -50,7 +55,12 @@ describe('installAutoTracker', () => {
   })
 
   it('calls startSoftNavigation on user navigations (SSR app: serverRendered=true)', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
@@ -68,7 +78,12 @@ describe('installAutoTracker', () => {
   })
 
   it('skips startSoftNavigation on initial nav for SPA-only app (serverRendered=false) but still sets label', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     // Simulate SPA-only behavior by calling installAutoTracker with the same mocked hooks
@@ -79,8 +94,13 @@ describe('installAutoTracker', () => {
     vi.doMock('nuxt/app', () => ({
       useHead: vi.fn(),
       useRouter: () => ({ beforeEach: mockBeforeEach, afterEach: mockAfterEach }),
-      useNuxtApp: () => ({ hook: mockHook, payload: { serverRendered: false } }),
-      useRuntimeConfig: () => ({ public: { 'scripts': {}, 'nuxt-scripts': {} } }),
+      useNuxtApp: () => ({
+        hook: mockHook,
+        payload: { serverRendered: false },
+      }),
+      useRuntimeConfig: () => ({
+        public: { 'scripts': {}, 'nuxt-scripts': {} },
+      }),
       createError: (e: any) => new Error(e.message),
       injectHead: vi.fn(),
       onNuxtReady: vi.fn(),
@@ -113,8 +133,13 @@ describe('installAutoTracker', () => {
     vi.doMock('nuxt/app', () => ({
       useHead: vi.fn(),
       useRouter: () => ({ beforeEach: mockBeforeEach, afterEach: mockAfterEach }),
-      useNuxtApp: () => ({ hook: mockHook, payload: { serverRendered: true } }),
-      useRuntimeConfig: () => ({ public: { 'scripts': {}, 'nuxt-scripts': {} } }),
+      useNuxtApp: () => ({
+        hook: mockHook,
+        payload: { serverRendered: true },
+      }),
+      useRuntimeConfig: () => ({
+        public: { 'scripts': {}, 'nuxt-scripts': {} },
+      }),
       createError: (e: any) => new Error(e.message),
       injectHead: vi.fn(),
       onNuxtReady: vi.fn(),
@@ -128,7 +153,12 @@ describe('installAutoTracker', () => {
   })
 
   it('applies default label from route name', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
@@ -141,7 +171,12 @@ describe('installAutoTracker', () => {
   })
 
   it('uses default route-name labeling when label is a static string (string is applied by applyConfig, not router hook)', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
@@ -155,11 +190,19 @@ describe('installAutoTracker', () => {
   })
 
   it('uses label function when provided', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
-    installAutoTracker({ id: '123', label: to => `custom:${to.path}` })
+    installAutoTracker({
+      id: '123',
+      label: to => `custom:${to.path}`,
+    })
 
     const handler = mockBeforeEach.mock.calls[0][0] as (to: any) => void
     handler({ name: 'about', path: '/about' })
@@ -168,7 +211,12 @@ describe('installAutoTracker', () => {
   })
 
   it('does not set label when label is false', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: 'original' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: 'original',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
@@ -181,11 +229,19 @@ describe('installAutoTracker', () => {
   })
 
   it('does not set label when label function returns false', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: 'keep-me' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: 'keep-me',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
-    installAutoTracker({ id: '123', label: () => false })
+    installAutoTracker({
+      id: '123',
+      label: () => false,
+    })
 
     const handler = mockBeforeEach.mock.calls[0][0] as (to: any) => void
     handler({ name: 'about', path: '/about' })
@@ -194,7 +250,12 @@ describe('installAutoTracker', () => {
   })
 
   it('seals phantom beacon with luxNavFailed tag on failed navigation', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')
@@ -213,7 +274,12 @@ describe('installAutoTracker', () => {
   })
 
   it('page:finish callback calls markLoadTime after double rAF', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     // Make rAF synchronous so we can test without real paint cycles
@@ -236,7 +302,12 @@ describe('installAutoTracker', () => {
   })
 
   it('default label falls back to to.path when to.name is undefined', async () => {
-    const lux = { startSoftNavigation: vi.fn(), markLoadTime: vi.fn(), addData: vi.fn(), label: '' }
+    const lux = {
+      startSoftNavigation: vi.fn(),
+      markLoadTime: vi.fn(),
+      addData: vi.fn(),
+      label: '',
+    }
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { installAutoTracker } = await import('../../packages/script/src/runtime/registry/speedcurve')

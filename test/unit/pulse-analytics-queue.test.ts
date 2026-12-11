@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
   useRegistryScript: vi.fn(),
 }))
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
+vi.mock('@unhead/vue', () => ({
+  useHead: vi.fn(),
+}))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
   useRegistryScript: mocks.useRegistryScript,
@@ -25,7 +27,11 @@ function queue(): unknown[] {
 function setup(options: Record<string, unknown> = { domain: 'example.com' }) {
   mocks.useRegistryScript.mockImplementation((_key: string, factory: (o: any) => any) => {
     mocks.definition = factory(options)
-    return { status: ref('awaitingLoad'), signal: new AbortController().signal, load: vi.fn() }
+    return {
+      status: ref('awaitingLoad'),
+      signal: new AbortController().signal,
+      load: vi.fn(),
+    }
   })
   useScriptPulseAnalytics(options as any)
   const use = mocks.definition.scriptOptions.use as () => { track: (...args: any[]) => void, cleanPath: () => string | null }
@@ -56,7 +62,12 @@ describe('pulse analytics', () => {
     it('writes a presence flag (empty string, never a boolean) only for options set to false', () => {
       // The tracker reads data-no-* with hasAttribute(), and Unhead renders a
       // `false` prop as data-x="false", which would still count as present.
-      const { scriptInput } = setup({ domain: 'example.com', apiUrl: 'https://pulse-api.example.com', trackScroll: false, trackOutbound: true })
+      const { scriptInput } = setup({
+        domain: 'example.com',
+        apiUrl: 'https://pulse-api.example.com',
+        trackScroll: false,
+        trackOutbound: true,
+      })
       expect(scriptInput['data-api']).toBe('https://pulse-api.example.com')
       expect(scriptInput['data-no-scroll']).toBe('')
       expect(scriptInput['data-no-outbound']).toBeUndefined()
@@ -74,11 +85,22 @@ describe('pulse analytics', () => {
 
       const track = vi.fn()
       window.__pulseInstalled = true
-      window.pulse = { track, cleanPath: () => '/' }
+      window.pulse = {
+        track,
+        cleanPath: () => '/',
+      }
       use() // use() runs again on the status change
       expect(track.mock.calls).toEqual([
-        ['signup', { plan: 'pro' }, undefined],
-        ['purchase', { product: 'annual_plan' }, 99],
+        [
+          'signup',
+          { plan: 'pro' },
+          undefined,
+        ],
+        [
+          'purchase',
+          { product: 'annual_plan' },
+          99,
+        ],
       ])
       expect(queue()).toHaveLength(0)
 
@@ -115,7 +137,10 @@ describe('pulse analytics', () => {
           throw new Error('tracker rejected the event')
       })
       window.__pulseInstalled = true
-      window.pulse = { track, cleanPath: () => '/' }
+      window.pulse = {
+        track,
+        cleanPath: () => '/',
+      }
       expect(() => use()).not.toThrow()
       expect(track.mock.calls.map(call => call[0])).toEqual(['first', 'second', 'third'])
       expect(queue()).toHaveLength(0)
@@ -133,7 +158,10 @@ describe('pulse analytics', () => {
       const { use } = setup()
       expect(use().cleanPath()).toBeNull()
       window.__pulseInstalled = true
-      window.pulse = { track: vi.fn(), cleanPath: () => '/pricing' }
+      window.pulse = {
+        track: vi.fn(),
+        cleanPath: () => '/pricing',
+      }
       expect(use().cleanPath()).toBe('/pricing')
     })
   })

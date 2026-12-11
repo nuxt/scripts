@@ -98,7 +98,9 @@ function createOverlayMocks() {
   const mockMapsApi = {
     OverlayView: MockOverlayViewBase,
     LatLng: MockLatLng,
-    event: { clearInstanceListeners: vi.fn() },
+    event: {
+      clearInstanceListeners: vi.fn(),
+    },
   }
   return { mockMap, mockMapsApi }
 }
@@ -109,7 +111,11 @@ function createMapProvider(mocks: ReturnType<typeof createOverlayMocks>) {
 
   return defineComponent({
     setup(_, { slots }) {
-      provide(MAP_INJECTION_KEY, { map, mapsApi, activateInfoWindow: () => {} })
+      provide(MAP_INJECTION_KEY, {
+        map,
+        mapsApi,
+        activateInfoWindow: () => {},
+      })
       return () => h('div', slots.default?.())
     },
   })
@@ -139,7 +145,9 @@ describe('scriptGoogleMapsOverlayView', () => {
 
   describe('uncontrolled mode (no v-model:open)', () => {
     it('opens by default when no open-related prop is set', async () => {
-      const { overlayWrapper } = await mountOverlay({ position: { lat: 10, lng: 20 } })
+      const { overlayWrapper } = await mountOverlay({
+        position: { lat: 10, lng: 20 },
+      })
 
       // Resource is created and draw() runs through the "open" path
       expect((overlayWrapper.vm as any).dataState).toBe('open')
@@ -212,7 +220,9 @@ describe('scriptGoogleMapsOverlayView', () => {
     it('accepts a LatLngLiteral and renders the overlay', async () => {
       const mocks = createOverlayMocks()
       const { overlayWrapper } = await mountOverlay(
-        { position: { lat: 10, lng: 20 } },
+        {
+          position: { lat: 10, lng: 20 },
+        },
         mocks,
       )
 
@@ -258,7 +268,9 @@ describe('scriptGoogleMapsOverlayView', () => {
     }
 
     it('renders the anchor → content → slot DOM structure', async () => {
-      const { overlayWrapper } = await mountOverlay({ position: { lat: 10, lng: 20 } })
+      const { overlayWrapper } = await mountOverlay({
+        position: { lat: 10, lng: 20 },
+      })
 
       // Anchor wraps the content; content wraps the slot. The hierarchy is
       // load-bearing because Google Maps reparents the anchor into a pane on
@@ -341,7 +353,9 @@ describe('scriptGoogleMapsOverlayView', () => {
     })
 
     it('exposes data-state on the content div for CSS targeting', async () => {
-      const { overlayWrapper } = await mountOverlay({ position: { lat: 10, lng: 20 } })
+      const { overlayWrapper } = await mountOverlay({
+        position: { lat: 10, lng: 20 },
+      })
 
       const { content } = getOverlayElements(overlayWrapper)
       expect(content.dataset.state).toBe('open')
@@ -377,7 +391,10 @@ describe('scriptGoogleMapsOverlayView', () => {
     it('does not pan when overlay starts closed (defaultOpen=false)', async () => {
       const mocks = createOverlayMocks()
       await mountOverlay(
-        { position: { lat: 10, lng: 20 }, defaultOpen: false },
+        {
+          position: { lat: 10, lng: 20 },
+          defaultOpen: false,
+        },
         mocks,
       )
 
@@ -387,7 +404,10 @@ describe('scriptGoogleMapsOverlayView', () => {
     it('does not pan when controlled :open is false on mount', async () => {
       const mocks = createOverlayMocks()
       await mountOverlay(
-        { position: { lat: 10, lng: 20 }, open: false },
+        {
+          position: { lat: 10, lng: 20 },
+          open: false,
+        },
         mocks,
       )
 
@@ -396,7 +416,9 @@ describe('scriptGoogleMapsOverlayView', () => {
 
     it('schedules pan-on-open when overlay starts open with a position', async () => {
       const mocks = createOverlayMocks()
-      await mountOverlay({ position: { lat: 10, lng: 20 } }, mocks)
+      await mountOverlay({
+        position: { lat: 10, lng: 20 },
+      }, mocks)
 
       // Happy path: rAF callback fires synchronously via the mock, then
       // panMapToFitOverlay runs panBy off the (mock) bounding rects.
@@ -406,7 +428,10 @@ describe('scriptGoogleMapsOverlayView', () => {
     it('respects panOnOpen=false even when overlay is open and positioned', async () => {
       const mocks = createOverlayMocks()
       await mountOverlay(
-        { position: { lat: 10, lng: 20 }, panOnOpen: false },
+        {
+          position: { lat: 10, lng: 20 },
+          panOnOpen: false,
+        },
         mocks,
       )
 
@@ -432,7 +457,9 @@ describe('scriptGoogleMapsOverlayView', () => {
           default: () => (show.value
             ? h(
                 ScriptGoogleMapsOverlayView,
-                { position: { lat: 10, lng: 20 } },
+                {
+                  position: { lat: 10, lng: 20 },
+                },
                 () => h('div', { class: 'overlay-content' }),
               )
             : null),

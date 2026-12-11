@@ -16,7 +16,9 @@ export function useScriptNpm<T extends Record<string | symbol, any>>(_options: N
       scriptInput: {
         src: withBase(options.file || '', baseUrl),
       },
-      schema: import.meta.dev ? NpmOptions : undefined,
+      schema: import.meta.dev
+        ? NpmOptions
+        : undefined,
     }
   }, _options)
 }

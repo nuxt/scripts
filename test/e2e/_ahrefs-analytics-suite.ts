@@ -161,7 +161,12 @@ export function defineAhrefsAnalyticsSuite(opts: SuiteOptions) {
       await page.waitForSelector(scriptSelector, { state: 'attached', timeout: COLD_START_TIMEOUT_MS })
       const tag = await page.evaluate((sel: string) => {
         const el = document.querySelector<HTMLScriptElement>(sel)
-        return el ? { src: el.src, key: el.getAttribute('data-key') } : null
+        return el
+          ? {
+              src: el.src,
+              key: el.getAttribute('data-key'),
+            }
+          : null
       }, scriptSelector)
       expect(tag, 'expected an Ahrefs script tag in the DOM').toBeTruthy()
       expect(tag!.key).toBe('test-ahrefs-key')

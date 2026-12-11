@@ -110,7 +110,10 @@ describe('scriptGoogleMapsGeoJson Component Logic', () => {
 
     it('should register both mouse and feature events together', () => {
       const dataLayer = new mocks.mockMapsApi.Data({ map: {} })
-      const allEvents = [...DATA_MOUSE_EVENTS, ...DATA_FEATURE_EVENTS]
+      const allEvents = [
+        ...DATA_MOUSE_EVENTS,
+        ...DATA_FEATURE_EVENTS,
+      ]
 
       allEvents.forEach((event) => {
         dataLayer.addListener(event, vi.fn())

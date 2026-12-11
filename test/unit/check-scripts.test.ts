@@ -8,8 +8,12 @@ async function transform(code: string | string[], id = 'file.vue') {
   const errors: Error[] = []
   await runTransform(plugin, {
     id,
-    code: Array.isArray(code) ? code.join('\n') : code,
-    context: { error: (e: Error) => { errors.push(e) } },
+    code: Array.isArray(code)
+      ? code.join('\n')
+      : code,
+    context: {
+      error: (e: Error) => { errors.push(e) },
+    },
   })
   return errors
 }

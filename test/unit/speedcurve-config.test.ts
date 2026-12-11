@@ -5,9 +5,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('nuxt/app', () => ({
   useHead: vi.fn(),
-  useRouter: () => ({ beforeEach: vi.fn(), afterEach: vi.fn() }),
-  useNuxtApp: () => ({ hook: vi.fn(), payload: { serverRendered: true } }),
-  useRuntimeConfig: () => ({ public: { 'scripts': {}, 'nuxt-scripts': {} } }),
+  useRouter: () => ({
+    beforeEach: vi.fn(),
+    afterEach: vi.fn(),
+  }),
+  useNuxtApp: () => ({
+    hook: vi.fn(),
+    payload: { serverRendered: true },
+  }),
+  useRuntimeConfig: () => ({
+    public: { 'scripts': {}, 'nuxt-scripts': {} },
+  }),
   createError: (e: any) => new Error(e.message),
   injectHead: vi.fn(),
   onNuxtReady: vi.fn(),
@@ -91,7 +99,10 @@ describe('applyConfig', () => {
     Object.defineProperty(window, 'LUX', { value: lux, writable: true, configurable: true })
 
     const { applyConfig } = await import('../../packages/script/src/runtime/registry/speedcurve')
-    applyConfig({ id: '123', label: to => to.path })
+    applyConfig({
+      id: '123',
+      label: to => to.path,
+    })
 
     expect(lux.label).toBeUndefined()
   })

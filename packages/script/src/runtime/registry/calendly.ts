@@ -121,7 +121,9 @@ export function useScriptCalendly<T extends CalendlyApi>(
       src: 'https://assets.calendly.com/assets/external/widget.js',
       crossorigin: false,
     },
-    schema: import.meta.dev ? CalendlyOptions : undefined,
+    schema: import.meta.dev
+      ? CalendlyOptions
+      : undefined,
     scriptOptions: {
       use() {
         const calendly = window.Calendly

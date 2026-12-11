@@ -18,8 +18,11 @@ export function NuxtScriptsCheckScripts() {
           code: USE_SCRIPT_CODE_MARKER,
         },
         handler(code, id) {
-          if (!isVue(id, { type: ['script'] }))
+          if (!isVue(id, {
+            type: ['script'],
+          })) {
             return
+          }
 
           let nameNode: Node | undefined
           let errorNode: Node | undefined
@@ -33,7 +36,9 @@ export function NuxtScriptsCheckScripts() {
               }
             }
             if (nameNode) {
-              let sequence: any = _node.type === 'SequenceExpression' ? _node : null
+              let sequence: any = _node.type === 'SequenceExpression'
+                ? _node
+                : null
               let assignmentExpression: any
               if (_node.type === 'VariableDeclaration') {
                 if ((_node as any).declarations[0]?.init?.type === 'SequenceExpression') {
@@ -42,7 +47,9 @@ export function NuxtScriptsCheckScripts() {
                 }
               }
               if (sequence && !assignmentExpression) {
-                assignmentExpression = (sequence.expressions[0]?.type === 'AssignmentExpression' ? sequence.expressions[0] : null)
+                assignmentExpression = (sequence.expressions[0]?.type === 'AssignmentExpression'
+                  ? sequence.expressions[0]
+                  : null)
               }
               if (assignmentExpression) {
               // check right call expression is calling $script

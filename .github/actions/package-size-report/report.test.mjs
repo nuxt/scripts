@@ -70,7 +70,9 @@ it('collects exports, runtime groups, and published payload', () => {
   })
   const snapshot = collectSnapshot(repository)
 
-  assert.deepEqual([...snapshot.keys()], [
+  assert.deepEqual([
+    ...snapshot.keys(),
+  ], [
     'packages/module:export:.',
     'packages/module:dist:runtime',
     'packages/module:runtime:app',

@@ -3,7 +3,9 @@ import { createServer } from 'node:http'
 import { createApp, toNodeListener } from 'h3'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
+const { rawFetchMock } = vi.hoisted(() => ({
+  rawFetchMock: vi.fn(),
+}))
 
 // Nitro caches a resolved value and stores nothing when the resolver throws.
 vi.mock('#nuxt-scripts/nitro', () => ({

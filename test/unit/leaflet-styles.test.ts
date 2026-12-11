@@ -31,7 +31,9 @@ describe('leaflet styles', () => {
     const mergeOptions = vi.fn()
 
     configureLeafletDefaultIcons({
-      Icon: { Default: { mergeOptions } },
+      Icon: {
+        Default: { mergeOptions },
+      },
     } as any)
 
     expect(mergeOptions).toHaveBeenCalledWith({

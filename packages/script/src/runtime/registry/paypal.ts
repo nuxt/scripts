@@ -31,7 +31,9 @@ export function useScriptPayPal<T extends PayPalApi>(_options?: PayPalInput) {
           ? 'https://www.sandbox.paypal.com/web-sdk/v6/core'
           : 'https://www.paypal.com/web-sdk/v6/core',
       },
-      schema: import.meta.dev ? PayPalOptions : undefined,
+      schema: import.meta.dev
+        ? PayPalOptions
+        : undefined,
       scriptOptions: {
         use() {
           return {

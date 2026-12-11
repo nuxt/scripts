@@ -16,7 +16,10 @@ const NETWORK_PROBE_TIMEOUT_MS = 5000
 const COLD_START_TIMEOUT_MS = 30000
 async function probeLinkedInEgress(): Promise<boolean> {
   const probe = (u: string) =>
-    fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(NETWORK_PROBE_TIMEOUT_MS) })
+    fetch(u, {
+      method: 'HEAD',
+      signal: AbortSignal.timeout(NETWORK_PROBE_TIMEOUT_MS),
+    })
       .then(() => true, () => false)
   const results = await Promise.all([
     probe('https://snap.licdn.com/li.lms-analytics/insight.min.js'),
@@ -50,10 +53,16 @@ async function newCapturePage() {
     let data: Buffer | null = null
     try {
       const buf = req.postDataBuffer()
-      data = buf ? Buffer.from(buf) : null
+      data = buf
+        ? Buffer.from(buf)
+        : null
     }
     catch { /* ignore */ }
-    requests.push({ method: req.method(), url: req.url(), postData: data })
+    requests.push({
+      method: req.method(),
+      url: req.url(),
+      postData: data,
+    })
   })
   return { page, requests }
 }

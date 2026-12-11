@@ -114,7 +114,9 @@ export interface AssetBundlerTransformerOptions {
 function safeFilename(h: string): string {
   // Prefix hashes starting with '-' — Nitro's publicAssets handler cannot serve
   // files whose names begin with a dash (they get omitted from the asset manifest).
-  return `${h.startsWith('-') ? `_${h.slice(1)}` : h}.js`
+  return `${h.startsWith('-')
+    ? `_${h.slice(1)}`
+    : h}.js`
 }
 
 // Registry entries pushed through the scripts:registry hook may carry only
@@ -137,7 +139,10 @@ function normalizeScriptData(src: string, assetsBaseURL: string = '/_scripts/ass
     src = src.replace(PROTOCOL_RELATIVE_RE, 'https://')
     const url = parseURL(src)
     const file = safeFilename(ohash(url))
-    return { url: buildAssetUrl(file, assetsBaseURL), filename: file }
+    return {
+      url: buildAssetUrl(file, assetsBaseURL),
+      filename: file,
+    }
   }
   return { url: src }
 }
@@ -167,8 +172,12 @@ async function downloadScript(opts: {
   // raw bundles. Hash the rewrite/patch inputs so changes to either (different
   // proxyPrefix, new sdkPatches domain, etc.) invalidate the cache.
   const hasRewrites = !!(proxyRewrites?.length || sdkPatches?.length)
-  const rewriteHash = hasRewrites ? `-${ohash({ proxyRewrites, sdkPatches })}` : ''
-  const cacheKey = hasRewrites ? `bundle-patched:${filename.replace('.js', `${rewriteHash}.js`)}` : `bundle:${filename}`
+  const rewriteHash = hasRewrites
+    ? `-${ohash({ proxyRewrites, sdkPatches })}`
+    : ''
+  const cacheKey = hasRewrites
+    ? `bundle-patched:${filename.replace('.js', `${rewriteHash}.js`)}`
+    : `bundle:${filename}`
   const shouldUseCache = !forceDownload && await storage.hasItem(cacheKey) && !(await isCacheExpired(storage, filename, cacheMaxAge))
 
   if (shouldUseCache) {
@@ -182,7 +191,9 @@ async function downloadScript(opts: {
       }
       encoding = r.headers.get('content-encoding')
       const contentLength = r.headers.get('content-length')
-      size = contentLength ? Number(contentLength) / 1024 : 0
+      size = contentLength
+        ? Number(contentLength) / 1024
+        : 0
       return Buffer.from(r._data || await r.arrayBuffer())
     })
     fetched = true
@@ -219,12 +230,16 @@ async function downloadScript(opts: {
   const publicUrl = buildAssetUrl(publicFilename, assetsBaseURL)
 
   const integrityHash = integrity
-    ? calculateIntegrity(res, integrity === true ? 'sha384' : integrity)
+    ? calculateIntegrity(res, integrity === true
+        ? 'sha384'
+        : integrity)
     : undefined
 
   size = size || res.length / 1024
   if (fetched) {
-    logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash ? ` [${integrityHash.slice(0, 15)}...]` : ''}`)}`)
+    logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash
+      ? ` [${integrityHash.slice(0, 15)}...]`
+      : ''}`)}`)
   }
   renderedScript.set(publicUrl, {
     content: res,
@@ -285,8 +300,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
         },
         async handler(code, id) {
           // A `.vue` id reaches us once per SFC block. Only script and template are ours.
-          if (VUE_RE.test(id) && !isVue(id, { type: ['template', 'script'] }))
+          if (VUE_RE.test(id) && !isVue(id, {
+            type: ['template', 'script'],
+          })) {
             return
+          }
 
           const s = new MagicString(code)
           const deferredOps: (() => Promise<void>)[] = []
@@ -366,7 +384,10 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // If no src was found from function arguments, try to generate from registry config
                 if (!scriptSrcNode) {
                 // Merge registry config with function arguments (function args take precedence)
-                  const mergedOptions = { ...registryConfig, ...fnArg0 }
+                  const mergedOptions = {
+                    ...registryConfig,
+                    ...fnArg0,
+                  }
 
                   try {
                     src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
@@ -410,7 +431,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
               }
 
               if (scriptSrcNode || src) {
-                src = src || (typeof scriptSrcNode?.value === 'string' ? scriptSrcNode?.value : false)
+                src = src || (typeof scriptSrcNode?.value === 'string'
+                  ? scriptSrcNode?.value
+                  : false)
                 if (src) {
                   // Registry composables: bundle when the script declares bundle capability.
                   // Plain useScript() calls require explicit bundle: true opt-in.
@@ -506,7 +529,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // Use script's proxy alias if defined, otherwise fall back to registry key
                     const script = options.scripts?.find(s => s.import.name === fnName)
                     const hasReverseProxy = !!script?.proxy
-                    const proxyConfigKey = hasReverseProxy ? (typeof script?.proxy === 'string' ? script.proxy : registryKey) : undefined
+                    const proxyConfigKey = hasReverseProxy
+                      ? (typeof script?.proxy === 'string'
+                          ? script.proxy
+                          : registryKey)
+                      : undefined
                     const proxyConfig = !firstPartyOptOut && registryKey && options.proxyConfiguredKeys?.has(registryKey) && proxyConfigKey
                       ? options.proxyConfigs?.[proxyConfigKey]
                       : undefined
@@ -523,7 +550,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // sending requests directly to its origin (e.g. Fathom).
                     // When both are defined, proxyConfig.sdkPatches wins — proxy patches
                     // are typically tuned for the rewritten URL set and should take precedence.
-                    const bundleConfig = typeof script?.bundle === 'object' ? script.bundle : undefined
+                    const bundleConfig = typeof script?.bundle === 'object'
+                      ? script.bundle
+                      : undefined
                     const sdkPatches = proxyConfig?.sdkPatches ?? bundleConfig?.sdkPatches
                     // Skip API rewrites (sendBeacon/fetch/XHR/Image → __nuxtScripts.*) when:
                     // 1. Partytown is active (uses resolveUrl instead), OR
@@ -540,7 +569,18 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     deferredOps.push(async () => {
                       let url = _url
                       try {
-                        const result = await downloadScript({ src: src as string, url, filename, forceDownload, proxyRewrites, sdkPatches, integrity: options.integrity, skipApiRewrites, neutralizeCanvas, assetsBaseURL: options.assetsBaseURL }, renderedScript, options.fetchOptions, options.cacheMaxAge)
+                        const result = await downloadScript({
+                          src: src as string,
+                          url,
+                          filename,
+                          forceDownload,
+                          proxyRewrites,
+                          sdkPatches,
+                          integrity: options.integrity,
+                          skipApiRewrites,
+                          neutralizeCanvas,
+                          assetsBaseURL: options.assetsBaseURL,
+                        }, renderedScript, options.fetchOptions, options.cacheMaxAge)
                         if (result) {
                           url = result.url
                         }
@@ -570,7 +610,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
 
                       // Get the integrity hash from rendered script
                       const scriptMeta = renderedScript.get(url)
-                      const integrityHash = scriptMeta instanceof Error ? undefined : scriptMeta?.integrity
+                      const integrityHash = scriptMeta instanceof Error
+                        ? undefined
+                        : scriptMeta?.integrity
 
                       if (scriptSrcNode) {
                       // For useScript('src') pattern, we need to convert to object form to add integrity
@@ -588,8 +630,12 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                       }
                       else {
                       // Handle case where we need to add scriptInput (registry scripts)
-                        const integrityProps = integrityHash ? `, integrity: '${integrityHash}', crossorigin: 'anonymous'` : ''
-                        const bundledSrcProperty = nuxt.options.dev ? `_bundledSrc: '${url}', ` : ''
+                        const integrityProps = integrityHash
+                          ? `, integrity: '${integrityHash}', crossorigin: 'anonymous'`
+                          : ''
+                        const bundledSrcProperty = nuxt.options.dev
+                          ? `_bundledSrc: '${url}', `
+                          : ''
                         if (node.arguments[0]) {
                         // There's at least one argument
                           const optionsNode = node.arguments[0]

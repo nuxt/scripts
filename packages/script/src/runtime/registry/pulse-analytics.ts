@@ -117,11 +117,19 @@ export function useScriptPulseAnalytics<T extends PulseAnalyticsApi>(_options?: 
       'data-api': options.apiUrl || undefined,
       // Presence flags: the tracker reads them with hasAttribute(), so a
       // rendered `data-no-scroll="false"` would still switch scroll tracking off.
-      'data-no-scroll': options.trackScroll === false ? '' : undefined,
-      'data-no-outbound': options.trackOutbound === false ? '' : undefined,
-      'data-no-downloads': options.trackDownloads === false ? '' : undefined,
+      'data-no-scroll': options.trackScroll === false
+        ? ''
+        : undefined,
+      'data-no-outbound': options.trackOutbound === false
+        ? ''
+        : undefined,
+      'data-no-downloads': options.trackDownloads === false
+        ? ''
+        : undefined,
     },
-    schema: import.meta.dev ? PulseAnalyticsOptions : undefined,
+    schema: import.meta.dev
+      ? PulseAnalyticsOptions
+      : undefined,
     scriptOptions: {
       use() {
         // use() runs on status changes; flush as soon as the tracker is loaded

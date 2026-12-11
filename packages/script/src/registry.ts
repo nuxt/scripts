@@ -86,10 +86,38 @@ export interface PrivacyDescription {
 }
 
 // Privacy presets
-export const PRIVACY_NONE: ProxyPrivacyInput = { ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false }
-export const PRIVACY_FULL: ProxyPrivacyInput = { ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: true }
-export const PRIVACY_HEATMAP: ProxyPrivacyInput = { ip: true, userAgent: false, language: true, screen: false, timezone: false, hardware: true }
-export const PRIVACY_IP_ONLY: ProxyPrivacyInput = { ip: true, userAgent: false, language: false, screen: false, timezone: false, hardware: false }
+export const PRIVACY_NONE: ProxyPrivacyInput = {
+  ip: false,
+  userAgent: false,
+  language: false,
+  screen: false,
+  timezone: false,
+  hardware: false,
+}
+export const PRIVACY_FULL: ProxyPrivacyInput = {
+  ip: true,
+  userAgent: true,
+  language: true,
+  screen: true,
+  timezone: true,
+  hardware: true,
+}
+export const PRIVACY_HEATMAP: ProxyPrivacyInput = {
+  ip: true,
+  userAgent: false,
+  language: true,
+  screen: false,
+  timezone: false,
+  hardware: true,
+}
+export const PRIVACY_IP_ONLY: ProxyPrivacyInput = {
+  ip: true,
+  userAgent: false,
+  language: false,
+  screen: false,
+  timezone: false,
+  hardware: false,
+}
 
 // -- Privacy descriptions --
 
@@ -118,7 +146,14 @@ export function getPrivacyDescription(privacy: ProxyPrivacyInput | null | undefi
 // -- Registry metadata (sync, importable by docs site) --
 
 function m(key: string, label: string, category: string, composableName: string | false, capabilities: ScriptCapabilities, privacy: ProxyPrivacyInput | null = null): RegistryScriptMeta {
-  return { key, label, category, composableName, capabilities, privacy }
+  return {
+    key,
+    label,
+    category,
+    composableName,
+    capabilities,
+    privacy,
+  }
 }
 
 /** Static registry metadata for all scripts. Importable without async resolution. */
@@ -297,7 +332,12 @@ async function defineScript(
 // -- Registry --
 
 const ahrefsEndpointPatch = { type: 'replace-new-url-origin', fromDomain: 'analytics.ahrefs.com' } as const
-const rybbitEndpointPatch = { type: 'replace-src-split', separator: '/script.js', fromDomain: 'app.rybbit.io', appendPath: 'api' } as const
+const rybbitEndpointPatch = {
+  type: 'replace-src-split',
+  separator: '/script.js',
+  fromDomain: 'app.rybbit.io',
+  appendPath: 'api',
+} as const
 
 export async function registry(resolve?: (path: string) => Promise<string>): Promise<RegistryScript[]> {
   resolve = resolve || ((s: string) => Promise.resolve(s))
@@ -311,7 +351,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       src: 'https://analytics.ahrefs.com/analytics.js',
       category: 'analytics',
       envDefaults: { key: '' },
-      bundle: { sdkPatches: [ahrefsEndpointPatch] },
+      bundle: {
+        sdkPatches: [ahrefsEndpointPatch],
+      },
       proxy: {
         domains: ['analytics.ahrefs.com'],
         privacy: PRIVACY_IP_ONLY,
@@ -339,7 +381,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         privacy: PRIVACY_IP_ONLY,
         autoInject: { field: 'endpoint', target: 'plausible.io/api/event' },
       },
-      partytown: { forwards: ['plausible'] },
+      partytown: {
+        forwards: ['plausible'],
+      },
     }),
     def('cloudflareWebAnalytics', {
       schema: CloudflareWebAnalyticsOptions,
@@ -350,7 +394,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       bundle: true,
       // Cloudflare RUM cannot collect Worker subrequests. Keep collection in the browser.
       // https://developers.cloudflare.com/web-analytics/faq/#can-i-use-real-user-monitoring-rum-with-cloudflare-workers
-      partytown: { forwards: ['__cfBeacon'] },
+      partytown: {
+        forwards: ['__cfBeacon'],
+      },
     }),
     def('vercelAnalytics', {
       schema: VercelAnalyticsOptions,
@@ -372,13 +418,20 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       category: 'analytics',
       envDefaults: { apiKey: '' },
       proxy: {
-        domains: ['us-assets.i.posthog.com', 'us.i.posthog.com', 'eu-assets.i.posthog.com', 'eu.i.posthog.com'],
+        domains: [
+          'us-assets.i.posthog.com',
+          'us.i.posthog.com',
+          'eu-assets.i.posthog.com',
+          'eu.i.posthog.com',
+        ],
         privacy: PRIVACY_IP_ONLY,
         autoInject: {
           field: 'apiHost',
           resolve: (proxyPrefix, config) => {
             const region = config.region || 'us'
-            const host = region === 'eu' ? 'eu.i.posthog.com' : 'us.i.posthog.com'
+            const host = region === 'eu'
+              ? 'eu.i.posthog.com'
+              : 'us.i.posthog.com'
             return `${proxyPrefix}/${host}`
           },
         },
@@ -399,7 +452,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       // pointed at cdn.usefathom.com via the neutralize-domain-check patch so
       // Fathom sees real client IPs. Proxying is unsupported (see #720).
       bundle: {
-        sdkPatches: [{ type: 'neutralize-domain-check', domain: 'cdn.usefathom.com' }],
+        sdkPatches: [
+          { type: 'neutralize-domain-check', domain: 'cdn.usefathom.com' },
+        ],
       },
     }),
     def('matomoAnalytics', {
@@ -412,7 +467,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         privacy: PRIVACY_IP_ONLY,
         configDomainFields: ['matomoUrl', 'trackerUrl'],
       },
-      partytown: { forwards: ['_paq.push'] },
+      partytown: {
+        forwards: ['_paq.push'],
+      },
     }),
     def('rybbitAnalytics', {
       schema: RybbitAnalyticsOptions,
@@ -460,7 +517,14 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
           return joinURL('https://cdn.segment.com/analytics.js/v1', options?.writeKey || '', 'analytics.min.js')
         },
       },
-      partytown: { forwards: ['analytics', 'analytics.track', 'analytics.page', 'analytics.identify'] },
+      partytown: {
+        forwards: [
+          'analytics',
+          'analytics.track',
+          'analytics.page',
+          'analytics.identify',
+        ],
+      },
     }),
     def('mixpanelAnalytics', {
       schema: MixpanelAnalyticsOptions,
@@ -474,7 +538,19 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
           return 'https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js'
         },
       },
-      partytown: { forwards: ['mixpanel', 'mixpanel.init', 'mixpanel.track', 'mixpanel.identify', 'mixpanel.people.set', 'mixpanel.reset', 'mixpanel.register', 'mixpanel.opt_in_tracking', 'mixpanel.opt_out_tracking'] },
+      partytown: {
+        forwards: [
+          'mixpanel',
+          'mixpanel.init',
+          'mixpanel.track',
+          'mixpanel.identify',
+          'mixpanel.people.set',
+          'mixpanel.reset',
+          'mixpanel.register',
+          'mixpanel.opt_in_tracking',
+          'mixpanel.opt_out_tracking',
+        ],
+      },
     }),
     def('pulseAnalytics', {
       schema: PulseAnalyticsOptions,
@@ -511,7 +587,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       category: 'ad',
       envDefaults: { id: '' },
       bundle: true,
-      partytown: { forwards: ['uetq.push'] },
+      partytown: {
+        forwards: ['uetq.push'],
+      },
     }),
     def('metaPixel', {
       schema: MetaPixelOptions,
@@ -521,10 +599,17 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       envDefaults: { id: '' },
       bundle: true,
       proxy: {
-        domains: ['connect.facebook.net', 'www.facebook.com', 'facebook.com', 'pixel.facebook.com'],
+        domains: [
+          'connect.facebook.net',
+          'www.facebook.com',
+          'facebook.com',
+          'pixel.facebook.com',
+        ],
         privacy: PRIVACY_FULL,
       },
-      partytown: { forwards: ['fbq'] },
+      partytown: {
+        forwards: ['fbq'],
+      },
     }),
     def('xPixel', {
       schema: XPixelOptions,
@@ -537,7 +622,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         domains: ['analytics.twitter.com', 'static.ads-twitter.com', 't.co'],
         privacy: PRIVACY_FULL,
       },
-      partytown: { forwards: ['twq'] },
+      partytown: {
+        forwards: ['twq'],
+      },
     }),
     def('tiktokPixel', {
       composableName: 'useScriptTikTokPixel',
@@ -548,7 +635,16 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       // events.js embeds visitor IDs and country, and sets TikTok's _ttp cookie.
       // Fetch it from TikTok in each browser. Bundling freezes those values;
       // proxying drops the vendor cookie and replaces the visitor's location.
-      partytown: { forwards: ['ttq.track', 'ttq.page', 'ttq.identify', 'ttq.grantConsent', 'ttq.revokeConsent', 'ttq.holdConsent'] },
+      partytown: {
+        forwards: [
+          'ttq.track',
+          'ttq.page',
+          'ttq.identify',
+          'ttq.grantConsent',
+          'ttq.revokeConsent',
+          'ttq.holdConsent',
+        ],
+      },
     }),
     def('snapchatPixel', {
       schema: SnapTrPixelOptions,
@@ -557,7 +653,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       category: 'ad',
       envDefaults: { id: '' },
       bundle: {
-        sdkPatches: [{ type: 'replace-new-url-host', host: 'sc-static.net' }],
+        sdkPatches: [
+          { type: 'replace-new-url-host', host: 'sc-static.net' },
+        ],
       },
       proxy: {
         domains: ['sc-static.net', 'tr.snapchat.com', 'pixel.tapad.com'],
@@ -567,7 +665,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
           { type: 'replace-script-loader-url', fromDomain: 'tr.snapchat.com', pathPrefix: '/config' },
         ],
       },
-      partytown: { forwards: ['snaptr'] },
+      partytown: {
+        forwards: ['snaptr'],
+      },
     }),
     def('redditPixel', {
       schema: RedditPixelOptions,
@@ -580,7 +680,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         domains: ['www.redditstatic.com', 'alb.reddit.com', 'pixel-config.reddit.com'],
         privacy: PRIVACY_FULL,
       },
-      partytown: { forwards: ['rdt'] },
+      partytown: {
+        forwards: ['rdt'],
+      },
     }),
     def('linkedinInsight', {
       // explicit override: auto-derived would be `useScriptLinkedinInsight` (lowercase i)
@@ -595,7 +697,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         domains: ['snap.licdn.com', 'px.ads.linkedin.com'],
         privacy: PRIVACY_FULL,
       },
-      partytown: { forwards: ['lintrk'] },
+      partytown: {
+        forwards: ['lintrk'],
+      },
     }),
     def('googleAdsense', {
       schema: GoogleAdsenseOptions,
@@ -634,7 +738,15 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         },
       },
       proxy: {
-        domains: ['widget.intercom.io', 'api-iam.intercom.io', 'api-iam.eu.intercom.io', 'api-iam.au.intercom.io', 'js.intercomcdn.com', 'downloads.intercomcdn.com', 'video-messages.intercomcdn.com'],
+        domains: [
+          'widget.intercom.io',
+          'api-iam.intercom.io',
+          'api-iam.eu.intercom.io',
+          'api-iam.au.intercom.io',
+          'js.intercomcdn.com',
+          'downloads.intercomcdn.com',
+          'video-messages.intercomcdn.com',
+        ],
         privacy: PRIVACY_IP_ONLY,
       },
     }),
@@ -651,7 +763,20 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         },
       },
       proxy: {
-        domains: ['static.hotjar.com', 'script.hotjar.com', 'vars.hotjar.com', 'in.hotjar.com', 'vc.hotjar.com', 'vc.hotjar.io', 'metrics.hotjar.io', 'insights.hotjar.com', 'ask.hotjar.io', 'events.hotjar.io', 'identify.hotjar.com', 'surveystats.hotjar.io'],
+        domains: [
+          'static.hotjar.com',
+          'script.hotjar.com',
+          'vars.hotjar.com',
+          'in.hotjar.com',
+          'vc.hotjar.com',
+          'vc.hotjar.io',
+          'metrics.hotjar.io',
+          'insights.hotjar.com',
+          'ask.hotjar.io',
+          'events.hotjar.io',
+          'identify.hotjar.com',
+          'surveystats.hotjar.io',
+        ],
         privacy: PRIVACY_HEATMAP,
       },
     }),
@@ -675,10 +800,18 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         // also required because build-time URL rewriting filters wildcards; the
         // bootstrap currently loads its SDK from `scripts`, uploads to `p`, and
         // synchronizes consent through `c`.
-        domains: ['www.clarity.ms', 'scripts.clarity.ms', 'p.clarity.ms', 'c.clarity.ms', '*.clarity.ms'],
+        domains: [
+          'www.clarity.ms',
+          'scripts.clarity.ms',
+          'p.clarity.ms',
+          'c.clarity.ms',
+          '*.clarity.ms',
+        ],
         privacy: PRIVACY_HEATMAP,
       },
-      partytown: { forwards: ['clarity'] },
+      partytown: {
+        forwards: ['clarity'],
+      },
     }),
     // payments
     def('stripe', {
@@ -708,7 +841,12 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       category: 'video',
       bundle: true,
       proxy: {
-        domains: ['player.vimeo.com', 'i.vimeocdn.com', 'f.vimeocdn.com', 'fresnel.vimeocdn.com'],
+        domains: [
+          'player.vimeo.com',
+          'i.vimeocdn.com',
+          'f.vimeocdn.com',
+          'fresnel.vimeocdn.com',
+        ],
         privacy: PRIVACY_IP_ONLY,
       },
     }),
@@ -718,7 +856,12 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
       category: 'video',
       bundle: true,
       proxy: {
-        domains: ['www.youtube.com', 'www.youtube-nocookie.com', 'i.ytimg.com', 'static.doubleclick.net'],
+        domains: [
+          'www.youtube.com',
+          'www.youtube-nocookie.com',
+          'i.ytimg.com',
+          'static.doubleclick.net',
+        ],
         privacy: PRIVACY_IP_ONLY,
       },
     }),
@@ -827,7 +970,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         domains: ['assets.calendly.com'],
         privacy: PRIVACY_IP_ONLY,
       },
-      partytown: { forwards: ['Calendly.initInlineWidget', 'Calendly.initPopupWidget', 'Calendly.initBadgeWidget'] },
+      partytown: {
+        forwards: ['Calendly.initInlineWidget', 'Calendly.initPopupWidget', 'Calendly.initBadgeWidget'],
+      },
     }),
     def('googleRecaptcha', {
       schema: GoogleRecaptchaOptions,
@@ -862,10 +1007,22 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         // `www.google.com` covers static URLs (www.google.com/g/collect) rewritten at build time;
         // `www.google.*` covers the geo-localized ga-audiences beacon, which gtag.js dynamically
         // fires to the visitor's local Google cctld (www.google.com.tw, www.google.co.jp, ...).
-        domains: ['www.google-analytics.com', 'region1.google-analytics.com', 'analytics.google.com', 'stats.g.doubleclick.net', 'pagead2.googlesyndication.com', 'www.googleadservices.com', 'googleads.g.doubleclick.net', 'www.google.com', 'www.google.*'],
+        domains: [
+          'www.google-analytics.com',
+          'region1.google-analytics.com',
+          'analytics.google.com',
+          'stats.g.doubleclick.net',
+          'pagead2.googlesyndication.com',
+          'www.googleadservices.com',
+          'googleads.g.doubleclick.net',
+          'www.google.com',
+          'www.google.*',
+        ],
         privacy: PRIVACY_HEATMAP,
       },
-      partytown: { forwards: ['dataLayer.push', 'gtag'] },
+      partytown: {
+        forwards: ['dataLayer.push', 'gtag'],
+      },
     }),
     def('umamiAnalytics', {
       schema: UmamiAnalyticsOptions,
@@ -880,7 +1037,9 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
         privacy: PRIVACY_IP_ONLY,
         autoInject: { field: 'hostUrl', target: 'cloud.umami.is' },
       },
-      partytown: { forwards: ['umami', 'umami.track'] },
+      partytown: {
+        forwards: ['umami', 'umami.track'],
+      },
     }),
     def('usercentrics', {
       composableName: 'useScriptUsercentrics',
@@ -1023,9 +1182,20 @@ export function buildProxyConfigsFromRegistry(
       continue
 
     configs[script.registryKey] = {
-      domains: proxyDef.domains.map(d => typeof d === 'string' ? d : d.domain),
-      privacy: proxyDef.privacy || { ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false },
-      autoInject: proxyDef.autoInject ? resolveAutoInject(proxyDef.autoInject) : undefined,
+      domains: proxyDef.domains.map(d => typeof d === 'string'
+        ? d
+        : d.domain),
+      privacy: proxyDef.privacy || {
+        ip: false,
+        userAgent: false,
+        language: false,
+        screen: false,
+        timezone: false,
+        hardware: false,
+      },
+      autoInject: proxyDef.autoInject
+        ? resolveAutoInject(proxyDef.autoInject)
+        : undefined,
       configDomainFields: proxyDef.configDomainFields,
       sdkPatches: proxyDef.sdkPatches,
     }

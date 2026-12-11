@@ -97,7 +97,12 @@ interface BoundedUpstreamResponse {
 
 const DEFAULT_BINARY_MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 const DEFAULT_JSON_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
-const TIMEOUT_ERROR_NAMES = new Set(['AbortError', 'BodyTimeoutError', 'HeadersTimeoutError', 'TimeoutError'])
+const TIMEOUT_ERROR_NAMES = new Set([
+  'AbortError',
+  'BodyTimeoutError',
+  'HeadersTimeoutError',
+  'TimeoutError',
+])
 const DEFAULT_UPSTREAM_TIMEOUT_MS = 10000
 const MAX_TRACKED_FAILURES = 512
 
@@ -113,7 +118,9 @@ export function isSafeHttpsUrl(url: URL): boolean {
 }
 
 function upstreamError(message: string, statusCode: number, statusMessage: string, cause?: unknown): Error {
-  return Object.assign(new Error(message, cause === undefined ? undefined : { cause }), {
+  return Object.assign(new Error(message, cause === undefined
+    ? undefined
+    : { cause }), {
     statusCode,
     statusMessage,
   })
@@ -229,7 +236,12 @@ async function readBoundedResponseBody(
 
   try {
     while (true) {
-      const result = await (timeout ? Promise.race([reader.read(), timeout]) : reader.read())
+      const result = await (timeout
+        ? Promise.race([
+            reader.read(),
+            timeout,
+          ])
+        : reader.read())
       if (result.done)
         break
 
@@ -353,7 +365,9 @@ async function fetchBoundedUpstream(
         await rejectResponse(response, upstreamError(
           `Upstream request failed with status ${response.status}`,
           upstreamFault ? 502 : response.status,
-          upstreamFault ? 'Upstream request failed' : (response.statusText || 'Upstream request failed'),
+          upstreamFault
+            ? 'Upstream request failed'
+            : (response.statusText || 'Upstream request failed'),
         ))
       }
 
@@ -444,7 +458,9 @@ export function createCachedBinaryFetch(
         throw error
       })
       return {
-        base64: response.data.byteLength ? Buffer.from(response.data).toString('base64') : '',
+        base64: response.data.byteLength
+          ? Buffer.from(response.data).toString('base64')
+          : '',
         contentType: response.contentType,
         status: response.status,
       }
@@ -462,7 +478,9 @@ export function createCachedBinaryFetch(
     const result = await cached(url, opts)
     return {
       ...result,
-      body: result.base64 ? Buffer.from(result.base64, 'base64') : Buffer.alloc(0),
+      body: result.base64
+        ? Buffer.from(result.base64, 'base64')
+        : Buffer.alloc(0),
     }
   }
 }

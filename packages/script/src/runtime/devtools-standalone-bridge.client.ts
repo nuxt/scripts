@@ -36,7 +36,9 @@ export default defineNuxtPlugin(() => {
         scripts: serializeScripts(lastScripts),
         version,
         firstPartyData,
-        route: route ? { path: route.path, fullPath: route.fullPath, query: route.query } : null,
+        route: route
+          ? { path: route.path, fullPath: route.fullPath, query: route.query }
+          : null,
       }),
     }).catch((error) => {
       if (import.meta.dev && error?.name !== 'AbortError')
@@ -82,12 +84,18 @@ function serializeScripts(scripts: Record<string, any>): Record<string, any> {
       key: script.key,
       registryKey: script.registryKey,
       registryMeta: script.registryMeta,
-      loadedFrom: script.loadedFrom && script.loadedFrom !== 'unknown' ? script.loadedFrom : undefined,
+      loadedFrom: script.loadedFrom && script.loadedFrom !== 'unknown'
+        ? script.loadedFrom
+        : undefined,
       events: script.events,
       networkRequests: script.networkRequests,
       // Serialize $script status as a plain string (methods won't transfer)
       $script: script.$script
-        ? { status: typeof script.$script.status === 'object' ? script.$script.status.value : script.$script.status }
+        ? {
+            status: typeof script.$script.status === 'object'
+              ? script.$script.status.value
+              : script.$script.status,
+          }
         : { status: 'unknown' },
     }
   }

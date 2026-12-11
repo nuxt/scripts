@@ -27,9 +27,23 @@ export type ProxyPrivacyInput = boolean | ProxyPrivacy
 export type ResolvedProxyPrivacy = Required<ProxyPrivacy>
 
 /** Full anonymization — all flags true. Used as fail-closed default. Mirrors PRIVACY_FULL in proxy-configs.ts. */
-const FULL_PRIVACY: ResolvedProxyPrivacy = { ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: true }
+const FULL_PRIVACY: ResolvedProxyPrivacy = {
+  ip: true,
+  userAgent: true,
+  language: true,
+  screen: true,
+  timezone: true,
+  hardware: true,
+}
 /** Passthrough — all flags false. Mirrors PRIVACY_NONE in proxy-configs.ts. */
-const NO_PRIVACY: ResolvedProxyPrivacy = { ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false }
+const NO_PRIVACY: ResolvedProxyPrivacy = {
+  ip: false,
+  userAgent: false,
+  language: false,
+  screen: false,
+  timezone: false,
+  hardware: false,
+}
 
 const MAJOR_VERSION_RE = /^(\d+)/
 const VERSION_RE = /^(\d+)(([.\-_])\d+)*/
@@ -76,12 +90,24 @@ export function mergePrivacy(base: ResolvedProxyPrivacy, override?: ProxyPrivacy
     return resolvePrivacy(override)
   // Object: only override fields that were explicitly set
   return {
-    ip: override.ip !== undefined ? override.ip : base.ip,
-    userAgent: override.userAgent !== undefined ? override.userAgent : base.userAgent,
-    language: override.language !== undefined ? override.language : base.language,
-    screen: override.screen !== undefined ? override.screen : base.screen,
-    timezone: override.timezone !== undefined ? override.timezone : base.timezone,
-    hardware: override.hardware !== undefined ? override.hardware : base.hardware,
+    ip: override.ip !== undefined
+      ? override.ip
+      : base.ip,
+    userAgent: override.userAgent !== undefined
+      ? override.userAgent
+      : base.userAgent,
+    language: override.language !== undefined
+      ? override.language
+      : base.language,
+    screen: override.screen !== undefined
+      ? override.screen
+      : base.screen,
+    timezone: override.timezone !== undefined
+      ? override.timezone
+      : base.timezone,
+    hardware: override.hardware !== undefined
+      ? override.hardware
+      : base.hardware,
   }
 }
 
@@ -108,15 +134,66 @@ export const FINGERPRINT_HEADERS = [
  */
 export const STRIP_PARAMS = {
   // IP addresses — anonymized to subnet
-  ip: ['uip', 'ip', 'client_ip_address', 'ip_address', 'user_ip', 'ipaddress', 'context.ip'],
+  ip: [
+    'uip',
+    'ip',
+    'client_ip_address',
+    'ip_address',
+    'user_ip',
+    'ipaddress',
+    'context.ip',
+  ],
   // User identifiers — intentionally preserved for analytics functionality
-  userId: ['uid', 'user_id', 'userid', 'external_id', 'cid', '_gid', 'fbp', 'fbc', 'sid', 'session_id', 'sessionid', 'pl_id', 'p_user_id', 'uuid', 'anonymousid', 'twclid', 'u_c1', 'u_sclid', 'u_scsid'],
+  userId: [
+    'uid',
+    'user_id',
+    'userid',
+    'external_id',
+    'cid',
+    '_gid',
+    'fbp',
+    'fbc',
+    'sid',
+    'session_id',
+    'sessionid',
+    'pl_id',
+    'p_user_id',
+    'uuid',
+    'anonymousid',
+    'twclid',
+    'u_c1',
+    'u_sclid',
+    'u_scsid',
+  ],
   // User data (PII) — intentionally preserved; hashed by analytics SDKs before sending
-  userData: ['ud', 'user_data', 'userdata', 'email', 'phone', 'traits.email', 'traits.phone'],
+  userData: [
+    'ud',
+    'user_data',
+    'userdata',
+    'email',
+    'phone',
+    'traits.email',
+    'traits.phone',
+  ],
   // Screen/Hardware — generalized to common buckets
-  screen: ['sr', 'vp', 'sd', 'screen', 'viewport', 'colordepth', 'pixelratio', 'sh', 'sw'],
+  screen: [
+    'sr',
+    'vp',
+    'sd',
+    'screen',
+    'viewport',
+    'colordepth',
+    'pixelratio',
+    'sh',
+    'sw',
+  ],
   // Hardware capabilities — generalized to common buckets
-  hardware: ['hardwareconcurrency', 'devicememory', 'cpu', 'mem'],
+  hardware: [
+    'hardwareconcurrency',
+    'devicememory',
+    'cpu',
+    'mem',
+  ],
   // Platform identifiers — low entropy, kept as-is (e.g. "Linux", "x86")
   platform: ['plat', 'platform', 'd_a', 'd_ot'],
   // Version strings — generalized to major version only (d_os = Snapchat OS version, uapv = GA platform version)
@@ -140,24 +217,41 @@ export const STRIP_PARAMS = {
  */
 export const NORMALIZE_PARAMS = {
   language: ['ul', 'lang', 'language', 'languages'],
-  userAgent: ['ua', 'useragent', 'user_agent', 'client_user_agent', 'context.useragent'],
+  userAgent: [
+    'ua',
+    'useragent',
+    'user_agent',
+    'client_user_agent',
+    'context.useragent',
+  ],
 }
 
 function expandIPv6(address: string): string[] | undefined {
   const halves = address.split('::')
   if (halves.length > 2)
     return
-  const left = halves[0] ? halves[0].split(':') : []
-  const right = halves[1] ? halves[1].split(':') : []
+  const left = halves[0]
+    ? halves[0].split(':')
+    : []
+  const right = halves[1]
+    ? halves[1].split(':')
+    : []
   const valid = (part: string) => /^[\da-f]{1,4}$/i.test(part)
   if (!left.every(valid) || !right.every(valid))
     return
-  if (halves.length === 1)
-    return left.length === 8 ? left : undefined
+  if (halves.length === 1) {
+    return left.length === 8
+      ? left
+      : undefined
+  }
   const missing = 8 - left.length - right.length
   if (missing < 1)
     return
-  return [...left, ...(Array.from({ length: missing }).fill('0') as string[]), ...right]
+  return [
+    ...left,
+    ...(Array.from({ length: missing }).fill('0') as string[]),
+    ...right,
+  ]
 }
 
 /**
@@ -171,7 +265,9 @@ export function anonymizeIP(ip: string): string {
       return `::ffff:${anonymizeIP(mappedIPv4)}`
     // IPv6: keep first 3 segments (48 bits) — roughly city/ISP-level aggregation
     const expanded = expandIPv6(normalized)
-    return expanded ? `${expanded.slice(0, 3).join(':')}::` : normalized
+    return expanded
+      ? `${expanded.slice(0, 3).join(':')}::`
+      : normalized
   }
   // IPv4: zero last octet (/24 subnet — typically ISP/neighborhood-level precision)
   const parts = ip.split('.')
@@ -253,11 +349,17 @@ export function generalizeScreen(value: unknown, dimension?: 'width' | 'height')
     return `${SCREEN_BUCKETS[cls].w}x${SCREEN_BUCKETS[cls].h}`
   }
   // Individual dimension (sh, sw as number or numeric string)
-  const num = typeof value === 'number' ? value : Number(value)
+  const num = typeof value === 'number'
+    ? value
+    : Number(value)
   if (!Number.isNaN(num)) {
     const cls = getDeviceClass(num)
-    const bucketed = dimension === 'height' ? SCREEN_BUCKETS[cls].h : SCREEN_BUCKETS[cls].w
-    return typeof value === 'number' ? bucketed : String(bucketed)
+    const bucketed = dimension === 'height'
+      ? SCREEN_BUCKETS[cls].h
+      : SCREEN_BUCKETS[cls].w
+    return typeof value === 'number'
+      ? bucketed
+      : String(bucketed)
   }
   return '1920x1080'
 }
@@ -266,7 +368,9 @@ export function generalizeScreen(value: unknown, dimension?: 'width' | 'height')
  * Generalize hardware concurrency / device memory to common bucket.
  */
 export function generalizeHardware(value: unknown): number {
-  const num = typeof value === 'number' ? value : Number(value)
+  const num = typeof value === 'number'
+    ? value
+    : Number(value)
   if (Number.isNaN(num))
     return 4
   if (num >= 16)
@@ -338,7 +442,9 @@ export function generalizeTimezone(value: unknown): string | number {
  * (timezone, language, screen dimensions) while keeping low-entropy values.
  */
 export function anonymizeDeviceInfo(value: string): string {
-  const sep = value.includes('|') ? '|' : '&'
+  const sep = value.includes('|')
+    ? '|'
+    : '&'
   const parts = value.split(sep)
   if (parts.length < 4)
     return value
@@ -398,11 +504,15 @@ function matchesParam(key: string, params: string[]): boolean {
 }
 
 function mapValue(value: unknown, transform: (item: unknown) => unknown): unknown {
-  return Array.isArray(value) ? value.map(transform) : transform(value)
+  return Array.isArray(value)
+    ? value.map(transform)
+    : transform(value)
 }
 
 function mapString(value: unknown, transform: (item: string) => string): unknown {
-  return mapValue(value, item => typeof item === 'string' ? transform(item) : item)
+  return mapValue(value, item => typeof item === 'string'
+    ? transform(item)
+    : item)
 }
 
 export function stripPayloadFingerprinting(
@@ -418,10 +528,16 @@ export function stripPayloadFingerprinting(
   let deviceClasses: Array<DeviceClass | undefined> = []
   for (const [key, value] of Object.entries(payload)) {
     if (key.toLowerCase() === 'sw') {
-      const widths = Array.isArray(value) ? value : [value]
+      const widths = Array.isArray(value)
+        ? value
+        : [value]
       deviceClasses = widths.map((width) => {
-        const num = typeof width === 'number' ? width : Number(width)
-        return Number.isNaN(num) ? undefined : getDeviceClass(num)
+        const num = typeof width === 'number'
+          ? width
+          : Number(width)
+        return Number.isNaN(num)
+          ? undefined
+          : getDeviceClass(num)
       })
     }
   }
@@ -433,10 +549,16 @@ export function stripPayloadFingerprinting(
     const isLanguageParam = NORMALIZE_PARAMS.language.some(pm => lowerKey === pm.toLowerCase())
     if (isLanguageParam) {
       if (Array.isArray(value)) {
-        result[key] = p.language ? value.map(v => typeof v === 'string' ? normalizeLanguage(v) : v) : value
+        result[key] = p.language
+          ? value.map(v => typeof v === 'string'
+              ? normalizeLanguage(v)
+              : v)
+          : value
       }
       else if (typeof value === 'string') {
-        result[key] = p.language ? normalizeLanguage(value) : value
+        result[key] = p.language
+          ? normalizeLanguage(value)
+          : value
       }
       else {
         result[key] = value
@@ -447,13 +569,17 @@ export function stripPayloadFingerprinting(
     // User-agent params — controlled by userAgent flag
     const isUserAgentParam = NORMALIZE_PARAMS.userAgent.some(pm => lowerKey === pm.toLowerCase())
     if (isUserAgentParam) {
-      result[key] = p.userAgent ? mapString(value, normalizeUserAgent) : value
+      result[key] = p.userAgent
+        ? mapString(value, normalizeUserAgent)
+        : value
       continue
     }
 
     // Anonymize IP to subnet — controlled by ip flag
     if (matchesParam(key, STRIP_PARAMS.ip)) {
-      result[key] = p.ip ? mapString(value, anonymizeIP) : value
+      result[key] = p.ip
+        ? mapString(value, anonymizeIP)
+        : value
       continue
     }
 
@@ -474,49 +600,71 @@ export function stripPayloadFingerprinting(
           if (!deviceClass)
             return generalizeScreen(item, 'height')
           const paired = SCREEN_BUCKETS[deviceClass].h
-          return typeof item === 'number' ? paired : String(paired)
+          return typeof item === 'number'
+            ? paired
+            : String(paired)
         }
         result[key] = Array.isArray(value)
           ? value.map(generalizePairedHeight)
           : generalizePairedHeight(value, 0)
       }
       else {
-        const dimension = lowerKey === 'sw' ? 'width' : lowerKey === 'sh' ? 'height' : undefined
+        const dimension = lowerKey === 'sw'
+          ? 'width'
+          : lowerKey === 'sh'
+            ? 'height'
+            : undefined
         result[key] = mapValue(value, item => generalizeScreen(item, dimension))
       }
       continue
     }
     // Generalize hardware capabilities (concurrency, memory) — hardware flag
     if (matchesParam(key, STRIP_PARAMS.hardware)) {
-      result[key] = p.hardware ? mapValue(value, generalizeHardware) : value
+      result[key] = p.hardware
+        ? mapValue(value, generalizeHardware)
+        : value
       continue
     }
     // Generalize version strings to major version — hardware flag
     // (OS/platform versions are hardware fingerprinting vectors: d_os, uapv)
     if (matchesParam(key, STRIP_PARAMS.version)) {
-      result[key] = p.hardware ? mapValue(value, generalizeVersion) : value
+      result[key] = p.hardware
+        ? mapValue(value, generalizeVersion)
+        : value
       continue
     }
     // Generalize browser version lists to major versions — hardware flag
     // (full version lists enable cross-site fingerprinting: d_bvs, uafvl)
     if (matchesParam(key, STRIP_PARAMS.browserVersion)) {
-      result[key] = p.hardware ? mapValue(value, generalizeBrowserVersions) : value
+      result[key] = p.hardware
+        ? mapValue(value, generalizeBrowserVersions)
+        : value
       continue
     }
     // Generalize timezone — timezone flag
     if (matchesParam(key, STRIP_PARAMS.location)) {
-      result[key] = p.timezone ? mapValue(value, generalizeTimezone) : value
+      result[key] = p.timezone
+        ? mapValue(value, generalizeTimezone)
+        : value
       continue
     }
     // Replace browser data lists with empty value — hardware flag
     if (matchesParam(key, STRIP_PARAMS.browserData)) {
-      result[key] = p.hardware ? (Array.isArray(value) ? [] : typeof value === 'number' ? 0 : '') : value
+      result[key] = p.hardware
+        ? (Array.isArray(value)
+            ? []
+            : typeof value === 'number'
+              ? 0
+              : '')
+        : value
       continue
     }
     // Anonymize combined device info (parse and generalize components) — hardware flag
     if (matchesParam(key, STRIP_PARAMS.deviceInfo)) {
       result[key] = p.hardware
-        ? mapValue(value, item => typeof item === 'string' ? anonymizeDeviceInfo(item) : '')
+        ? mapValue(value, item => typeof item === 'string'
+            ? anonymizeDeviceInfo(item)
+            : '')
         : value
       continue
     }

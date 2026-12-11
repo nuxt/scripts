@@ -25,8 +25,20 @@ describe('mapLibre component types', () => {
         type: 'circle',
         filter: ['has', 'point_count'],
         paint: {
-          'circle-color': ['step', ['get', 'point_count'], '#51bbd6', 100, '#f1f075'],
-          'circle-radius': ['step', ['get', 'point_count'], 20, 100, 30],
+          'circle-color': [
+            'step',
+            ['get', 'point_count'],
+            '#51bbd6',
+            100,
+            '#f1f075',
+          ],
+          'circle-radius': [
+            'step',
+            ['get', 'point_count'],
+            20,
+            100,
+            30,
+          ],
         },
       },
       {
@@ -41,7 +53,10 @@ describe('mapLibre component types', () => {
       {
         id: 'unclustered-point',
         type: 'circle',
-        filter: ['!', ['has', 'point_count']],
+        filter: [
+          '!',
+          ['has', 'point_count'],
+        ],
         paint: { 'circle-color': '#396cb2' },
       },
     ]
@@ -80,12 +95,30 @@ describe('mapLibre component types', () => {
 
   it('makes center optional only when bounds frames the camera', () => {
     // PC-16: a map framed on its data should not need a computed center.
-    const framed: ScriptMapLibreMapProps = { mapStyle: 'https://example.com/style.json', bounds: [[144, -44], [149, -39]] }
-    const centered: ScriptMapLibreMapProps = { mapStyle: 'https://example.com/style.json', center: [146, -42] }
-    const both: ScriptMapLibreMapProps = { mapStyle: 'https://example.com/style.json', center: [146, -42], bounds: [144, -44, 149, -39], fitBoundsOptions: { padding: 40 } }
+    const framed: ScriptMapLibreMapProps = {
+      mapStyle: 'https://example.com/style.json',
+      bounds: [
+        [144, -44],
+        [149, -39],
+      ],
+    }
+    const centered: ScriptMapLibreMapProps = {
+      mapStyle: 'https://example.com/style.json',
+      center: [146, -42],
+    }
+    const both: ScriptMapLibreMapProps = {
+      mapStyle: 'https://example.com/style.json',
+      center: [146, -42],
+      bounds: [144, -44, 149, -39],
+      fitBoundsOptions: { padding: 40 },
+    }
     // A maybe-missing bounds value stays valid next to a center.
     const maybeBounds = undefined as [number, number, number, number] | undefined
-    const optionalBounds: ScriptMapLibreMapProps = { mapStyle: 'https://example.com/style.json', center: [146, -42], bounds: maybeBounds }
+    const optionalBounds: ScriptMapLibreMapProps = {
+      mapStyle: 'https://example.com/style.json',
+      center: [146, -42],
+      bounds: maybeBounds,
+    }
     // @ts-expect-error the map needs center or bounds to frame its first camera
     const neither: ScriptMapLibreMapProps = { mapStyle: 'https://example.com/style.json' }
 

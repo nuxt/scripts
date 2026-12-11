@@ -13,7 +13,10 @@ import { buildProxyConfigsFromRegistry, registry } from '../../packages/script/s
 
 vi.mock('ohash', async (og) => {
   const mod = await og<typeof import('ohash')>()
-  return { ...mod, hash: vi.fn(mod.hash) }
+  return {
+    ...mod,
+    hash: vi.fn(mod.hash),
+  }
 })
 
 const mockBundleStorage: any = {
@@ -33,8 +36,14 @@ vi.stubGlobal('fetch', fetchMock)
 vi.mocked(hash).mockImplementation(() => 'fathom-script')
 
 const mockNuxt = {
-  options: { buildDir: '.nuxt', app: { baseURL: '/' }, runtimeConfig: { app: {} } },
-  hooks: { hook: vi.fn() },
+  options: {
+    buildDir: '.nuxt',
+    app: { baseURL: '/' },
+    runtimeConfig: { app: {} },
+  },
+  hooks: {
+    hook: vi.fn(),
+  },
 } as any
 
 let _proxyConfigs: ReturnType<typeof buildProxyConfigsFromRegistry> | undefined
@@ -48,7 +57,9 @@ function mockUpstream(bytes: Buffer) {
   fetchMock.mockResolvedValueOnce({
     ok: true,
     arrayBuffer: () => Promise.resolve(bytes),
-    headers: { get: () => null },
+    headers: {
+      get: () => null,
+    },
     _data: bytes,
   } as any)
 }
@@ -91,7 +102,9 @@ describe('bundle-only sdkPatches integration', () => {
           {
             bundle: {
               resolve: () => 'https://cdn.usefathom.com/script.js',
-              sdkPatches: [{ type: 'neutralize-domain-check', domain: 'cdn.usefathom.com' }],
+              sdkPatches: [
+                { type: 'neutralize-domain-check', domain: 'cdn.usefathom.com' },
+              ],
             },
             import: { name: 'useScriptFathomAnalytics', from: '' },
           },
@@ -99,7 +112,9 @@ describe('bundle-only sdkPatches integration', () => {
       },
     )
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored, 'bundle was not stored').toBeDefined()
     const content = (stored.content as Buffer).toString('utf-8')
     // Patch rewrites `< 0` to `< -1` on the fathom domain indexOf comparison,
@@ -120,7 +135,9 @@ describe('bundle-only sdkPatches integration', () => {
         scripts: [
           {
             registryKey: 'ahrefsAnalytics',
-            bundle: { resolve: () => 'https://analytics.ahrefs.com/analytics.js' },
+            bundle: {
+              resolve: () => 'https://analytics.ahrefs.com/analytics.js',
+            },
             proxy: 'ahrefsAnalytics',
             import: { name: 'useScriptAhrefsAnalytics', from: '' },
           },
@@ -128,7 +145,9 @@ describe('bundle-only sdkPatches integration', () => {
         proxyConfigs: {
           ahrefsAnalytics: {
             domains: ['analytics.ahrefs.com'],
-            sdkPatches: [{ type: 'replace-new-url-origin', fromDomain: 'analytics.ahrefs.com' }],
+            sdkPatches: [
+              { type: 'replace-new-url-origin', fromDomain: 'analytics.ahrefs.com' },
+            ],
           } as any,
         },
         proxyPrefix: '/_scripts/p',
@@ -136,7 +155,9 @@ describe('bundle-only sdkPatches integration', () => {
       },
     )
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored, 'bundle was not stored').toBeDefined()
     const content = (stored.content as Buffer).toString('utf-8')
     // Both /api/event and /api/error endpoints get redirected through the proxy.
@@ -163,7 +184,9 @@ describe('bundle-only sdkPatches integration', () => {
             registryKey: 'snapchatPixel',
             src: 'https://sc-static.net/scevent.min.js',
             bundle: {
-              sdkPatches: [{ type: 'replace-new-url-host', host: 'sc-static.net' }],
+              sdkPatches: [
+                { type: 'replace-new-url-host', host: 'sc-static.net' },
+              ],
             },
             proxy: 'snapchatPixel',
             import: { name: 'useScriptSnapchatPixel', from: '' },
@@ -177,7 +200,9 @@ describe('bundle-only sdkPatches integration', () => {
       },
     )
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored, 'bundle was not stored').toBeDefined()
     const content = (stored.content as Buffer).toString('utf-8')
     expect(content).toContain('return "sc-static.net"')
@@ -209,11 +234,15 @@ describe('bundle-only sdkPatches integration', () => {
       proxyPrefix: '/_scripts/p',
     })
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored, 'bundle was not stored').toBeDefined()
     const globals = {
       URL,
-      document: { currentScript: { src: 'https://site.example.test/_scripts/assets/vendor.js' } },
+      document: {
+        currentScript: { src: 'https://site.example.test/_scripts/assets/vendor.js' },
+      },
       endpoint: '',
     }
     runInNewContext((stored.content as Buffer).toString('utf-8'), globals)
@@ -230,14 +259,18 @@ describe('bundle-only sdkPatches integration', () => {
         renderedScript,
         scripts: [
           {
-            bundle: { resolve: () => 'https://cdn.usefathom.com/script.js' },
+            bundle: {
+              resolve: () => 'https://cdn.usefathom.com/script.js',
+            },
             import: { name: 'useScript', from: '' },
           },
         ],
       },
     )
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored).toBeDefined()
     const content = (stored.content as Buffer).toString('utf-8')
     expect(content).toBe(fathomLike.toString('utf-8'))

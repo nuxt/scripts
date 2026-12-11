@@ -68,7 +68,10 @@ function createMapLibreMock() {
     listener: (event: any) => void
     subscription: { unsubscribe: ReturnType<typeof vi.fn> }
   }> = []
-  const source = { type: 'geojson', setData: vi.fn().mockResolvedValue(undefined) }
+  const source = {
+    type: 'geojson',
+    setData: vi.fn().mockResolvedValue(undefined),
+  }
   const layers = new Set<string>()
   const sources = new Set<string>()
   const map: Record<string, any> = {
@@ -77,7 +80,9 @@ function createMapLibreMock() {
         styleEvents.set(name, layerIdsOrCallback)
         return map
       }
-      const subscription = { unsubscribe: vi.fn() }
+      const subscription = {
+        unsubscribe: vi.fn(),
+      }
       layerBindings.push({
         type: name,
         layerIds: layerIdsOrCallback,
@@ -93,7 +98,9 @@ function createMapLibreMock() {
       sources.add(id)
       return map
     }),
-    getSource: vi.fn((id: string) => sources.has(id) ? source : undefined),
+    getSource: vi.fn((id: string) => sources.has(id)
+      ? source
+      : undefined),
     removeSource: vi.fn((id: string) => {
       sources.delete(id)
       return map
@@ -102,7 +109,9 @@ function createMapLibreMock() {
       layers.add(layer.id)
       return map
     }),
-    getLayer: vi.fn((id: string) => layers.has(id) ? { id } : undefined),
+    getLayer: vi.fn((id: string) => layers.has(id)
+      ? { id }
+      : undefined),
     removeLayer: vi.fn((id: string) => {
       layers.delete(id)
       return map
@@ -268,7 +277,13 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: initial,
-        layers: [{ id: 'melbourne-fill', type: 'fill', paint: { 'fill-color': '#396cb2' } }],
+        layers: [
+          {
+            id: 'melbourne-fill',
+            type: 'fill',
+            paint: { 'fill-color': '#396cb2' },
+          },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -283,7 +298,10 @@ describe('mapLibre components', () => {
       source: 'melbourne',
     }), undefined)
 
-    const next = { type: 'Point', coordinates: [144.9631, -37.8136] } as const
+    const next = {
+      type: 'Point',
+      coordinates: [144.9631, -37.8136],
+    } as const
     await wrapper.setProps({ data: next })
     expect(mocks.source.setData).toHaveBeenCalledWith(next)
 
@@ -309,7 +327,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'delivery-route',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'delivery-progress', type: 'line' }],
+        layers: [
+          { id: 'delivery-progress', type: 'line' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -337,7 +357,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'invalid-layer', type: 'fill' }],
+        layers: [
+          { id: 'invalid-layer', type: 'fill' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -360,7 +382,13 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'invalid-layer', type: 'fill', paint: { 'fill-color': 'not-a-colour' } }],
+        layers: [
+          {
+            id: 'invalid-layer',
+            type: 'fill',
+            paint: { 'fill-color': 'not-a-colour' },
+          },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -370,7 +398,13 @@ describe('mapLibre components', () => {
 
     // correcting the layer recovers without a remount
     await wrapper.setProps({
-      layers: [{ id: 'invalid-layer', type: 'fill', paint: { 'fill-color': '#396cb2' } }],
+      layers: [
+        {
+          id: 'invalid-layer',
+          type: 'fill',
+          paint: { 'fill-color': '#396cb2' },
+        },
+      ],
     })
     expect(mocks.map.addLayer).toHaveBeenCalledTimes(2)
     expect(wrapper.emitted('error')).toHaveLength(1)
@@ -387,7 +421,13 @@ describe('mapLibre components', () => {
         sourceId: 'melbourne',
         data,
         sourceOptions: { cluster: true, clusterRadius: 50 },
-        layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#396cb2' } }],
+        layers: [
+          {
+            id: 'melbourne-circle',
+            type: 'circle',
+            paint: { 'circle-color': '#396cb2' },
+          },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -398,7 +438,13 @@ describe('mapLibre components', () => {
     // every re-render, but its content is unchanged
     await wrapper.setProps({
       sourceOptions: { cluster: true, clusterRadius: 50 },
-      layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#396cb2' } }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          paint: { 'circle-color': '#396cb2' },
+        },
+      ],
     })
 
     expect(mocks.map.removeSource).not.toHaveBeenCalled()
@@ -407,7 +453,13 @@ describe('mapLibre components', () => {
 
     // a paint change updates the layer in place instead of rebuilding the source
     await wrapper.setProps({
-      layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#b23939' } }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          paint: { 'circle-color': '#b23939' },
+        },
+      ],
     })
     expect(mocks.map.addSource).toHaveBeenCalledTimes(1)
     expect(mocks.map.setPaintProperty).toHaveBeenCalledWith('melbourne-circle', 'circle-color', '#b23939')
@@ -421,7 +473,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -430,11 +484,19 @@ describe('mapLibre components', () => {
 
     // a style swap drops every source and layer, and the style is not loaded yet
     mocks.swapStyle()
-    await wrapper.setProps({ layers: [{ id: 'melbourne-heat', type: 'heatmap' }] })
+    await wrapper.setProps({
+      layers: [
+        { id: 'melbourne-heat', type: 'heatmap' },
+      ],
+    })
     expect(mocks.map.addSource).toHaveBeenCalledTimes(1)
 
     mocks.map.isStyleLoaded.mockReturnValue(true)
-    await wrapper.setProps({ layers: [{ id: 'melbourne-circle', type: 'circle' }] })
+    await wrapper.setProps({
+      layers: [
+        { id: 'melbourne-circle', type: 'circle' },
+      ],
+    })
     expect(mocks.map.addSource).toHaveBeenCalledTimes(2)
     expect(mocks.map.addLayer).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'melbourne-circle' }), undefined)
 
@@ -447,7 +509,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -475,7 +539,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -500,13 +566,15 @@ describe('mapLibre components', () => {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
         sourceOptions: { cluster: true },
-        layers: [{
-          id: 'melbourne-circle',
-          type: 'circle',
-          paint: { 'circle-color': '#396cb2', 'circle-radius': 6 },
-          layout: { visibility: 'visible' },
-          filter: ['has', 'point_count'],
-        }],
+        layers: [
+          {
+            id: 'melbourne-circle',
+            type: 'circle',
+            paint: { 'circle-color': '#396cb2', 'circle-radius': 6 },
+            layout: { visibility: 'visible' },
+            filter: ['has', 'point_count'],
+          },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -515,19 +583,27 @@ describe('mapLibre components', () => {
 
     // a colour mode toggle rebuilds the layer array with a new palette
     await wrapper.setProps({
-      layers: [{
-        id: 'melbourne-circle',
-        type: 'circle',
-        paint: { 'circle-color': '#b23939', 'circle-radius': 6 },
-        layout: { visibility: 'none' },
-        filter: ['!', ['has', 'point_count']],
-      }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          paint: { 'circle-color': '#b23939', 'circle-radius': 6 },
+          layout: { visibility: 'none' },
+          filter: [
+            '!',
+            ['has', 'point_count'],
+          ],
+        },
+      ],
     })
 
     expect(mocks.map.setPaintProperty).toHaveBeenCalledWith('melbourne-circle', 'circle-color', '#b23939')
     expect(mocks.map.setPaintProperty).toHaveBeenCalledTimes(1)
     expect(mocks.map.setLayoutProperty).toHaveBeenCalledWith('melbourne-circle', 'visibility', 'none')
-    expect(mocks.map.setFilter).toHaveBeenCalledWith('melbourne-circle', ['!', ['has', 'point_count']])
+    expect(mocks.map.setFilter).toHaveBeenCalledWith('melbourne-circle', [
+      '!',
+      ['has', 'point_count'],
+    ])
     expect(mocks.map.removeSource).not.toHaveBeenCalled()
     expect(mocks.map.addSource).toHaveBeenCalledTimes(1)
 
@@ -537,7 +613,11 @@ describe('mapLibre components', () => {
   it('applies a paint value changed in place on a reactive layer array', async () => {
     const mocks = createMapLibreMock()
     const layers = reactive([
-      { id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#396cb2' } },
+      {
+        id: 'melbourne-circle',
+        type: 'circle',
+        paint: { 'circle-color': '#396cb2' },
+      },
     ])
     const wrapper = mount(ScriptMapLibreGeoJson, {
       props: {
@@ -566,7 +646,13 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#396cb2' } }],
+        layers: [
+          {
+            id: 'melbourne-circle',
+            type: 'circle',
+            paint: { 'circle-color': '#396cb2' },
+          },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -576,7 +662,13 @@ describe('mapLibre components', () => {
       throw updateFailure
     })
     await wrapper.setProps({
-      layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': 'not-a-colour' } }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          paint: { 'circle-color': 'not-a-colour' },
+        },
+      ],
     })
 
     expect(wrapper.emitted('error')?.[0]).toEqual([updateFailure])
@@ -585,7 +677,13 @@ describe('mapLibre components', () => {
 
     // the failed value is not recorded, so a corrected palette is applied again
     await wrapper.setProps({
-      layers: [{ id: 'melbourne-circle', type: 'circle', paint: { 'circle-color': '#b23939' } }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          paint: { 'circle-color': '#b23939' },
+        },
+      ],
     })
     expect(mocks.map.setPaintProperty).toHaveBeenLastCalledWith('melbourne-circle', 'circle-color', '#b23939')
     expect(wrapper.emitted('error')).toHaveLength(1)
@@ -608,12 +706,21 @@ describe('mapLibre components', () => {
     await nextTick()
 
     // a zoom range is not a diffable property, so it falls back to a rebuild
-    await wrapper.setProps({ layers: [{ ...base, minzoom: 4 }] })
+    await wrapper.setProps({
+      layers: [
+        { ...base, minzoom: 4 },
+      ],
+    })
     expect(mocks.map.addSource).toHaveBeenCalledTimes(2)
     expect(mocks.map.setPaintProperty).not.toHaveBeenCalled()
 
     // an added layer changes the structure
-    await wrapper.setProps({ layers: [{ ...base, minzoom: 4 }, { id: 'melbourne-label', type: 'symbol' }] })
+    await wrapper.setProps({
+      layers: [
+        { ...base, minzoom: 4 },
+        { id: 'melbourne-label', type: 'symbol' },
+      ],
+    })
     expect(mocks.map.addSource).toHaveBeenCalledTimes(3)
 
     wrapper.unmount()
@@ -625,7 +732,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
         cursor: 'pointer',
       },
       global: provideMap(mocks.maplibre, mocks.map),
@@ -634,7 +743,12 @@ describe('mapLibre components', () => {
 
     expect(mocks.layerBinding('click').layerIds).toEqual(['melbourne-circle'])
 
-    const clickEvent = { type: 'click', features: [{ id: 1 }] }
+    const clickEvent = {
+      type: 'click',
+      features: [
+        { id: 1 },
+      ],
+    }
     mocks.layerBinding('click').listener(clickEvent)
     expect(wrapper.emitted('click')?.[0]).toEqual([clickEvent])
 
@@ -647,7 +761,11 @@ describe('mapLibre components', () => {
     expect(wrapper.emitted('mouseleave')).toHaveLength(1)
 
     const staleClick = mocks.layerBinding('click')
-    await wrapper.setProps({ layers: [{ id: 'melbourne-heat', type: 'heatmap' }] })
+    await wrapper.setProps({
+      layers: [
+        { id: 'melbourne-heat', type: 'heatmap' },
+      ],
+    })
     expect(staleClick.subscription.unsubscribe).toHaveBeenCalledOnce()
     expect(mocks.layerBinding('click').layerIds).toEqual(['melbourne-heat'])
 
@@ -663,7 +781,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
         cursor: 'pointer',
       },
       global: provideMap(mocks.maplibre, mocks.map),
@@ -697,7 +817,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -721,7 +843,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
         cursor: 'pointer',
       },
       global: provideMap(mocks.maplibre, mocks.map),
@@ -749,7 +873,13 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle', filter: ['has', 'point_count'] }],
+        layers: [
+          {
+            id: 'melbourne-circle',
+            type: 'circle',
+            filter: ['has', 'point_count'],
+          },
+        ],
         cursor: 'pointer',
       },
       global: provideMap(mocks.maplibre, mocks.map),
@@ -762,7 +892,16 @@ describe('mapLibre components', () => {
     // the layer ID is unchanged but the filter is not, so the pointer may no
     // longer sit over a rendered feature
     await wrapper.setProps({
-      layers: [{ id: 'melbourne-circle', type: 'circle', filter: ['!', ['has', 'point_count']] }],
+      layers: [
+        {
+          id: 'melbourne-circle',
+          type: 'circle',
+          filter: [
+            '!',
+            ['has', 'point_count'],
+          ],
+        },
+      ],
     })
     expect(mocks.canvas.style.cursor).toBe('grab')
     // the component never invents a pointer event it did not receive
@@ -785,7 +924,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
         cursor: 'pointer',
       },
       global: provideMap(mocks.maplibre, mocks.map),
@@ -796,7 +937,11 @@ describe('mapLibre components', () => {
     expect(mocks.canvas.style.cursor).toBe('pointer')
 
     // different layers may not sit under the pointer, so the cursor resets
-    await wrapper.setProps({ layers: [{ id: 'melbourne-heat', type: 'heatmap' }] })
+    await wrapper.setProps({
+      layers: [
+        { id: 'melbourne-heat', type: 'heatmap' },
+      ],
+    })
     expect(mocks.canvas.style.cursor).toBe('grab')
     wrapper.unmount()
   })
@@ -808,7 +953,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })
@@ -826,7 +973,9 @@ describe('mapLibre components', () => {
       props: {
         sourceId: 'melbourne',
         data: { type: 'FeatureCollection', features: [] },
-        layers: [{ id: 'melbourne-circle', type: 'circle' }],
+        layers: [
+          { id: 'melbourne-circle', type: 'circle' },
+        ],
       },
       global: provideMap(mocks.maplibre, mocks.map),
     })

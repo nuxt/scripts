@@ -7,7 +7,9 @@ import { msToHumanReadable } from '~/utils/formatting'
 
 export const refreshTime = ref(Date.now())
 
-export const hostname = typeof window !== 'undefined' ? window.location.host : ''
+export const hostname = typeof window !== 'undefined'
+  ? window.location.host
+  : ''
 export const path = ref('/')
 export const query = ref()
 export const base = ref('/')
@@ -144,7 +146,9 @@ export function syncScripts(_scripts: any[]) {
                 script.size = res.size
               }
               if (res.error) {
-                scriptErrors[scriptSizeKey] = res.error instanceof Error ? res.error.message : String(res.error)
+                scriptErrors[scriptSizeKey] = res.error instanceof Error
+                  ? res.error.message
+                  : String(res.error)
                 script.error = scriptErrors[scriptSizeKey]
               }
             })
@@ -215,7 +219,9 @@ export function scriptLogo(script: any) {
   const logo = script.registry?.logo
   if (!logo)
     return null
-  return typeof logo === 'object' ? (logo.dark || logo.light) : logo
+  return typeof logo === 'object'
+    ? (logo.dark || logo.light)
+    : logo
 }
 
 // Interface formatting
@@ -252,14 +258,22 @@ export function formatFunctionSignature(name: string, func: (...args: any[]) => 
 export function formatPropertySignature(name: string, value: any): string {
   let type = typeof value
 
-  if (value === null)
+  if (value === null) {
     type = 'null'
-  else if (Array.isArray(value))
-    type = value.length > 0 && value.every(item => typeof item === typeof value[0]) ? `${typeof value[0]}[]` : 'any[]'
-  else if (type === 'object')
-    type = value.constructor?.name !== 'Object' ? value.constructor.name : 'object'
-  else if (type === 'function')
+  }
+  else if (Array.isArray(value)) {
+    type = value.length > 0 && value.every(item => typeof item === typeof value[0])
+      ? `${typeof value[0]}[]`
+      : 'any[]'
+  }
+  else if (type === 'object') {
+    type = value.constructor?.name !== 'Object'
+      ? value.constructor.name
+      : 'object'
+  }
+  else if (type === 'function') {
     type = 'Function'
+  }
 
   return `${name}: ${type}`
 }

@@ -5,7 +5,9 @@ import { createApp, defineEventHandler, getRequestURL, sendRedirect, setHeader, 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import proxyHandler, { withResponseBodyIdleTimeout } from '../../packages/script/src/runtime/server/proxy-handler'
 
-const { closeNetwork } = vi.hoisted(() => ({ closeNetwork: vi.fn(async () => {}) }))
+const { closeNetwork } = vi.hoisted(() => ({
+  closeNetwork: vi.fn(async () => {}),
+}))
 
 vi.mock('#nuxt-scripts/nitro', () => ({
   useRuntimeConfig: () => ({
@@ -52,7 +54,11 @@ describe('proxy handler request bodies (#836)', () => {
     const upstreamApp = createApp()
     upstreamApp.use(defineEventHandler(async (event) => {
       capturedUrl = getRequestURL(event).pathname + getRequestURL(event).search
-      capturedRequests.push({ method: event.method, url: capturedUrl, headers: Object.fromEntries(event.headers) })
+      capturedRequests.push({
+        method: event.method,
+        url: capturedUrl,
+        headers: Object.fromEntries(event.headers),
+      })
       if (getRequestURL(event).pathname === '/redirect')
         return sendRedirect(event, '/redirected', 302)
       if (getRequestURL(event).pathname === '/redirect-post')
@@ -93,10 +99,16 @@ describe('proxy handler request bodies (#836)', () => {
             controller.enqueue(new TextEncoder().encode('second'))
             controller.close()
           },
-        }), { headers: { 'content-type': 'text/plain' } })
+        }), {
+          headers: { 'content-type': 'text/plain' },
+        })
       }
-      const rawBody = event.method === 'GET' ? undefined : Buffer.from(await event.req.arrayBuffer())
-      capturedBody = rawBody ? Buffer.from(rawBody) : Buffer.alloc(0)
+      const rawBody = event.method === 'GET'
+        ? undefined
+        : Buffer.from(await event.req.arrayBuffer())
+      capturedBody = rawBody
+        ? Buffer.from(rawBody)
+        : Buffer.alloc(0)
       capturedContentLength = event.headers.get('content-length') ?? undefined
       capturedContentType = event.headers.get('content-type') ?? undefined
       capturedMethod = event.method
@@ -108,7 +120,9 @@ describe('proxy handler request bodies (#836)', () => {
     upstreamPort = (upstreamServer.address() as { port: number }).port
 
     globalThis.fetch = (input, init) => {
-      const requestUrl = input instanceof Request ? input.url : String(input)
+      const requestUrl = input instanceof Request
+        ? input.url
+        : String(input)
       const url = new URL(requestUrl)
       if (url.hostname === 'upstream.test' || url.hostname === 'redirect.test') {
         capturedFetchBody = init?.body
@@ -210,8 +224,14 @@ describe('proxy handler request bodies (#836)', () => {
         expected: { event: '$pageview', sr: '1920x1080' },
       },
       {
-        input: [{ hardwareConcurrency: 128 }, 'unchanged'],
-        expected: [{ hardwareConcurrency: 16 }, 'unchanged'],
+        input: [
+          { hardwareConcurrency: 128 },
+          'unchanged',
+        ],
+        expected: [
+          { hardwareConcurrency: 16 },
+          'unchanged',
+        ],
       },
     ]
 
@@ -279,7 +299,13 @@ describe('proxy handler request bodies (#836)', () => {
     expect(capturedBody).toHaveLength(0)
     // The fetch spec drops every request-body header with the body.
     const replayHeaders = capturedRequests.at(-1)!.headers
-    for (const header of ['content-type', 'content-encoding', 'content-language', 'content-length', 'content-location'])
+    for (const header of [
+      'content-type',
+      'content-encoding',
+      'content-language',
+      'content-length',
+      'content-location',
+    ])
       expect(replayHeaders).not.toHaveProperty(header)
   })
 

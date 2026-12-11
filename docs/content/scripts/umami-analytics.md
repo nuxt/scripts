@@ -82,7 +82,9 @@ You can also provide a string with the name of a globally defined function:
 ```ts
 // Define function globally
 window.myBeforeSendHandler = (type, payload) => {
-  return checkPrivacyRules(payload) ? payload : false
+  return checkPrivacyRules(payload)
+    ? payload
+    : false
 }
 
 useScriptUmamiAnalytics({

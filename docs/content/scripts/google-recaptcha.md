@@ -254,7 +254,12 @@ export default defineEventHandler(async (event) => {
   }
 
   // Process the contact form (send email, save to DB, etc.)
-  console.log('Contact form submitted:', { name, email, message, score: verification.score })
+  console.log('Contact form submitted:', {
+    name,
+    email,
+    message,
+    score: verification.score
+  })
 
   return { success: true }
 })

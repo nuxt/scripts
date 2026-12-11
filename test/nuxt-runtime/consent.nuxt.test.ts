@@ -5,7 +5,9 @@ import { useScriptTriggerConsent } from '#imports'
 function getPromiseState(promise: Promise<any>) {
   const temp = {}
   return Promise.race([promise, temp])
-    .then(value => value === temp ? 'pending' : 'fulfilled')
+    .then(value => value === temp
+      ? 'pending'
+      : 'fulfilled')
     .catch(() => 'rejected')
 }
 
