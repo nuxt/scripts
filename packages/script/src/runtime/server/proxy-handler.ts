@@ -1,7 +1,6 @@
 import type { RequestEvent } from 'nuxt/server'
 import type { ProxyPrivacyInput, ResolvedProxyPrivacy } from './utils/privacy'
-import { createError, defineEventHandler, getQuery, getRequestHeaders, getRequestIP, setResponseStatus, useRuntimeConfig } from 'nuxt/server'
-import { useNitroApp } from '#nuxt-scripts/nitro'
+import { createError, defineEventHandler, getQuery, getRequestHeaders, getRequestIP, setResponseStatus, useRuntimeConfig, useServerHooks } from 'nuxt/server'
 import { matchDomain } from './utils/match-domain'
 import { closePublicNetworkDispatcher, createPublicNetworkDispatcher, isPrivateNetworkResolutionError, isPublicNetworkHostname } from './utils/network-host'
 import {
@@ -43,6 +42,25 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const REQUEST_BODY_HEADERS = ['content-encoding', 'content-type']
 const CACHE_AND_RANGE_REQUEST_HEADERS = new Set(['if-modified-since', 'if-none-match', 'if-range', 'range'])
 const PREFLIGHT_REQUEST_HEADERS = new Set(['access-control-request-headers', 'access-control-request-method'])
+/** Content codings every network dispatcher decodes. */
+const DECODABLE_CONTENT_CODINGS = new Set(['br', 'deflate', 'gzip', 'identity', 'x-gzip'])
+const ZERO_QUALITY_RE = /^q=0(?:\.0{0,3})?$/
+
+/**
+ * Keep only the Accept-Encoding entries the proxy can decode. A rejecting wildcard
+ * (`*;q=0`) stays, so an identity-only request for a byte range stays uncompressed.
+ * With nothing left, the network dispatcher negotiates its own encodings.
+ */
+function toDecodableAcceptEncoding(value: string): string | undefined {
+  const entries = value.split(',').map(entry => entry.trim()).filter((entry) => {
+    const [coding = '', ...params] = entry.split(';').map(part => part.trim().toLowerCase())
+    if (coding === '*')
+      return params.some(param => ZERO_QUALITY_RE.test(param))
+    return DECODABLE_CONTENT_CODINGS.has(coding)
+  })
+  return entries.length ? entries.join(', ') : undefined
+}
+
 const SKIP_RESPONSE_HEADERS = new Set([
   'alt-svc',
   'clear-site-data',
@@ -458,6 +476,15 @@ export default defineEventHandler(async (event) => {
     if (connectionNamedHeaders?.has(lowerKey))
       continue
 
+    // The response loses Content-Encoding on the way back, so upstream may use only
+    // encodings the network dispatcher decodes. Browsers also offer zstd.
+    if (lowerKey === 'accept-encoding') {
+      const decodable = toDecodableAcceptEncoding(value)
+      if (decodable)
+        headers[lowerKey] = decodable
+      continue
+    }
+
     // User-Agent — controlled by userAgent flag
     if (lowerKey === 'user-agent') {
       headers[key] = privacy.userAgent ? normalizeUserAgent(value) : value
@@ -612,8 +639,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // Emit hook for E2E testing — allows capturing before/after data
-  const nitro = useNitroApp()
-  await (nitro.hooks?.callHook as ((name: string, ctx: any) => Promise<void>) | undefined)?.('nuxt-scripts:proxy', {
+  await (useServerHooks().callHook as (name: string, ctx: any) => Promise<void> | void)('nuxt-scripts:proxy', {
     timestamp: Date.now(),
     path,
     targetUrl: targetUrl.href,

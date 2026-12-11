@@ -42,6 +42,11 @@ describe('proxy path aliases', () => {
     expect(result).toEqual({ app: true, cached: 'ok', config: true })
   })
 
+  it('serves registry endpoints on Nitro', async () => {
+    const res = await fetch(url('/_scripts/embed/instagram'))
+    expect(res.status).toBe(400)
+  })
+
   it('resolves the alias back to the real domain instead of 403ing', async () => {
     // `pl` resolves to plausible.io and is proxied upstream. Whatever the upstream
     // returns (or a 502 if unreachable), it must not be our allowlist 403.

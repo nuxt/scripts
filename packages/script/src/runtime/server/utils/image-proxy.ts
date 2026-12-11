@@ -1,6 +1,5 @@
 import { createError, defineEventHandler, getQuery } from 'nuxt/server'
-import { createCachedBinaryFetch } from './cached-upstream'
-import { isPublicNetworkHostname } from './network-host'
+import { createCachedBinaryFetch, isSafeHttpsUrl } from './cached-upstream'
 
 const AMP_RE = /&amp;/g
 
@@ -38,11 +37,7 @@ export function createImageProxyHandler(config: ImageProxyConfig) {
   const normalizedContentTypePrefixes = contentTypePrefixes.map(prefix => prefix.toLowerCase())
   const contentTypeAllowed = (contentType: string) => contentType !== 'image/svg+xml'
     && normalizedContentTypePrefixes.some(prefix => contentType.startsWith(prefix))
-  const urlAllowed = (url: URL) => (url.protocol === 'http:' || url.protocol === 'https:')
-    && !url.username
-    && !url.password
-    && isPublicNetworkHostname(url.hostname)
-    && domainAllowed(url.hostname)
+  const urlAllowed = (url: URL) => isSafeHttpsUrl(url) && domainAllowed(url.hostname)
 
   const cachedFetch = createCachedBinaryFetch(cacheName, cacheMaxAge, {
     allowContentType: contentTypeAllowed,

@@ -11,6 +11,7 @@ import { resolveTrigger } from '#build/nuxt-scripts-trigger-resolver'
 import { debugEnabled } from '../debug'
 import { logger } from '../logger'
 import { createAbortError } from '../utils/abortable-promise'
+import { getConsentLoadTrigger, isConsentTrigger } from '../utils/consent-trigger'
 import { createHydrationStatus, SCRIPT_STATUS_PAYLOAD_KEY } from '../utils/hydration-status'
 
 type NuxtScriptsApp = ReturnType<typeof useNuxtApp> & {
@@ -185,6 +186,7 @@ export function resolveScriptKey(input: any): string {
 
 export function useScript<T extends Record<symbol | string, any> = Record<symbol | string, any>>(input: UseScriptInput, options?: NuxtUseScriptOptions<T>): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>> {
   const explicitTrigger = options?.trigger
+  const explicitWarmupStrategy = options?.warmupStrategy
   input = typeof input === 'string' ? { src: input } : input
   options = defu(options, useNuxtScriptRuntimeConfig()?.defaultScriptOptions) as NuxtUseScriptOptions<T>
   if (!import.meta.client && options.use) {
@@ -310,6 +312,11 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
   if (exists && explicitTrigger === undefined)
     options.trigger = 'manual'
 
+  // A global warmup hint would contact the third party before consent or a manual load.
+  // Check before dev validation can replace the trigger with a pending promise.
+  if (explicitWarmupStrategy === undefined && (options.trigger === 'manual' || isConsentTrigger(options.trigger)))
+    options.warmupStrategy = undefined
+
   const err = options._validate?.()
   if (import.meta.dev && import.meta.client && err) {
     // never resolves
@@ -332,7 +339,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
     }
   }
 
-  const unheadOptions = { ...options, scope: true as const }
+  // Unhead loads a promise trigger a few microtasks after it settles, too late to see a revoke.
+  // A consent trigger loads through its own gate instead, which checks consent at the load.
+  const unheadOptions = { ...options, trigger: getConsentLoadTrigger(options.trigger) || options.trigger, scope: true as const }
   const existingScript = nuxtApp.$scripts[id]?.script
   // Reloaded scripts use a unique Unhead key so the browser executes their
   // replacement element. Route later consumers to that current resource while
@@ -581,18 +590,6 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
           at: Date.now(),
         }, DEVTOOLS_EVENT_LIMIT)
         payload.$script = appInstance
-        syncScripts()
-      }))
-      // @ts-expect-error untyped
-      addCleanup(headHooks.hook('script:instance-fn', (ctx) => {
-        if (ctx.script !== currentScript || String(ctx.fn).startsWith('__v_'))
-          return
-        // log all events
-        pushBounded(payload.events, {
-          type: 'fn-call',
-          fn: ctx.fn,
-          at: Date.now(),
-        }, DEVTOOLS_EVENT_LIMIT)
         syncScripts()
       }))
       payload.$script = appInstance

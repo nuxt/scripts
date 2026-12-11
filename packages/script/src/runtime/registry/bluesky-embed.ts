@@ -139,20 +139,11 @@ export function facetsToHtml(text: string, facets?: BlueskyEmbedPostData['record
 
     const facetText = escapeHtml(decoder.decode(bytes.slice(facet.index.byteStart, facet.index.byteEnd)))
 
-    for (const feature of facet.features) {
-      if (feature.$type === 'app.bsky.richtext.facet#link' && feature.uri) {
-        parts.push(`<a href="${escapeHtml(feature.uri)}" target="_blank" rel="noopener noreferrer">${facetText}</a>`)
-      }
-      else if (feature.$type === 'app.bsky.richtext.facet#mention' && feature.did) {
-        parts.push(`<a href="https://bsky.app/profile/${escapeHtml(feature.did)}" target="_blank" rel="noopener noreferrer">${facetText}</a>`)
-      }
-      else if (feature.$type === 'app.bsky.richtext.facet#tag' && feature.tag) {
-        parts.push(`<a href="https://bsky.app/hashtag/${escapeHtml(feature.tag)}" target="_blank" rel="noopener noreferrer">${facetText}</a>`)
-      }
-      else {
-        parts.push(facetText)
-      }
-    }
+    // One facet renders its text once, linked by the first feature with a safe href
+    const href = facet.features.map(facetHref).find(Boolean)
+    parts.push(href
+      ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${facetText}</a>`
+      : facetText)
 
     lastEnd = facet.index.byteEnd
   }
@@ -163,6 +154,18 @@ export function facetsToHtml(text: string, facets?: BlueskyEmbedPostData['record
   }
 
   return parts.join('')
+}
+
+// The lexicon allows any URI scheme, so only http and https become links
+const HTTP_URL_RE = /^https?:\/\//i
+
+function facetHref(feature: NonNullable<BlueskyEmbedPostData['record']['facets']>[number]['features'][number]): string | undefined {
+  if (feature.$type === 'app.bsky.richtext.facet#link' && feature.uri)
+    return HTTP_URL_RE.test(feature.uri) ? feature.uri : undefined
+  if (feature.$type === 'app.bsky.richtext.facet#mention' && feature.did)
+    return `https://bsky.app/profile/${feature.did}`
+  if (feature.$type === 'app.bsky.richtext.facet#tag' && feature.tag)
+    return `https://bsky.app/hashtag/${feature.tag}`
 }
 
 const AMP_RE = /&/g

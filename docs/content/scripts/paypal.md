@@ -124,20 +124,7 @@ The module automatically registers PayPal's public `clientId` runtime-config fie
 NUXT_PUBLIC_SCRIPTS_PAYPAL_CLIENT_ID=<YOUR_CLIENT_ID>
 ```
 
-The facade components currently default their `client-id` prop to the literal value `test`. That prop overrides runtime config, so pass the resolved ID to the component explicitly:
-
-```vue
-<script setup lang="ts">
-const config = useRuntimeConfig()
-const clientId = config.public.scripts.paypal.clientId
-</script>
-
-<template>
-  <ScriptPayPalButtons :client-id="clientId" />
-</template>
-```
-
-Without that prop, a production build uses PayPal's live endpoint with the `test` client ID.
+The `ScriptPayPalButtons` and `ScriptPayPalMessages` components use this runtime-config value when you omit the `client-id` prop.
 
 ### Composable
 

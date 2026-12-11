@@ -26,9 +26,6 @@ vi.mock('#nuxt-scripts/nitro', () => ({
       debug: false,
     },
   }),
-  useNitroApp: () => ({
-    hooks: { callHook: async () => {} },
-  }),
 }))
 
 vi.mock('../../packages/script/src/runtime/server/utils/network-host', async (importOriginal) => {
