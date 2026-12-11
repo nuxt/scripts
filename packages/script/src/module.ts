@@ -94,7 +94,7 @@ export type {
 
 const UPPER_RE = /([A-Z])/g
 const toScreamingSnake = (s: string) => s.replace(UPPER_RE, '_$1').toUpperCase()
-const UNHEAD_VERSION_RANGE = '^3.5.0'
+const UNHEAD_VERSION_RANGE = '^3.5.3'
 
 function readInstalledPackageVersion(name: string): string | undefined {
   let packagePath: string | undefined
