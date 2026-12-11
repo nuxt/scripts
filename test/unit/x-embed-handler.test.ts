@@ -5,17 +5,24 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 const { rawFetchMock } = vi.hoisted(() => ({ rawFetchMock: vi.fn() }))
 
-// Nitro caches a resolved value and stores nothing when the resolver throws.
+// Like Nitro with swr: an expired entry is served stale while it revalidates,
+// and a failed revalidation keeps the stale entry.
 vi.mock('#nuxt-scripts/nitro', () => ({
   defineCachedFunction: (handler: (...args: any[]) => any, options: any) => {
-    const store = new Map<string, unknown>()
+    const store = new Map<string, { value: unknown, expires: number }>()
     return async (...args: any[]) => {
       const key = options.getKey(...args)
-      if (store.has(key))
-        return store.get(key)
-      const value = await handler(...args)
-      store.set(key, value)
-      return value
+      const entry = store.get(key)
+      const refresh = async () => {
+        const value = await handler(...args)
+        store.set(key, { value, expires: Date.now() + options.maxAge * 1000 })
+        return value
+      }
+      if (!entry)
+        return refresh()
+      if (Date.now() >= entry.expires)
+        await refresh().catch(() => {})
+      return entry.value
     }
   },
   useRuntimeConfig: () => ({}),
@@ -100,14 +107,14 @@ describe('x embed handler', () => {
     expect((await requestTweet('22')).status).toBe(404)
   })
 
-  it('serves the tweet once a tombstoned post becomes public again', async () => {
-    rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
-    expect((await requestTweet('23')).status).toBe(404)
-
-    // Past the short failure replay, well inside the 10 minute tweet cache.
-    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * 60 * 1000)
+  it('stops serving a cached tweet once it becomes protected', async () => {
     rawFetchMock.mockResolvedValue(syndicationJson(TWEET))
     expect((await requestTweet('23')).status).toBe(200)
+
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 11 * 60 * 1000)
+    rawFetchMock.mockResolvedValue(syndicationJson(TOMBSTONE))
+    await requestTweet('23')
+    expect((await requestTweet('23')).status).toBe(404)
     vi.restoreAllMocks()
   })
 })

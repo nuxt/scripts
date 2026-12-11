@@ -63,16 +63,6 @@ const cachedTweetFetch = createCachedJsonFetch<TweetData>(
   {
     allowUrl: url => isSafeHttpsUrl(url) && url.hostname === 'cdn.syndication.twimg.com',
     contentTypePrefixes: ['application/json'],
-    // A deleted or protected post returns a TweetTombstone or an empty object.
-    // Neither has a user, so both read as a missing tweet and skip the cache.
-    validateResponse: (tweet) => {
-      if (!tweet?.user) {
-        throw createError({
-          status: 404,
-          statusText: 'Tweet not found',
-        })
-      }
-    },
   },
 )
 
@@ -106,6 +96,16 @@ export default defineEventHandler(async (event) => {
       statusText: error.statusMessage || 'Failed to fetch tweet',
     })
   })
+
+  // A deleted or protected post returns a TweetTombstone or an empty object.
+  // Neither has a user, so both read as a missing tweet. The check runs after
+  // the cache so a tombstone replaces a stale public tweet on revalidation.
+  if (!tweetRaw?.user) {
+    throw createError({
+      status: 404,
+      statusText: 'Tweet not found',
+    })
+  }
 
   // Rewrite raw CDN image URLs through the allowlisted image proxy. Clone first because the cached tweet
   // is a shared reference under the memory driver and mutation would corrupt
