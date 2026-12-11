@@ -11,7 +11,7 @@ import { resolveTrigger } from '#build/nuxt-scripts-trigger-resolver'
 import { debugEnabled } from '../debug'
 import { logger } from '../logger'
 import { createAbortError } from '../utils/abortable-promise'
-import { isConsentTrigger } from '../utils/consent-trigger'
+import { getConsentLoadTrigger, isConsentTrigger } from '../utils/consent-trigger'
 import { createHydrationStatus, SCRIPT_STATUS_PAYLOAD_KEY } from '../utils/hydration-status'
 
 type NuxtScriptsApp = ReturnType<typeof useNuxtApp> & {
@@ -339,7 +339,9 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
     }
   }
 
-  const unheadOptions = { ...options, scope: true as const }
+  // Unhead loads a promise trigger a few microtasks after it settles, too late to see a revoke.
+  // A consent trigger loads through its own gate instead, which checks consent at the load.
+  const unheadOptions = { ...options, trigger: getConsentLoadTrigger(options.trigger) || options.trigger, scope: true as const }
   const existingScript = nuxtApp.$scripts[id]?.script
   // Reloaded scripts use a unique Unhead key so the browser executes their
   // replacement element. Route later consumers to that current resource while

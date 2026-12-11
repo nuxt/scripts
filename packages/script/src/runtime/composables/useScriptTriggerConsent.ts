@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import type { ConsentScriptTriggerOptions } from '../types'
+import type { ConsentLoadTrigger } from '../utils/consent-trigger'
 import { onNuxtReady, requestIdleCallback, tryUseNuxtApp } from 'nuxt/app'
 import { isRef, ref, toValue, watch } from 'vue'
 import { markConsentTrigger } from '../utils/consent-trigger'
@@ -60,21 +61,47 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
     }
   }
 
+  // `useScript()` hands each script's `load` to `onLoad`; they run when the gate opens.
+  const loads = new Set<() => void>()
+  let open = false
+  // Counts grants, so a post-consent trigger from an earlier grant cannot open the gate.
+  let grants = 0
+  const onLoad: ConsentLoadTrigger = (load) => {
+    if (open && consented.value) {
+      load()
+      return () => {}
+    }
+    loads.add(load)
+    return () => {
+      loads.delete(load)
+    }
+  }
+
   const promise = new Promise<void>((_resolve) => {
-    // A post-consent trigger may finish after consent was revoked; only release the load while consent holds.
-    // Both watchers flush synchronously so `consented` is current when a trigger finishes. The microtask
-    // recheck lets a revoke in the same tick as the accept cancel the load.
-    const resolve = () => {
-      if (!consented.value)
+    // A post-consent trigger may finish after consent was revoked; only open the gate while consent holds.
+    // Both watchers flush synchronously so `consented` is current when a trigger finishes. The gate waits
+    // for the next task, so a revoke anywhere in the current task cancels the load. Consent is checked
+    // again in the same step as each load, and a later grant runs the post-consent trigger again.
+    const release = (grant: number) => {
+      if (!consented.value || grant !== grants)
         return
-      queueMicrotask(() => {
-        if (consented.value)
-          _resolve()
+      setTimeout(() => {
+        if (!consented.value || grant !== grants)
+          return
+        open = true
+        _resolve()
+        for (const load of loads)
+          load()
+        loads.clear()
       })
     }
     watch(consented, (newValue, oldValue) => {
+      if (!newValue)
+        open = false
       if (newValue && !oldValue) {
         // Consent granted - load script
+        const grant = ++grants
+        const resolve = () => release(grant)
         const runner = nuxtApp?.runWithContext || ((cb: () => void) => cb())
         if (options?.postConsentTrigger instanceof Promise) {
           options.postConsentTrigger.then(() => runner(resolve))
@@ -117,5 +144,5 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
 
   promise.consented = consented
 
-  return markConsentTrigger(promise as UseConsentScriptTriggerApi)
+  return markConsentTrigger(promise as UseConsentScriptTriggerApi, onLoad)
 }

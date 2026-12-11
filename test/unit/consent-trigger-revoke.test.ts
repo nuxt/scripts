@@ -136,4 +136,25 @@ describe('useScriptTriggerConsent revoke during postConsentTrigger', () => {
 
     expect(await getPromiseState(trigger)).toBe('fulfilled')
   })
+  it('waits for the post trigger of the latest grant', async () => {
+    const gates: ReturnType<typeof deferred>[] = []
+    const trigger = useScriptTriggerConsent({
+      postConsentTrigger: () => {
+        const gate = deferred()
+        gates.push(gate)
+        return gate.promise
+      },
+    })
+
+    trigger.accept()
+    trigger.revoke()
+    trigger.accept()
+    gates[0]!.resolve()
+    await gates[0]!.promise
+    expect(await getPromiseState(trigger)).toBe('pending')
+
+    gates[1]!.resolve()
+    await gates[1]!.promise
+    expect(await getPromiseState(trigger)).toBe('fulfilled')
+  })
 })
