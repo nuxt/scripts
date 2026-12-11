@@ -252,6 +252,38 @@ export function findMissingRequiredFields(
   return requiredFields.filter(f => !effectiveInput[f])
 }
 
+/**
+ * Resolve each `envDefaults` field from `NUXT_PUBLIC_SCRIPTS_<KEY>_<FIELD>`.
+ * A field without an env var keeps its default value.
+ */
+export function resolveEnvDefaults(
+  registryKey: string,
+  envDefaults: Record<string, string>,
+  env: Record<string, string | undefined> = process.env,
+): Record<string, string> {
+  const resolved: Record<string, string> = {}
+  for (const [field, defaultValue] of Object.entries(envDefaults))
+    resolved[field] = env[`NUXT_PUBLIC_SCRIPTS_${toScreamingSnake(registryKey)}_${toScreamingSnake(field)}`] || defaultValue
+  return resolved
+}
+
+/**
+ * Keep one entry per `registryKey` after the `scripts:registry` hook.
+ * An entry that the hook adds replaces a core entry with the same key.
+ * When hooks add several entries with one key, the last one wins.
+ */
+export function replaceRegistryScriptsByKey<T extends RegistryScript>(registryScripts: T[], coreScripts: T[]): T[] {
+  const core = new Set(coreScripts)
+  const byKey = new Map<string, T>()
+  for (const script of registryScripts) {
+    if (!script.registryKey)
+      continue
+    if (!byKey.has(script.registryKey) || !core.has(script))
+      byKey.set(script.registryKey, script)
+  }
+  return registryScripts.filter(script => !script.registryKey || byKey.get(script.registryKey) === script)
+}
+
 export interface ModuleOptions {
   /**
    * Base path prefix for all script endpoints (proxy and bundled assets).
@@ -474,18 +506,10 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         const scriptOptions = (entry as any[])[1]
         const envDefaults = scripts.find(s => s.registryKey === key)?.envDefaults
         const base: Record<string, any> = {}
-        if (!envDefaults || !Object.keys(envDefaults).length) {
+        if (!envDefaults || !Object.keys(envDefaults).length)
           Object.assign(base, input)
-        }
-        else {
-          // Read process.env for each field, falling back to the static default
-          const envResolved: Record<string, string> = {}
-          for (const [field, defaultValue] of Object.entries(envDefaults)) {
-            const envKey = `NUXT_PUBLIC_SCRIPTS_${toScreamingSnake(key)}_${toScreamingSnake(field)}`
-            envResolved[field] = process.env[envKey] || defaultValue
-          }
-          Object.assign(base, defu(input, envResolved))
-        }
+        else
+          Object.assign(base, defu(input, resolveEnvDefaults(key, envDefaults)))
         // Inherit loading settings, but keep infrastructure-only triggers at module level.
         if (scriptOptions && Object.keys(scriptOptions).length > 0) {
           const inheritedScriptOptions = { ...scriptOptions }
@@ -501,15 +525,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         registryWithDefaults,
       )
     }
-
-    // Surface env vars under `NUXT_PUBLIC_SCRIPTS_*` that won't be consumed:
-    // wrong key (typo / marketing name), wrong field, or script not registered.
-    validateScriptsEnvVars(
-      scripts,
-      new Set(Object.keys(config.registry || {}).filter(k => (config.registry as any)?.[k] !== false)),
-      logger,
-      Object.keys(config.globals || {}),
-    )
 
     nuxt.options.runtimeConfig['nuxt-scripts'] = {
       version: version!,
@@ -631,63 +646,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       }
     }
 
-    // Validate required fields using schemas from registry scripts
-    if (config.registry) {
-      for (const [key, entry] of Object.entries(config.registry)) {
-        if (!entry)
-          continue
-        const [input, scriptOptions] = entry as [Record<string, any>, any?]
-        if (scriptOptions?.skipValidation)
-          continue
-        const script = scripts.find(s => s.registryKey === key)
-        if (!script?.schema)
-          continue
-        // Component-only scripts (e.g. xEmbed, instagramEmbed, blueskyEmbed) have
-        // required fields that are per-instance props on the <Script*> component.
-        // Global registry config is still valid for shared defaults (proxy endpoints
-        // etc.), but `trigger` has no effect since the component manages its own
-        // lifecycle, and required fields cannot be satisfied from nuxt.config.
-        const isComponentOnly = !script.import
-        if (isComponentOnly) {
-          if (scriptOptions && 'trigger' in scriptOptions && scriptOptions.trigger !== false) {
-            const pascal = key.charAt(0).toUpperCase() + key.slice(1)
-            logger.warn(
-              `[nuxt-scripts] registry.${key}: \`trigger\` has no effect on component-only scripts. `
-              + `Render <Script${pascal}> in your template to load the embed.`,
-            )
-          }
-          continue
-        }
-        // Required-field validation only applies when the script will auto-load.
-        // Without a trigger the user supplies fields later via the composable call,
-        // so a missing `id` etc. in nuxt.config isn't a problem.
-        const willAutoLoad = scriptOptions && 'trigger' in scriptOptions && scriptOptions.trigger !== false
-        if (willAutoLoad) {
-          const requiredFields = extractRequiredFields(script.schema)
-          // Check the merged runtimeConfig (input + env defaults + NUXT_PUBLIC_SCRIPTS_*),
-          // not just the raw registry input — required fields may be supplied via env.
-          const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
-          const missing = findMissingRequiredFields(requiredFields, input, publicScripts[key])
-          if (missing.length) {
-            logger.warn(`[nuxt-scripts] registry.${key}: missing required field${missing.length > 1 ? 's' : ''} ${missing.map(f => `'${f}'`).join(', ')}. The script infrastructure is registered but will not function without ${missing.length > 1 ? 'them' : 'it'}.`)
-          }
-        }
-        // Warn when a user provides input config but no explicit trigger.
-        // In v0 all configured scripts auto-loaded; in v1 a trigger is required.
-        // trigger: false is valid (explicit infrastructure-only).
-        // Only warn for user-provided fields (skip env-var-only defaults).
-        const envDefaultKeys = new Set(Object.keys(script.envDefaults || {}))
-        const userProvidedFields = Object.keys(input).filter(f => !envDefaultKeys.has(f))
-        if (userProvidedFields.length > 0 && (!scriptOptions || !('trigger' in scriptOptions))) {
-          logger.warn(
-            `[nuxt-scripts] registry.${key}: config provided without a \`trigger\`. `
-            + `The script will not auto-load. Add \`trigger: 'onNuxtReady'\` to auto-load, or \`trigger: false\` for infrastructure only. `
-            + `See https://scripts.nuxt.com/docs/migration-guide/v0-to-v1`,
-          )
-        }
-      }
-    }
-
     // Expose globals input via runtimeConfig so it can be overridden per
     // deployment via NUXT_PUBLIC_SCRIPTS_GLOBALS_<KEY>_<FIELD> env vars
     // without rebuilding. The codegen reads + Object.assigns these on plugin setup.
@@ -718,9 +676,29 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     }
 
     nuxt.hooks.hook('modules:done', async () => {
-      const registryScripts = [...scripts]
+      const hookedScripts = [...scripts]
 
-      await nuxt.hooks.callHook('scripts:registry' as any, registryScripts)
+      await nuxt.hooks.callHook('scripts:registry' as any, hookedScripts)
+
+      // Below this point, hook entries get the same build-time treatment as core entries.
+      const registryScripts = replaceRegistryScriptsByKey(hookedScripts, scripts)
+      const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
+      for (const script of registryScripts) {
+        const key = script.registryKey
+        if (!key || !config.registry?.[key] || !script.envDefaults || !Object.keys(script.envDefaults).length)
+          continue
+        // Configured input wins over env values, as in the setup loop.
+        publicScripts[key] = defu(publicScripts[key], resolveEnvDefaults(key, script.envDefaults))
+      }
+
+      // Surface env vars under `NUXT_PUBLIC_SCRIPTS_*` that won't be consumed:
+      // wrong key (typo / marketing name), wrong field, or script not registered.
+      validateScriptsEnvVars(
+        registryScripts,
+        new Set(Object.keys(config.registry || {}).filter(k => (config.registry as any)?.[k] !== false)),
+        logger,
+        Object.keys(config.globals || {}),
+      )
 
       for (const script of registryScripts) {
         if (script.import?.name && !script._importRegistered) {
@@ -751,6 +729,114 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         if (script.registryKey)
           scriptByKey.set(script.registryKey, script)
       }
+
+      // Validate required fields with the schema of the final registry entry
+      if (config.registry) {
+        for (const [key, entry] of Object.entries(config.registry)) {
+          if (!entry)
+            continue
+          const [input, scriptOptions] = entry as [Record<string, any>, any?]
+          if (scriptOptions?.skipValidation)
+            continue
+          const script = scriptByKey.get(key)
+          if (!script?.schema)
+            continue
+          // Component-only scripts (e.g. xEmbed, instagramEmbed, blueskyEmbed) have
+          // required fields that are per-instance props on the <Script*> component.
+          // Global registry config is still valid for shared defaults (proxy endpoints
+          // etc.), but `trigger` has no effect since the component manages its own
+          // lifecycle, and required fields cannot be satisfied from nuxt.config.
+          const isComponentOnly = !script.import
+          if (isComponentOnly) {
+            if (scriptOptions && 'trigger' in scriptOptions && scriptOptions.trigger !== false) {
+              const pascal = key.charAt(0).toUpperCase() + key.slice(1)
+              logger.warn(
+                `[nuxt-scripts] registry.${key}: \`trigger\` has no effect on component-only scripts. `
+                + `Render <Script${pascal}> in your template to load the embed.`,
+              )
+            }
+            continue
+          }
+          // Required-field validation only applies when the script will auto-load.
+          // Without a trigger the user supplies fields later via the composable call,
+          // so a missing `id` etc. in nuxt.config isn't a problem.
+          const willAutoLoad = scriptOptions && 'trigger' in scriptOptions && scriptOptions.trigger !== false
+          if (willAutoLoad) {
+            const requiredFields = extractRequiredFields(script.schema)
+            // Check the merged runtimeConfig (input + env defaults + NUXT_PUBLIC_SCRIPTS_*),
+            // not just the raw registry input — required fields may be supplied via env.
+            const missing = findMissingRequiredFields(requiredFields, input, publicScripts[key])
+            if (missing.length) {
+              logger.warn(`[nuxt-scripts] registry.${key}: missing required field${missing.length > 1 ? 's' : ''} ${missing.map(f => `'${f}'`).join(', ')}. The script infrastructure is registered but will not function without ${missing.length > 1 ? 'them' : 'it'}.`)
+            }
+          }
+          // Warn when a user provides input config but no explicit trigger.
+          // In v0 all configured scripts auto-loaded; in v1 a trigger is required.
+          // trigger: false is valid (explicit infrastructure-only).
+          // Only warn for user-provided fields (skip env-var-only defaults).
+          const envDefaultKeys = new Set(Object.keys(script.envDefaults || {}))
+          const userProvidedFields = Object.keys(input).filter(f => !envDefaultKeys.has(f))
+          if (userProvidedFields.length > 0 && (!scriptOptions || !('trigger' in scriptOptions))) {
+            logger.warn(
+              `[nuxt-scripts] registry.${key}: config provided without a \`trigger\`. `
+              + `The script will not auto-load. Add \`trigger: 'onNuxtReady'\` to auto-load, or \`trigger: false\` for infrastructure only. `
+              + `See https://scripts.nuxt.com/docs/migration-guide/v0-to-v1`,
+            )
+          }
+        }
+      }
+
+      // Register server handlers for enabled registry scripts
+      const scriptsPrefix = config.prefix || '/_scripts'
+      const enabledEndpoints: Record<string, boolean> = {}
+      const unsupportedEndpoints: string[] = []
+      for (const script of registryScripts) {
+        if (!script.serverHandlers?.length || !script.registryKey)
+          continue
+
+        const isEnabled = config.registry?.[script.registryKey as keyof typeof config.registry]
+
+        if (!isEnabled)
+          continue
+
+        enabledEndpoints[script.registryKey] = !!nitroVersion
+        // Registry handlers cache upstream responses with Nitro's `defineCachedFunction`.
+        if (nitroVersion) {
+          for (const handler of script.serverHandlers) {
+            const resolvedRoute = handler.route.replace('/_scripts', scriptsPrefix)
+            addServerHandler({
+              route: resolvedRoute,
+              handler: handler.handler,
+              middleware: handler.middleware,
+            })
+          }
+        }
+        else {
+          unsupportedEndpoints.push(script.registryKey)
+        }
+
+        // Script-specific runtimeConfig setup
+        if (script.registryKey === 'gravatar') {
+          // After normalization, all entries are [input, scriptOptions?]
+          const gravatarConfig = (config.registry?.gravatar as any[])?.[0] || {}
+          nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
+            { gravatarProxy: { cacheMaxAge: gravatarConfig.cacheMaxAge ?? 3600 } },
+            nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
+          ) as any
+        }
+      }
+
+      if (unsupportedEndpoints.length) {
+        const builder = nuxt.options.server?.builder
+        const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
+        logger.warn(`[nuxt-scripts] Server endpoints for ${unsupportedEndpoints.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
+      }
+
+      // Publish enabled endpoints to client for component opt-in checks
+      nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
+        { endpoints: enabledEndpoints },
+        nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
+      ) as any
 
       // Resolve capabilities for each configured script and auto-detect partytown scripts
       const partytownScripts = new Set<string>()
@@ -990,46 +1076,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       })
     })
 
-    // Register server handlers for enabled registry scripts
-    const scriptsPrefix = config.prefix || '/_scripts'
-    const enabledEndpoints: Record<string, boolean> = {}
-    const unsupportedEndpoints: string[] = []
-    for (const script of scripts) {
-      if (!script.serverHandlers?.length || !script.registryKey)
-        continue
-
-      const isEnabled = config.registry?.[script.registryKey as keyof typeof config.registry]
-
-      if (!isEnabled)
-        continue
-
-      enabledEndpoints[script.registryKey] = !!nitroVersion
-      // Registry handlers cache upstream responses with Nitro's `defineCachedFunction`.
-      if (nitroVersion) {
-        for (const handler of script.serverHandlers) {
-          const resolvedRoute = handler.route.replace('/_scripts', scriptsPrefix)
-          addServerHandler({
-            route: resolvedRoute,
-            handler: handler.handler,
-            middleware: handler.middleware,
-          })
-        }
-      }
-      else {
-        unsupportedEndpoints.push(script.registryKey)
-      }
-
-      // Script-specific runtimeConfig setup
-      if (script.registryKey === 'gravatar') {
-        // After normalization, all entries are [input, scriptOptions?]
-        const gravatarConfig = (config.registry?.gravatar as any[])?.[0] || {}
-        nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-          { gravatarProxy: { cacheMaxAge: gravatarConfig.cacheMaxAge ?? 3600 } },
-          nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
-        ) as any
-      }
-    }
-
     // Nitro's default memory storage has no eviction policy. Every proxy and
     // embed cache shares this bounded mount, including proxy-only registries
     // without dedicated server handlers. Preserve application-supplied mounts.
@@ -1045,18 +1091,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     else if (nitroVersion === 2) {
       ensureNuxtScriptsCacheStorage(nuxt.options.nitro as any, cacheDriver)
     }
-
-    if (unsupportedEndpoints.length) {
-      const builder = nuxt.options.server?.builder
-      const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
-      logger.warn(`[nuxt-scripts] Server endpoints for ${unsupportedEndpoints.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
-    }
-
-    // Publish enabled endpoints to client for component opt-in checks
-    nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-      { endpoints: enabledEndpoints },
-      nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
-    ) as any
   },
 })
 
