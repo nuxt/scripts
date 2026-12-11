@@ -75,6 +75,25 @@ describe('scriptGoogleMaps keyboard access', () => {
     expect(wrapper.attributes('tabindex')).toBeUndefined()
   })
 
+  it('stays out of the tab order when the only trigger name is empty', async () => {
+    const wrapper = await mountSuspended(ScriptGoogleMaps, {
+      props: { apiKey: 'test-key', trigger: [''] },
+    })
+
+    expect(wrapper.attributes('tabindex')).toBeUndefined()
+    expect(wrapper.attributes('role')).toBe('application')
+  })
+
+  it('stays in the tab order when an empty trigger name sits beside an event', async () => {
+    const wrapper = await mountSuspended(ScriptGoogleMaps, {
+      props: { apiKey: 'test-key', trigger: ['', 'mouseenter'] },
+    })
+
+    expect(wrapper.attributes('tabindex')).toBe('0')
+    await wrapper.trigger('keydown', { key: 'Enter' })
+    expect(await settle(capturedTrigger())).toBe(true)
+  })
+
   it('stays out of the tab order when a visibility trigger wins over an event trigger', async () => {
     const wrapper = await mountSuspended(ScriptGoogleMaps, {
       props: { apiKey: 'test-key', trigger: ['visible', 'mouseenter'] },
