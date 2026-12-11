@@ -550,7 +550,8 @@ const keyboardTriggerable = computed(() => {
   // useScriptTriggerElement ignores event names when the list has an immediate or visibility trigger.
   if (triggers.some(t => typeof t === 'string' && ['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t)))
     return false
-  return triggers.some(t => typeof t === 'string')
+  // useScriptTriggerElement drops empty names, so they cannot dispatch a load event.
+  return triggers.some(t => typeof t === 'string' && t !== '')
 })
 
 function onPlaceholderKeydown(e: KeyboardEvent) {
