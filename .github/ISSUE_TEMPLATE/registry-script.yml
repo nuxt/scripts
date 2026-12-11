@@ -5,9 +5,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        The product must be public for 12 months or more and meet one adoption signal, or two if you work for the vendor.
+        The product must be public for 12 months or more. The vendor must meet one adoption signal, or two if you work for the vendor.
         Read the [registry rules](https://scripts.nuxt.com/docs/getting-started/contributing#add-a-registry-script) before you answer.
-        Only a request that a maintainer accepts may get a pull request.
+        Open a pull request only after a maintainer accepts this request.
   - type: input
     validations: {required: true}
     attributes:
@@ -20,12 +20,12 @@ body:
     validations: {required: true}
     attributes:
       label: First public date
-      description: Give the date and a link to the first public release (npm or GitHub) or the first Wayback Machine capture.
+      description: Give the earliest date and a link. Use the first public release (npm or GitHub) or the first Wayback Machine capture.
   - type: textarea
     validations: {required: true}
     attributes:
       label: Adoption signals
-      description: 'Give one or more, each with a link: npm SDK with 10,000+ downloads a month, 1,000+ GitHub stars, Tranco top 100,000, or a Wappalyzer listing.'
+      description: 'Give one or more, each with a link: browser SDK with 10,000+ npm downloads a month, 1,000+ GitHub stars, Tranco top 100,000, or a Wappalyzer listing.'
   - type: dropdown
     validations: {required: true}
     attributes:
@@ -46,7 +46,7 @@ body:
     validations: {required: true}
     attributes:
       label: Proxy or consent support the hook cannot give
-      description: If the vendor has a Nuxt module, tell us which proxy or consent support it cannot add through the `scripts:registry` hook. If not, write "n/a".
+      description: If the vendor has a Nuxt module, name the proxy or consent support that the `scripts:registry` hook cannot add. If not, write "n/a".
   - type: input
     validations: {required: true}
     attributes:
