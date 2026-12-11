@@ -551,10 +551,16 @@ const keyboardTriggerable = computed(() => {
   if (status.value !== 'awaitingLoad')
     return false
   const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
-  return triggers.some(t => typeof t === 'string' && !['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+  // useScriptTriggerElement ignores event names when the list has an immediate or visibility trigger.
+  if (triggers.some(t => typeof t === 'string' && ['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t)))
+    return false
+  return triggers.some(t => typeof t === 'string')
 })
 
 function onPlaceholderKeydown(e: KeyboardEvent) {
+  // Keys from slot controls belong to those controls.
+  if (e.target !== e.currentTarget)
+    return
   if (e.key !== 'Enter' && e.key !== ' ')
     return
   e.preventDefault()

@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { h, ref } from 'vue'
 import ScriptGoogleMaps from '../../packages/script/src/runtime/components/GoogleMaps/ScriptGoogleMaps.vue'
 
 const mocks = vi.hoisted(() => ({
@@ -73,5 +73,27 @@ describe('scriptGoogleMaps keyboard access', () => {
     })
 
     expect(wrapper.attributes('tabindex')).toBeUndefined()
+  })
+
+  it('stays out of the tab order when a visibility trigger wins over an event trigger', async () => {
+    const wrapper = await mountSuspended(ScriptGoogleMaps, {
+      props: { apiKey: 'test-key', trigger: ['visible', 'mouseenter'] },
+    })
+
+    expect(wrapper.attributes('tabindex')).toBeUndefined()
+    expect(wrapper.attributes('role')).toBe('application')
+  })
+
+  it('leaves keys from slot controls to those controls', async () => {
+    const wrapper = await mountSuspended(ScriptGoogleMaps, {
+      props: { apiKey: 'test-key', trigger: 'click' },
+      slots: { awaitingLoad: () => h('input', { type: 'text' }) },
+    })
+
+    const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    wrapper.find('input').element.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(await settle(capturedTrigger())).toBe('pending')
   })
 })
