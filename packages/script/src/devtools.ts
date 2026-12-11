@@ -1,3 +1,4 @@
+import type { ModuleCustomTab } from '@nuxt/devtools-kit/types'
 import type { Nuxt } from '@nuxt/schema'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { ProxyConfig, RegistryScript } from './runtime/types'
@@ -15,7 +16,8 @@ export interface DevtoolsOptions {
 }
 
 export async function setupDevtools(nuxt: Nuxt, version: string, options: DevtoolsOptions = {}) {
-  if (!options.standalone && (nuxt.options.devtools === false || nuxt.options.devtools?.enabled === false))
+  const devtools = nuxt.options.devtools
+  if (!options.standalone && (devtools === false || (typeof devtools === 'object' && devtools.enabled === false)))
     return
   const { resolve } = createResolver(import.meta.url)
   const localClientPath = resolve('../../devtools-app/client')
@@ -56,7 +58,7 @@ export async function setupDevtools(nuxt: Nuxt, version: string, options: Devtoo
   }
 
   const installCommand = await getAddDependencyCommand(`@nuxt/scripts-devtools@${version}`, nuxt.options.rootDir, { dev: true })
-  nuxt.hook('devtools:customTabs', tabs => tabs.push({
+  nuxt.hook('devtools:customTabs', (tabs: ModuleCustomTab[]) => tabs.push({
     name: 'nuxt-scripts',
     title: 'Scripts',
     icon: 'carbon:script',
