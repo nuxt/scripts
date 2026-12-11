@@ -583,18 +583,6 @@ export function useScript<T extends Record<symbol | string, any> = Record<symbol
         payload.$script = appInstance
         syncScripts()
       }))
-      // @ts-expect-error untyped
-      addCleanup(headHooks.hook('script:instance-fn', (ctx) => {
-        if (ctx.script !== currentScript || String(ctx.fn).startsWith('__v_'))
-          return
-        // log all events
-        pushBounded(payload.events, {
-          type: 'fn-call',
-          fn: ctx.fn,
-          at: Date.now(),
-        }, DEVTOOLS_EVENT_LIMIT)
-        syncScripts()
-      }))
       payload.$script = appInstance
       if (err) {
         pushBounded(payload.events, {
