@@ -69,6 +69,9 @@ export function useScriptTriggerElement(options: ElementScriptTriggerOptions): P
       ssrAttrs[`on${trigger}`] = `this.dataset.script_${trigger} = true`
     })
   }
+  // Without a document there is no event target, so keep the trigger inert, as the visibility branch does.
+  if (import.meta.server || typeof document === 'undefined')
+    return Object.assign(new Promise<boolean>(() => {}), { ssrAttrs })
   const p = new Promise<boolean>((resolve) => {
     const target = typeof el !== 'undefined' ? (el as EventTarget) : document.body
     const _ = useEventListener(
