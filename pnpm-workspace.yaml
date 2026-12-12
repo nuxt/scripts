@@ -39,8 +39,8 @@ catalog:
   '@nuxt/fonts': ^1.2.2
   '@nuxt/kit': ^4.7.1
   '@nuxt/module-builder': 2.0.0-alpha.2
-  '@nuxt/test-utils': ^4.4.0
-  '@nuxt/ui': ^4.13.1
+  '@nuxt/test-utils': ^4.5.0
+  '@nuxt/ui': ^4.13.2
   '@nuxtjs/partytown': ^2.0.0
   '@oxc-project/types': ^0.162.0
   '@paypal/paypal-js': ^11.3.0
@@ -51,7 +51,7 @@ catalog:
   '@types/google.maps': ^3.67.1
   '@types/jest-image-snapshot': ^6.4.2
   '@types/leaflet': ^1.9.23
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/semver': ^7.8.0
   '@types/youtube': ^0.3.0
   '@typescript/native': npm:typescript@7.0.2
@@ -65,28 +65,28 @@ catalog:
   defu: ^6.1.7
   eslint: ^10.16.0
   eslint-plugin-harlanzw: ^0.24.0
-  h3: ^2.0.8
-  h3-next: npm:h3@^2.0.8
-  happy-dom: ^21.0.0
+  h3: ^2.1.1
+  h3-next: npm:h3@^2.1.1
+  happy-dom: ^21.0.4
   jest-image-snapshot: ^6.5.2
   lru-cache: ^11.6.0
   magic-string: ^1.4.5
   magicast: ^0.5.5
-  maplibre-gl: ^6.21.0
+  maplibre-gl: ^6.22.0
   miniflare: ^4.20260730.0
   nuxt: ^4.7.1
   ofetch: ^1.5.1
   ohash: ^2.0.12
   oxc-walker: ^1.1.1
   pathe: ^2.0.3
-  playwright-core: ^1.65.2
-  posthog-js: ^1.458.3
+  playwright-core: ^1.66.0
+  posthog-js: ^1.458.8
   rollup: ^4.70.2
   semver: ^7.8.6
   shiki: ^4.6.1
   sirv: ^3.0.2
   std-env: ^4.3.0
-  tsdown: ^0.23.9
+  tsdown: ^0.23.10
   typescript: npm:@typescript/typescript6@6.0.2
   ufo: ^1.6.4
   ultrahtml: ^1.7.0
