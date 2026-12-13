@@ -1,11 +1,14 @@
 import type { AssetBundlerTransformerOptions } from '../../packages/script/src/plugins/transform'
+import type { RegistryScript } from '../../packages/script/src/runtime/types'
 import type { IntercomInput } from '~/src/runtime/registry/intercom'
 import type { NpmInput } from '~/src/runtime/registry/npm'
 import { $fetch } from 'ofetch'
 import { hash } from 'ohash'
 import { hasProtocol, joinURL, withBase } from 'ufo'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { logger } from '../../packages/script/src/logger'
 import { NuxtScriptBundleTransformer } from '../../packages/script/src/plugins/transform'
+import { registry } from '../../packages/script/src/registry'
 import { runTransform } from '../utils/unplugin'
 
 const ohash = (await vi.importActual<typeof import('ohash')>('ohash')).hash
@@ -95,6 +98,50 @@ describe('nuxtScriptTransformer', () => {
 
     )
     expect(code).toMatchInlineSnapshot(`"const instance = useScript({ defer: true, src: '/_scripts/assets/e3b0c44298fc1c14.js' }, )"`)
+  })
+
+  it('keeps the original src when bundling is turned off', async () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    const plain = await transform(
+      `const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', {
+      bundle: true,
+    })`,
+      { bundle: false },
+    )
+    expect(plain).toMatchInlineSnapshot(`"const instance = useScript('https://static.cloudflareinsights.com/beacon.min.js', )"`)
+
+    const registry = await transform(
+      `const instance = useScriptFathomAnalytics({ site: '123' })`,
+      {
+        bundle: false,
+        scripts: [
+          {
+            bundle: {
+              resolve() {
+                return 'https://cdn.usefathom.com/script.js'
+              },
+            },
+            import: {
+              name: 'useScriptFathomAnalytics',
+              from: '',
+            },
+          },
+        ],
+      },
+    )
+    expect(registry).toBeUndefined()
+    const message = '[Nuxt Scripts: Bundle Transformer] Bundling needs Nitro, so scripts load from their original URLs.'
+    expect(warn.mock.calls).toEqual([[message], [message]])
+    warn.mockRestore()
+  })
+
+  it('leaves registry calls with runtime options alone when bundling is turned off', async () => {
+    const plausible = (await registry()).find(script => script.registryKey === 'plausibleAnalytics') as Required<RegistryScript>
+    const code = await transform(
+      `const instance = useScriptPlausibleAnalytics({ scriptId: config.public.plausibleId })`,
+      { bundle: false, scripts: [plausible] },
+    )
+    expect(code).toBeUndefined()
   })
 
   it('dynamic src is not transformed', async () => {
@@ -199,6 +246,116 @@ describe('nuxtScriptTransformer', () => {
               id: 'GA_MEASUREMENT_ID'
             }, )"
     `)
+  })
+
+  describe('non-literal registry options', () => {
+    const scripts = [
+      {
+        registryKey: 'googleAnalytics',
+        bundle: {
+          resolve() {
+            return 'https://www.googletagmanager.com/gtag/js'
+          },
+        },
+        import: {
+          name: 'useScriptGoogleAnalytics',
+          from: '',
+        },
+      },
+    ] as any as Required<RegistryScript>[]
+    const registryConfig = { googleAnalytics: { id: 'G-CONFIG' } }
+    const message = '[Nuxt Scripts: Bundle Transformer] `useScriptGoogleAnalytics()` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.'
+
+    async function transformDev(code: string, options?: AssetBundlerTransformerOptions) {
+      const nuxt = { ...mockNuxt, options: { ...mockNuxt.options, dev: true } }
+      const plugin = NuxtScriptBundleTransformer({ scripts, registryConfig, ...options, nuxt }).vite() as any
+      return (await runTransform(plugin, { id: 'file.js', code }))?.code
+    }
+
+    it.each([
+      ['an identifier', `const opts = { id: 'G-1' }\nuseScriptGoogleAnalytics(opts)`],
+      ['a member expression', `useScriptGoogleAnalytics(config.ga)`],
+      ['a spread argument', `useScriptGoogleAnalytics(...args)`],
+      ['an identifier with bundle: false', `const opts = { id: 'G-1', scriptOptions: { bundle: false } }\nuseScriptGoogleAnalytics(opts)`],
+      ['an identifier with a bundle second argument', `useScriptGoogleAnalytics(opts, { bundle: true })`],
+    ])('skips bundling for %s', async (_, code) => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transform(code, { scripts, registryConfig })).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('warns once per composable in dev', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts)\nuseScriptGoogleAnalytics(other)`)).toBeUndefined()
+      expect(warn.mock.calls).toEqual([[message]])
+      warn.mockRestore()
+    })
+
+    it('does not warn in dev when the registry config turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      const code = await transformDev(`useScriptGoogleAnalytics(opts)`, {
+        registryConfig: { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } },
+      })
+      expect(code).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('does not warn in dev when the call turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts, { bundle: false })`)).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    describe('with an active proxy', () => {
+      const proxied = {
+        scripts: [{ ...scripts[0], proxy: true }] as any as Required<RegistryScript>[],
+        proxyConfiguredKeys: new Set(['googleAnalytics']),
+        proxyConfigs: { googleAnalytics: { domains: ['www.googletagmanager.com'] } } as any,
+        proxyPrefix: '/_scripts/p',
+      }
+
+      it('fails the build with a clear error', async () => {
+        await expect(transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, registryConfig }))
+          .rejects
+          .toThrow('`useScriptGoogleAnalytics()` options are not an inline object. The `googleAnalytics` proxy rewrites the script at build time, so it needs inline options.')
+      })
+
+      it.each([
+        ['the registry config turns bundling off', `useScriptGoogleAnalytics(opts)`, { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } }],
+        ['the call turns bundling off', `useScriptGoogleAnalytics(opts, { bundle: false })`, registryConfig],
+        ['the call turns the proxy off', `useScriptGoogleAnalytics(opts, { proxy: false })`, registryConfig],
+      ])('skips bundling when %s', async (_, code, config) => {
+        expect(await transform(code, { ...proxied, registryConfig: config })).toBeUndefined()
+      })
+
+      it('skips calls the registry config cannot resolve', async () => {
+        const unresolved = [{ ...proxied.scripts[0], bundle: { resolve: () => false } }] as any as Required<RegistryScript>[]
+        expect(await transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, scripts: unresolved })).toBeUndefined()
+      })
+    })
+  })
+
+  describe('bundle property removal', () => {
+    it.each([
+      ['first, before a spread', `{ bundle: true, ...opts }`, `{ ...opts }`],
+      ['middle, before a spread', `{ a: 1, bundle: true, ...opts }`, `{ a: 1, ...opts }`],
+      ['first, with a spread and another property after', `{ bundle: true, ...opts, a: 1 }`, `{ ...opts, a: 1 }`],
+      ['middle, after a spread', `{ ...opts, bundle: true, a: 1 }`, `{ ...opts, a: 1 }`],
+      ['last, after a spread', `{ ...opts, bundle: true }`, `{ ...opts }`],
+      ['last, after a spread, with a trailing comma', `{ ...opts, bundle: true, }`, `{ ...opts, }`],
+      ['last, with a trailing comma', `{ a: 1, bundle: true, }`, `{ a: 1, }`],
+      ['first, multi-line', `{\n  bundle: true,\n  ...opts,\n}`, `{\n  ...opts,\n}`],
+      ['middle, multi-line', `{\n  a: 1,\n  bundle: true,\n  b: 2,\n}`, `{\n  a: 1,\n  b: 2,\n}`],
+      ['last, multi-line, with a trailing comma', `{\n  a: 1,\n  bundle: true,\n}`, `{\n  a: 1,\n}`],
+    ])('removes bundle when it is %s', async (_, options, expected) => {
+      const code = await transform(`const instance = useScript('https://example.com/s.js', ${options})`)
+      expect(code).toBe(`const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', ${expected})`)
+      // eslint-disable-next-line no-new-func
+      expect(() => new Function(code!)).not.toThrow()
+    })
   })
 
   it('static src integration is transformed - opt-in', async () => {

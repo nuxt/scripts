@@ -1,6 +1,8 @@
 ---
 title: Clarity
 description: Load Microsoft Clarity and manage its session-recording consent state.
+seoTitle: Microsoft Clarity Script for Nuxt
+seoDescription: Load the Microsoft Clarity tag and its scripts.clarity.ms runtime in a Nuxt app. Record sessions and heatmaps, and set the Clarity cookie consent state.
 links:
   - label: Source
     icon: i-simple-icons-github
@@ -21,38 +23,24 @@ links:
 
 ## Consent mode
 
-The `defaultConsent` option and `consent.set()`{lang="ts"} wrap Clarity's deprecated [Consent API V1](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v1). Microsoft documents that API with a boolean value (or no value to grant consent). Although the current Nuxt Scripts schema also accepts `Record<string, string>`{lang="html"}, Clarity does not document an object payload for V1.
+The `defaultConsent` option and `consent.set()`{lang="ts"} accept a boolean or a consent object.
+
+- A boolean calls Clarity's [Consent API V1](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v1): `clarity('consent', value)`{lang="ts"}. Microsoft plans to deprecate this API.
+- An object calls [Consent API V2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2): `clarity('consentv2', value)`{lang="ts"}. Use Clarity's case-sensitive keys `ad_Storage` and `analytics_Storage`, each with `'granted'` or `'denied'`.
+
+Use the object form for new integrations:
 
 ```vue
 <script setup lang="ts">
 const { consent } = useScriptClarity({
   id: 'YOUR_PROJECT_ID',
-  defaultConsent: false, // disable cookies until user opts in
+  defaultConsent: { ad_Storage: 'denied', analytics_Storage: 'denied' },
 })
 
 function acceptAnalytics() {
-  consent.set(true)
+  consent.set({ ad_Storage: 'denied', analytics_Storage: 'granted' })
 }
 </script>
 ```
 
-For new integrations, call Consent API V2 through the script proxy, using Clarity's case-sensitive category names:
-
-```ts
-const { proxy } = useScriptClarity({
-  id: 'YOUR_PROJECT_ID',
-})
-
-proxy.clarity('consentv2', {
-  ad_Storage: 'denied',
-  analytics_Storage: 'denied',
-})
-
-// Update after the user grants consent.
-proxy.clarity('consentv2', {
-  ad_Storage: 'granted',
-  analytics_Storage: 'granted',
-})
-```
-
-`defaultConsent` and `consent.set()`{lang="ts"} do not issue `consentv2` commands. See [Clarity Consent API V2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2) for the current API.
+To erase Clarity cookies and start a new session, call `consent.set(false)`{lang="ts"}. Clarity sets no cookies until the user grants consent again.

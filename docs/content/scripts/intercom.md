@@ -74,17 +74,6 @@ const isLoaded = ref(false)
 
 See the [Facade Component API](/docs/guides/facade-components#facade-components-api) for full props, events, and slots.
 
-::warning
-The component's `api-base` prop currently forwards `app_base`, but Intercom expects [`api_base`](https://developers.intercom.com/installing-intercom/web/installation). Until that mapping changes, the prop cannot select the EU or Australian data host. Use the composable directly when you need a regional endpoint:
-
-```ts
-useScriptIntercom({
-  app_id: 'YOUR_APP_ID',
-  api_base: 'https://api-iam.eu.intercom.io',
-})
-```
-::
-
 #### With environment variables
 
 After you enable the registry entry, the module creates its public runtime-config fields. Set the app ID without adding a separate `runtimeConfig` block:

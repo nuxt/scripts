@@ -28,13 +28,13 @@ useScriptVercelAnalytics({
 
 ### First-Party Mode
 
-This registry entry enables first-party mode. Nuxt bundles the script locally and proxies intake requests through your server. The proxy anonymizes the client IP to a subnet, but it does not redact event bodies or URLs.
+Nuxt bundles the script locally. Set `proxy: true` to send collection requests through your server. The proxy anonymizes the client IP to subnet level and passes through event bodies and URLs.
 
 ```ts
 export default defineNuxtConfig({
   scripts: {
     registry: {
-      vercelAnalytics: { trigger: 'client' },
+      vercelAnalytics: { trigger: 'client', proxy: true },
     }
   }
 })
@@ -44,7 +44,7 @@ export default defineNuxtConfig({
 
 - **Trigger: Client** The script loads during Nuxt hydration to keep Web Vitals metrics accurate.
 
-The registry fixes this trigger to `client`. A `scriptOptions.trigger` value passed by the caller is overwritten.
+Set `scriptOptions.trigger` to load the script later, for example behind a consent trigger. A `server` trigger falls back to `client`, because the script would otherwise run before Nuxt registers `beforeSend`.
 
 The build environment selects the file: development builds use `script.debug.js`, while production builds use `script.js`. The `mode` option sets Vercel's `window.vam` runtime value; it does not change that file selection. The current `debug` mapping only forwards `debug: false` in development, so `debug: true` does not enable the debug script in a production build.
 

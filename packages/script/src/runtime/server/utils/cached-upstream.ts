@@ -54,8 +54,17 @@ export interface CachedJsonFetchConfig<T> {
   contentTypePrefixes?: string[]
   /** Maximum decoded response size stored in cache. Defaults to 2 MiB. */
   maxResponseBytes?: number
-  /** Runs before caching. Throw to reject an invalid upstream response. */
+  /**
+   * Runs before caching. Throw to reject an invalid upstream response. The
+   * failure is replayed for up to `UPSTREAM_FAILURE_MAX_AGE` seconds.
+   */
   validateResponse?: (data: T) => void
+  /**
+   * Serve an expired entry while it refreshes in the background. Defaults to
+   * `true`. Set `false` when a stale entry must never outlive `maxAge`: the
+   * request then waits for the refresh, and a failed refresh reaches the caller.
+   */
+  staleWhileRevalidate?: boolean
 }
 
 export interface CachedBinaryResult extends CachedBinaryResponse {
@@ -519,7 +528,7 @@ export function createCachedJsonFetch<T>(
       base: NUXT_SCRIPTS_CACHE_BASE,
       name,
       maxAge,
-      swr: true,
+      swr: config.staleWhileRevalidate ?? true,
       staleMaxAge: maxAge,
       getKey: cacheKey,
     },

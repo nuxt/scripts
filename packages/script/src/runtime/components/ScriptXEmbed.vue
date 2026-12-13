@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 import type { XEmbedTweetData } from '../registry/x-embed'
-import { useAsyncData } from 'nuxt/app'
+import { createError, useAsyncData } from 'nuxt/app'
 import { computed } from 'vue'
 import { useScriptProxyUrl } from '../composables/useScriptProxyUrl'
 import { formatCount, formatTweetDate } from '../registry/x-embed'
@@ -48,7 +48,13 @@ const cacheKey = computed(() => `x-embed-${props.tweetId}`)
 
 const { data: tweet, status, error } = useAsyncData<XEmbedTweetData>(
   cacheKey,
-  () => $fetch(proxyUrl(apiEndpoint.value, { id: props.tweetId })),
+  async () => {
+    const data = await $fetch<XEmbedTweetData>(proxyUrl(apiEndpoint.value, { id: props.tweetId }))
+    // A custom endpoint can pass through a TweetTombstone or an empty object.
+    if (!data?.user)
+      throw createError({ status: 404, statusText: 'Tweet not found' })
+    return data
+  },
 )
 
 const slotProps = computed(() => {

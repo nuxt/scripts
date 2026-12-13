@@ -49,7 +49,7 @@ describe('image proxy security', () => {
         return
       }
       if (req.url === '/cross-host-redirect') {
-        res.writeHead(302, { location: `http://evil.example.com:${disallowedPort}/private` })
+        res.writeHead(302, { location: 'https://evil.example.com/private' })
         res.end()
         return
       }
@@ -106,7 +106,7 @@ describe('image proxy security', () => {
   })
 
   function proxyUrl(path: string): string {
-    const target = `http://cdn.example.com${path}`
+    const target = `https://cdn.example.com${path}`
     return `http://127.0.0.1:${proxyPort}/?url=${encodeURIComponent(target)}`
   }
 
@@ -132,6 +132,15 @@ describe('image proxy security', () => {
     expect(disallowedRequests).toBe(0)
   })
 
+  it.each([
+    ['plain http', 'http://cdn.example.com/image'],
+    ['a non-443 port', 'https://cdn.example.com:8443/image'],
+  ])('rejects an allowlisted upstream over %s', async (_label, target) => {
+    const response = await fetch(`http://127.0.0.1:${proxyPort}/?url=${encodeURIComponent(target)}`)
+
+    expect(response.status).toBe(400)
+  })
+
   it('rejects active upstream content from an image route', async () => {
     const response = await fetch(proxyUrl('/html'))
 
@@ -139,7 +148,7 @@ describe('image proxy security', () => {
   })
 
   it('preserves upstream errors when redirects are disabled', async () => {
-    const target = 'http://cdn.example.com/missing'
+    const target = 'https://cdn.example.com/missing'
     const response = await fetch(`http://127.0.0.1:${manualProxyPort}/?url=${encodeURIComponent(target)}`)
 
     expect(response.status).toBe(404)

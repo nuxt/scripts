@@ -1,18 +1,22 @@
+import { mkdtemp, readdir, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { setupPublicAssetStrategy } from '../../packages/script/src/assets'
 
-const { addDevServerHandler } = vi.hoisted(() => ({ addDevServerHandler: vi.fn() }))
+const { addDevServerHandler, hook } = vi.hoisted(() => ({ addDevServerHandler: vi.fn(), hook: vi.fn() }))
 
 vi.mock('../../packages/script/node_modules/@nuxt/kit', () => ({
   addDevServerHandler,
   extendRouteRules: vi.fn(),
   tryUseNuxt: () => undefined,
-  useNuxt: () => ({ options: { dev: true, buildDir: '/tmp/nuxt-scripts-assets' }, hook: vi.fn() }),
+  useNuxt: () => ({ options: { dev: true, buildDir: '/tmp/nuxt-scripts-assets' }, hook }),
 }))
 
 describe('public script assets', () => {
   afterEach(() => {
     addDevServerHandler.mockClear()
+    hook.mockClear()
   })
 
   it('serves bundled bytes as a JavaScript Web response', async () => {
@@ -37,5 +41,25 @@ describe('public script assets', () => {
 
     expect(response).toBeInstanceOf(Response)
     expect(response.status).toBe(404)
+  })
+
+  it('writes bundled scripts into the Nitro public output', async () => {
+    const { renderedScript } = setupPublicAssetStrategy('/_scripts/assets')
+    const content = Buffer.from('window.bundled = true')
+    renderedScript.set('/_scripts/assets/example.js', { content, size: 1, src: 'https://example.com/sdk.js', filename: 'example.js' })
+    renderedScript.set('/_scripts/assets/unnamed.js', { content, size: 1, src: 'https://example.com/unnamed.js' })
+    renderedScript.set('/_scripts/assets/failed.js', new Error('download failed'))
+    const publicDir = await mkdtemp(join(tmpdir(), 'nuxt-scripts-public-'))
+    try {
+      const [, writePublicAssets] = hook.mock.calls.find(([name]) => name === 'nitro:build:public-assets')!
+      await writePublicAssets({ options: { output: { publicDir } } })
+
+      expect(await readdir(join(publicDir, '_scripts/assets'))).toEqual(['example.js'])
+      expect((await stat(join(publicDir, '_scripts/assets/example.js'))).size).toBe(content.length)
+    }
+    finally {
+      renderedScript.clear()
+      await rm(publicDir, { recursive: true, force: true })
+    }
   })
 })

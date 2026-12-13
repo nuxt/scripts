@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   lint:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -52,7 +52,7 @@ jobs:
         run: pnpm lint
 
   typecheck:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -81,7 +81,7 @@ jobs:
         run: pnpm run --if-present test:attw
 
   build:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -107,7 +107,7 @@ jobs:
         run: pnpm build
 
   test:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
 
     steps:
       - name: Checkout
@@ -153,7 +153,7 @@ jobs:
           done
 
   nitro-3:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     name: Nitro 3 compatibility
     steps:
       - name: Checkout
@@ -173,10 +173,8 @@ jobs:
       - name: Install dependencies
         run: pnpm i
 
-      - name: Install Nuxt 5
-        run: |
-          pnpm add --workspace-root --save-dev "nuxt@npm:nuxt-nightly@5.0.0-2610061032-c7ad8cd" "@nuxt/kit@npm:@nuxt/kit-nightly@5.0.0-2610061032-c7ad8cd"
-          pnpm --filter @nuxt/scripts add --save-dev "@nuxt/kit@npm:@nuxt/kit-nightly@5.0.0-2610061032-c7ad8cd" "nuxt@npm:nuxt-nightly@5.0.0-2610061032-c7ad8cd"
+      - name: Install Nitro 3
+        run: pnpm add --workspace-root --save-dev --save-exact nitro@3.0.261103-rc
 
       - name: Dev prepare
         run: pnpm --filter @nuxt/scripts dev:prepare

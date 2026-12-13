@@ -39,6 +39,16 @@ export interface ClarityConsent {
   set: (value: boolean | Record<string, string>) => void
 }
 
+// Consent API V1 grants both storage types for any truthy value, so object vectors must use V2.
+// A missing value stays on V1, which grants by default; V2 denies by default.
+// https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2
+function sendConsent(api: ClarityApi, value: boolean | Record<string, string>) {
+  if (value !== null && typeof value === 'object')
+    api.clarity('consentv2', value)
+  else
+    api.clarity('consent', value)
+}
+
 export function useScriptClarity<T extends ClarityApi>(
   _options?: ClarityInput,
 ): UseScriptContext<T, ClarityConsent> {
@@ -66,14 +76,14 @@ export function useScriptClarity<T extends ClarityApi>(
             (window.clarity.q = window.clarity.q || []).push(params)
           }
           if (options?.defaultConsent !== undefined)
-            window.clarity('consent', options.defaultConsent)
+            sendConsent(window, options.defaultConsent)
         },
   }), _options) as UseScriptContext<T, ClarityConsent>
 
   if (import.meta.client && !instance.consent) {
     instance.consent = {
       set: (value: boolean | Record<string, string>) => {
-        ;(instance.proxy as unknown as ClarityApi).clarity('consent', value)
+        sendConsent(instance.proxy as unknown as ClarityApi, value)
       },
     }
   }

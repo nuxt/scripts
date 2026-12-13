@@ -63,6 +63,20 @@ const cachedTweetFetch = createCachedJsonFetch<TweetData>(
   {
     allowUrl: url => isSafeHttpsUrl(url) && url.hostname === 'cdn.syndication.twimg.com',
     contentTypePrefixes: ['application/json'],
+    // A deleted or protected tweet must not outlive the cache, so an expired
+    // entry waits for its refresh instead of being served stale.
+    staleWhileRevalidate: false,
+    // A deleted or protected post returns a TweetTombstone or an empty object.
+    // Neither has a user, so both read as a missing tweet. A missing tweet is
+    // not cached; the failure replay holds it for one minute instead of ten.
+    validateResponse: (tweet) => {
+      if (!tweet?.user) {
+        throw createError({
+          status: 404,
+          statusText: 'Tweet not found',
+        })
+      }
+    },
   },
 )
 

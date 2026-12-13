@@ -7,6 +7,7 @@ import { setupStandaloneApi } from '../../packages/script/src/devtools'
 function createRequest(method: string): IncomingMessage {
   return Object.assign(new EventEmitter(), {
     method,
+    headers: { 'content-type': 'application/json' },
     resume: vi.fn(),
   }) as IncomingMessage
 }

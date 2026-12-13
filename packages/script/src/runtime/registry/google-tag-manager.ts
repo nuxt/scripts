@@ -108,19 +108,20 @@ export function useScriptGoogleTagManager<T extends GoogleTagManagerApi>(
   return useRegistryScript<T, typeof GoogleTagManagerOptions>(
     options?.key || 'googleTagManager',
     (opts) => {
-      const dataLayerName = opts?.l ?? opts?.dataLayer ?? 'dataLayer'
+      // gtm.js reads a renamed data layer only from `l`; it ignores `gtm_data_layer`.
+      const customDataLayerName = opts?.l ?? opts?.dataLayer
+      const dataLayerName = customDataLayerName ?? 'dataLayer'
 
       return {
         scriptInput: {
           src: withQuery('https://www.googletagmanager.com/gtm.js', {
             id: opts.id,
-            l: opts.l,
+            l: customDataLayerName,
             gtm_auth: opts.auth,
             gtm_preview: opts.preview,
             gtm_cookies_win: opts.cookiesWin ? 'x' : undefined,
             gtm_debug: opts.debug ? 'x' : undefined,
             gtm_npa: opts.npa ? '1' : undefined,
-            gtm_data_layer: opts.dataLayer,
             gtm_env: opts.envName,
             gtm_auth_referrer_policy: opts.authReferrerPolicy,
           }),

@@ -16,7 +16,7 @@ links:
 ::script-docs
 ::
 
-The `watch` option defaults to `true`. The composable registers its `useScriptEventPage` watcher immediately, independently of the script trigger. Register the composable before the initial `page:finish` hook to track that route and later navigations; registering it afterward only catches subsequent navigations. Pass `siteId` explicitly: the current runtime does not apply its intended fallback of `1` when the option is omitted.
+The `watch` option defaults to `true`. The composable registers its `useScriptEventPage` watcher immediately, independently of the script trigger. Register the composable before the initial `page:finish` hook to track that route and later navigations; registering it afterward only catches subsequent navigations.
 
 ```ts
 useScriptMatomoAnalytics({

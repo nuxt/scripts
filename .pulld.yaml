@@ -1,0 +1,51 @@
+# Pulld pull request review configuration for nuxt/scripts.
+# Enables Stage 0 PR Gate, shadow Stage 1 Direction scoring, and live Stage 2
+# bundle-size / CPU-time checks across packages.
+version: 1
+preset: strict
+
+prConformance:
+  authors:
+    - harlan-zw
+classifierMode: observe
+
+systemProfile:
+  productType: monorepo
+  description: Nuxt Scripts monorepo (@nuxt/scripts, CLI, DevTools) providing privacy-first third-party script loading, bundling, first-party proxying, consent triggers, and typed script registries built on Unhead.
+  highCostFailureModes:
+    - Allowing unvalidated target hosts, private-network outbound fetches, or forwarded sensitive headers in server proxy and embed routes
+    - Loading third-party scripts before consent or configured triggers resolve, weakening user privacy defaults
+    - Increasing client runtime bundle size, adding runtime dependencies, or causing SSR hydration mismatches
+    - Breaking script registry types, first-party bundling transforms, or Nitro compatibility across downstream Nuxt apps
+  invariants:
+    - Server proxy and embed routes allowlist target domains, enforce public-network host checks, cap request body sizes, redirects, and embed response sizes, apply an idle timeout on streamed proxy responses, and strip fingerprint or auth headers
+    - Main-thread script loading honors configured triggers and consent state before loading or running third-party scripts
+    - Client runtime keeps dependencies minimal, stays tree-shakeable, and remains consistent across SSR and client hydration
+    - Generated registry types and package builds stay synchronized with packages/script/src/registry.ts
+
+review:
+  roles:
+    - correctness
+    - security
+  ignorePaths:
+    - '**/dist/**'
+    - '**/*.snap'
+
+gate:
+  enabled: true
+  skipProseOnly: true
+  sanityMaxFiles: 3
+  sanityMaxLines: 40
+  directionMode: shadow
+  directionMinLines: 80
+
+checks:
+  - id: bundle-cpu
+    paths:
+      - 'packages/**'
+    mode: live
+    metrics:
+      - bundle-size
+      - cpu-time
+      - allocations
+      - tree-shaking

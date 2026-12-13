@@ -83,7 +83,9 @@ export function requireRegistryEndpoint(componentName: string, registryKey: stri
   const endpoints = (useRuntimeConfig().public['nuxt-scripts'] as any)?.endpoints
   if (!endpoints?.[registryKey]) {
     throw createError({
-      message: `${componentName} requires \`scripts.registry.${registryKey}\` to be enabled in nuxt.config`,
+      message: endpoints?.[registryKey] === false
+        ? `${componentName} needs the \`${registryKey}\` server endpoint, which is not registered without Nitro. Pass an \`apiEndpoint\` prop to use your own.`
+        : `${componentName} requires \`scripts.registry.${registryKey}\` to be enabled in nuxt.config`,
       fatal: import.meta.dev,
     })
   }
@@ -213,10 +215,12 @@ export function useRegistryScript<T extends Record<string | symbol, any>, O = Em
   const init = scriptOptions.beforeInit
 
   if (import.meta.dev) {
+    // A URL injected by the bundler still needs validation.
+    const bundledSrc = '_bundledSrc' in userOptions ? userOptions._bundledSrc : undefined
+    const configuredSrc = typeof scriptConfig === 'object' && scriptConfig?.scriptInput?.src
+    const hasCustomSrc = userSrc && (userSrc !== bundledSrc || configuredSrc)
     scriptOptions._validate = () => {
-      // a manual trigger also means it was disabled by nuxt.config
-      // overriding the src will skip validation
-      if (!userOptions.scriptInput?.src && !scriptOptions.skipValidation && options.schema) {
+      if (!hasCustomSrc && !scriptOptions.skipValidation && options.schema) {
         return validateScriptInputSchema(options.schema, userOptions)
       }
     }

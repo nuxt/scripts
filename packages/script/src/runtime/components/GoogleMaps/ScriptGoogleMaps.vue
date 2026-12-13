@@ -81,8 +81,6 @@ export interface ScriptGoogleMapsExpose {
     (key: 'marker'): Promise<google.maps.MarkerLibrary>
     (key: 'places'): Promise<google.maps.PlacesLibrary>
     (key: 'geometry'): Promise<google.maps.GeometryLibrary>
-    (key: 'drawing'): Promise<google.maps.DrawingLibrary>
-    (key: 'visualization'): Promise<google.maps.VisualizationLibrary>
     (key: string): Promise<any>
   }
 }
@@ -317,8 +315,6 @@ const libraries = new Map<string, any>()
 function importLibrary(key: 'marker'): Promise<google.maps.MarkerLibrary>
 function importLibrary(key: 'places'): Promise<google.maps.PlacesLibrary>
 function importLibrary(key: 'geometry'): Promise<google.maps.GeometryLibrary>
-function importLibrary(key: 'drawing'): Promise<google.maps.DrawingLibrary>
-function importLibrary(key: 'visualization'): Promise<google.maps.VisualizationLibrary>
 function importLibrary(key: string): Promise<any>
 function importLibrary<T>(key: string): Promise<T> {
   if (libraries.has(key))
@@ -545,16 +541,50 @@ function isPixelValue(value: string | number | undefined): boolean {
   return false
 }
 
+// Keyboard accessibility: dispatch the configured trigger event on Enter/Space
+// so users navigating via keyboard can load the map.
+const keyboardTriggerable = computed(() => {
+  if (status.value !== 'awaitingLoad')
+    return false
+  const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
+  // useScriptTriggerElement ignores event names when the list has an immediate or visibility trigger.
+  if (triggers.some(t => typeof t === 'string' && ['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t)))
+    return false
+  // useScriptTriggerElement drops empty names, so they cannot dispatch a load event.
+  return triggers.some(t => typeof t === 'string' && t !== '')
+})
+
+function onPlaceholderKeydown(e: KeyboardEvent) {
+  // Keys from slot controls belong to those controls.
+  if (e.target !== e.currentTarget)
+    return
+  if (e.key !== 'Enter' && e.key !== ' ')
+    return
+  e.preventDefault()
+  if (!rootEl.value)
+    return
+  const triggers = (Array.isArray(props.trigger) ? props.trigger : [props.trigger]).filter(Boolean) as string[]
+  for (const t of triggers) {
+    if (typeof t !== 'string')
+      continue
+    if (['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+      continue
+    rootEl.value.dispatchEvent(new Event(t, { bubbles: false }))
+  }
+}
+
 const rootAttrs = computed(() => {
+  const interactive = keyboardTriggerable.value
   return defu(props.rootAttrs, {
     'aria-busy': status.value === 'loading',
     'aria-label': status.value === 'awaitingLoad'
-      ? 'Google Maps'
+      ? (interactive ? 'Load Google Maps' : 'Google Maps')
       : status.value === 'loading'
         ? 'Google Maps Loading'
         : 'Google Maps',
     'aria-live': 'polite',
-    'role': 'application',
+    'role': interactive ? 'button' : 'application',
+    'tabindex': interactive ? 0 : undefined,
     'style': {
       cursor: 'pointer',
       position: 'relative',
@@ -594,7 +624,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="rootEl" v-bind="rootAttrs">
+  <div ref="rootEl" v-bind="rootAttrs" @keydown="keyboardTriggerable ? onPlaceholderKeydown($event) : undefined">
     <div v-show="isMapReady" ref="mapEl" :style="{ width: '100%', height: '100%', maxWidth: '100%' }" />
     <slot v-if="!isMapReady" name="placeholder" />
     <slot v-if="status !== 'awaitingLoad' && !isMapReady" name="loading">

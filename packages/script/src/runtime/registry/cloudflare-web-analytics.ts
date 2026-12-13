@@ -33,13 +33,13 @@ export function useScriptCloudflareWebAnalytics<T extends CloudflareWebAnalytics
   return useRegistryScript<T, typeof CloudflareWebAnalyticsOptions>('cloudflareWebAnalytics', options => ({
     scriptInput: {
       'src': 'https://static.cloudflareinsights.com/beacon.min.js',
-      'data-cf-beacon': JSON.stringify({ token: options.token, spa: options.spa || true }),
+      'data-cf-beacon': JSON.stringify({ token: options.token, spa: options.spa ?? true }),
       'crossorigin': false,
     },
     schema: import.meta.dev ? CloudflareWebAnalyticsOptions : undefined,
     scriptOptions: {
-      // we want to load earlier so that the web vitals reports are correct
-      trigger: 'client',
+      // Load early for Web Vitals unless the user chose another trigger.
+      trigger: (options as CloudflareWebAnalyticsInput).scriptOptions?.trigger ?? 'client',
       use() {
         return { __cfBeacon: window.__cfBeacon }
       },
