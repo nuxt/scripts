@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { scriptRegistry } from '~/composables/state'
+import { registryDocsUrl, scriptRegistry } from '~/composables/state'
 
 const capabilityDefs = [
   { key: 'bundle', label: 'Bundle', icon: 'i-carbon-archive', desc: 'Downloaded at build time, served from your domain' },
@@ -118,7 +118,7 @@ function capStateLabel(state: CapState): string {
 
             <!-- Docs link -->
             <a
-              :href="`https://scripts.nuxt.com/scripts/${script.label.toLowerCase().replace(/ /g, '-')}`"
+              :href="registryDocsUrl(script.registryKey)"
               target="_blank"
               class="opacity-0 group-hover:opacity-60 focus-visible:opacity-60 transition-opacity flex-shrink-0"
               aria-label="View documentation"
