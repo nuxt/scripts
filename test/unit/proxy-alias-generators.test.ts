@@ -7,11 +7,11 @@ import { buildProxyConfigsFromRegistry, generatePartytownResolveUrl, registry } 
 const ALIASES = { 'us.i.posthog.com': 'ph' }
 
 /** Runs the generated intercept plugin on `https://my-site.test` and returns the URLs it hands to native fetch. */
-async function fetchThroughIntercept(proxyPrefix: string, urls: string[]): Promise<unknown[]> {
+async function fetchThroughIntercept(proxyPrefix: string, urls: string[], extraDomains: string[] = []): Promise<unknown[]> {
   const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response())
   const generated = generateInterceptPluginContents(proxyPrefix, {
     domainAliases: ALIASES,
-    proxiedDomains: ['us.i.posthog.com', 'www.google.*', 'www.google-analytics.com'],
+    proxiedDomains: ['us.i.posthog.com', 'www.google.*', 'www.google-analytics.com', ...extraDomains],
   })
     .replace('import { defineNuxtPlugin } from \'nuxt/app\'\n\n', '')
     .replace('export default ', '')
@@ -169,6 +169,16 @@ describe('proxy alias - generated runtime code (#814)', () => {
         'https://t.example.test/_scripts/p/ph/e/',
         'https://t.example.test/_scripts/p/www.google-analytics.com/g/collect?v=2',
         'https://my-site.test/collect',
+      ])
+    })
+
+    it('leaves URLs under the proxy prefix alone when the proxy host is also a proxied domain', async () => {
+      expect(await fetchThroughIntercept('https://t.example.test/_scripts/p', [
+        'https://t.example.test/_scripts/p/www.google-analytics.com/g/collect?v=2',
+        'https://t.example.test/api/event',
+      ], ['t.example.test'])).toEqual([
+        'https://t.example.test/_scripts/p/www.google-analytics.com/g/collect?v=2',
+        'https://t.example.test/_scripts/p/t.example.test/api/event',
       ])
     })
   })

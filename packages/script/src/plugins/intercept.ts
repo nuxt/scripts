@@ -32,6 +32,8 @@ export default defineNuxtPlugin({
     function proxyUrl(url) {
       try {
         const parsed = new URL(url, location.origin);
+        const proxyBase = new URL(proxyPrefix + '/', location.origin);
+        if (parsed.origin === proxyBase.origin && parsed.pathname.startsWith(proxyBase.pathname)) return url;
         if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== location.origin
           && proxiedDomains.some(domain => matchDomain(parsed.host, domain))) {
           const seg = domainAliases[parsed.host] || parsed.host;
