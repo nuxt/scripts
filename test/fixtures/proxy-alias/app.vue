@@ -4,9 +4,11 @@
 const scripts = useRuntimeConfig().public.scripts as Record<string, any>
 const endpoint = scripts?.plausibleAnalytics?.endpoint ?? 'NO_ENDPOINT'
 const posthogHost = scripts?.posthog?.apiHost ?? 'DIRECT_POSTHOG'
+const gaEndpoint = (useRuntimeConfig().public['nuxt-scripts'] as Record<string, any>)?.proxyEndpoints?.googleAnalytics ?? 'NO_ENDPOINT'
 </script>
 
 <template>
   <div id="plausible-endpoint">{{ endpoint }}</div>
   <div id="posthog-host">{{ posthogHost }}</div>
+  <div id="ga-endpoint">{{ gaEndpoint }}</div>
 </template>

@@ -35,7 +35,7 @@ export default defineNuxtPlugin({
         if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== location.origin
           && proxiedDomains.some(domain => matchDomain(parsed.host, domain))) {
           const seg = domainAliases[parsed.host] || parsed.host;
-          return location.origin + proxyPrefix + '/' + seg + parsed.pathname + parsed.search;
+          return new URL(proxyPrefix + '/' + seg + parsed.pathname + parsed.search, location.origin).href;
         }
       } catch { /* Invalid URL inputs retain native behavior. */ }
       return url;

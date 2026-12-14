@@ -436,6 +436,13 @@ export interface ModuleOptions {
    */
   proxy?: {
     /**
+     * Origin for client-facing proxy URLs (intercept plugin, bundle rewrites, registry endpoints).
+     * Server routes and bundled assets keep their relative paths.
+     *
+     * @example 'https://t.example.com'
+     */
+    origin?: string
+    /**
      * Replace third-party hostnames in proxy paths with aliases, so the real domain
      * (e.g. a self-hosted analytics host) never appears in client-facing URLs.
      *
@@ -776,6 +783,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // domains at runtime, so it's safe to register even when no scripts use proxy.
     const scriptsBase = config.prefix || '/_scripts'
     const proxyPrefix = `${scriptsBase}/p`
+    const clientProxyPrefix = config.proxy?.origin ? new URL(proxyPrefix, config.proxy.origin).href : proxyPrefix
     const assetsPrefix = `${scriptsBase}/assets`
     const proxyConfigs: Partial<Record<RegistryScriptKey, ProxyConfig>> = {}
 
@@ -1081,7 +1089,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           }
 
           if (proxyConfig.autoInject && config.registry)
-            applyAutoInject(config.registry, nuxt.options.runtimeConfig, proxyPrefix, key, proxyConfig.autoInject, proxyAlias)
+            applyAutoInject(config.registry, nuxt.options.runtimeConfig, clientProxyPrefix, key, proxyConfig.autoInject, proxyAlias)
 
           if (nuxt.options.dev)
             devtoolsScripts.push(buildDevtoolsEntry(key, script, configKey, proxyConfig))
@@ -1115,7 +1123,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         const aliasToDomain = invertAliasMap(domainAliases)
         if (proxyConfigs.googleAnalytics) {
           nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-            { proxyEndpoints: { googleAnalytics: aliasProxyValue(`${proxyPrefix}/www.google-analytics.com`, proxyPrefix, proxyAlias) } },
+            { proxyEndpoints: { googleAnalytics: aliasProxyValue(`${clientProxyPrefix}/www.google-analytics.com`, clientProxyPrefix, proxyAlias) } },
             nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
           ) as any
         }
@@ -1125,7 +1133,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           addServerHandler({ route: `${proxyPrefix}/**`, handler: await resolvePath('./runtime/server/proxy-handler') })
           addPluginTemplate({
             filename: 'nuxt-scripts-intercept.client.mjs',
-            getContents() { return generateInterceptPluginContents(proxyPrefix, { testMode: !!nuxt.options.test, domainAliases, proxiedDomains }) },
+            getContents() { return generateInterceptPluginContents(clientProxyPrefix, { testMode: !!nuxt.options.test, domainAliases, proxiedDomains }) },
           })
         }
 
@@ -1153,7 +1161,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         if (proxiedDomains.length && partytownScripts.size && hasNuxtModule('@nuxtjs/partytown')) {
           const partytownConfig = (nuxt.options as any).partytown || {}
           if (!partytownConfig.resolveUrl) {
-            partytownConfig.resolveUrl = generatePartytownResolveUrl(proxyPrefix, domainAliases, proxiedDomains)
+            partytownConfig.resolveUrl = generatePartytownResolveUrl(clientProxyPrefix, domainAliases, proxiedDomains)
             ;(nuxt.options as any).partytown = partytownConfig
             logger.info('[partytown] Auto-configured resolveUrl for proxy')
           }
@@ -1180,7 +1188,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         scripts: registryScriptsWithImport,
         registryConfig: nuxt.options.runtimeConfig.public.scripts as Record<string, any> | undefined,
         proxyConfigs,
-        proxyPrefix,
+        proxyPrefix: clientProxyPrefix,
         domainAliases,
         partytownScripts,
         moduleDetected(module) {

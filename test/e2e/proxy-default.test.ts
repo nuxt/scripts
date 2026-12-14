@@ -10,6 +10,7 @@ await setup({
   nuxtConfig: {
     scripts: {
       registry: {
+        googleAnalytics: { id: 'G-TEST', proxy: false },
         plausibleAnalytics: { domain: 'example.com', proxy: false },
       },
     },
