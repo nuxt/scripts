@@ -9,8 +9,12 @@ const GRAVATAR_HASH_RE = /^[a-f\d]{64}$/i
 const GRAVATAR_RATINGS = new Set(['g', 'pg', 'r', 'x'])
 function firstString(value: unknown): string | undefined {
   return Array.isArray(value)
-    ? (typeof value[0] === 'string' ? value[0] : undefined)
-    : (typeof value === 'string' ? value : undefined)
+    ? (typeof value[0] === 'string'
+        ? value[0]
+        : undefined)
+    : (typeof value === 'string'
+        ? value
+        : undefined)
 }
 
 const cachedGravatarFetch = createCachedBinaryFetch('nuxt-scripts-gravatar', 3600, {

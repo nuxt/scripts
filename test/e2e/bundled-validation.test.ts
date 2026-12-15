@@ -9,7 +9,10 @@ describe('bundled registry validation', { timeout: 120000 }, async () => {
   await setupFixture({
     rootDir: resolve('../fixtures/bundled-validation'),
     browser: true,
-    browserOptions: { type: 'chromium', launch: { headless: true } },
+    browserOptions: {
+      type: 'chromium',
+      launch: { headless: true },
+    },
     dev: true,
   })
 

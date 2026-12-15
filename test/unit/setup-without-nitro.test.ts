@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '../../packages/script/src/logger'
 import nuxtScripts from '../../packages/script/src/module'
 
-const { getNitroVersion } = vi.hoisted(() => ({ getNitroVersion: vi.fn() }))
+const { getNitroVersion } = vi.hoisted(() => ({
+  getNitroVersion: vi.fn(),
+}))
 
 vi.mock('../../packages/script/node_modules/@nuxt/kit', async (importOriginal) => {
   const kit = await importOriginal<typeof import('@nuxt/kit')>()
@@ -33,8 +35,20 @@ describe('module setup without Nitro', () => {
   })
 
   it.each([
-    ['a server builder without Nitro', { server: { builder: 'vite' } }, undefined, '`@nuxt/vite-server`'],
-    ['a Nitro server builder whose Nitro version is unknown', {}, () => undefined, '`@nuxt/nitro-server`'],
+    [
+      'a server builder without Nitro',
+      {
+        server: { builder: 'vite' },
+      },
+      undefined,
+      '`@nuxt/vite-server`',
+    ],
+    [
+      'a Nitro server builder whose Nitro version is unknown',
+      {},
+      () => undefined,
+      '`@nuxt/nitro-server`',
+    ],
   ])('completes on %s', async (_, config, nitroVersion, builderName) => {
     if (nitroVersion)
       getNitroVersion.mockImplementationOnce(nitroVersion)
@@ -100,7 +114,9 @@ describe('module setup without Nitro', () => {
         _prepare: true,
         compatibilityDate: '2025-07-01',
         modules: [nuxtScripts],
-        scripts: { registry: { vercelAnalytics: {} } },
+        scripts: {
+          registry: { vercelAnalytics: {} },
+        },
       },
     })
 
@@ -109,7 +125,13 @@ describe('module setup without Nitro', () => {
   })
 
   it.each([
-    ['a server builder without Nitro', { server: { builder: 'vite' } }, false],
+    [
+      'a server builder without Nitro',
+      {
+        server: { builder: 'vite' },
+      },
+      false,
+    ],
     ['a Nitro server builder', {}, true],
   ])('registers the bundled script dev handler only with Nitro (%s)', async (_, config, registered) => {
     nuxt = await loadNuxt({

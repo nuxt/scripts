@@ -23,7 +23,10 @@ vi.mock('#nuxt-scripts/nitro', () => ({
       const expired = !entry || Date.now() - entry.mtime > options.maxAge * 1000
       const resolve = expired
         ? handler(...args).then((value: unknown) => {
-            store.set(key, { value, mtime: Date.now() })
+            store.set(key, {
+              value,
+              mtime: Date.now(),
+            })
             return value
           })
         : Promise.resolve(entry!.value)

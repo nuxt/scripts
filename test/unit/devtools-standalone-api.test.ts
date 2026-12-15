@@ -60,7 +60,10 @@ function get(middleware: Middleware, headers: Record<string, string> = {}) {
   let body = ''
   const res = createResponse(value => body = value || '')
   middleware(createRequest('GET', headers), res)
-  return { res, state: JSON.parse(body) }
+  return {
+    res,
+    state: JSON.parse(body),
+  }
 }
 
 function allowOriginHeader(res: TestResponse) {
@@ -70,7 +73,11 @@ function allowOriginHeader(res: TestResponse) {
 describe('standalone devtools state API', () => {
   it('decodes JSON after joining UTF-8 chunks', async () => {
     const middleware = setupMiddleware()
-    const payload = Buffer.from(JSON.stringify({ scripts: { sdk: { label: 'A🌏B' } } }))
+    const payload = Buffer.from(JSON.stringify({
+      scripts: {
+        sdk: { label: 'A🌏B' },
+      },
+    }))
     const emojiOffset = payload.indexOf(Buffer.from('🌏'))
     const splitOffset = emojiOffset + 2
     const request = createRequest('POST', { 'content-type': 'application/json' })
@@ -92,13 +99,20 @@ describe('standalone devtools state API', () => {
 
   it('allows the standalone devtools UI on a local origin to read the state', () => {
     const middleware = setupMiddleware()
-    for (const origin of ['http://localhost:3030', 'http://127.0.0.1:3030', 'http://[::1]:3030', 'http://devtools.localhost'])
+    for (const origin of [
+      'http://localhost:3030',
+      'http://127.0.0.1:3030',
+      'http://[::1]:3030',
+      'http://devtools.localhost',
+    ])
       expect(allowOriginHeader(get(middleware, { origin }).res)).toBe(origin)
   })
 
   it('rejects state writes that are not JSON requests', async () => {
     const middleware = setupMiddleware()
-    const body = JSON.stringify({ scripts: { injected: {} } })
+    const body = JSON.stringify({
+      scripts: { injected: {} },
+    })
     const res = await post(middleware, body, { 'content-type': 'text/plain', 'origin': 'https://evil.example' })
 
     expect(res.statusCode).toBe(415)
@@ -107,7 +121,9 @@ describe('standalone devtools state API', () => {
 
   it('accepts JSON state writes with a charset parameter', async () => {
     const middleware = setupMiddleware()
-    const body = JSON.stringify({ scripts: { sdk: {} } })
+    const body = JSON.stringify({
+      scripts: { sdk: {} },
+    })
     const res = await post(middleware, body, { 'content-type': 'Application/JSON; charset=utf-8' })
 
     expect(res.statusCode).toBe(200)

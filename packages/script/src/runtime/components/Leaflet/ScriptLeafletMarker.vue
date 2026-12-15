@@ -34,7 +34,18 @@ defineSlots<{
 }>()
 
 const mapContext = inject(LEAFLET_MAP_INJECTION_KEY, undefined)
-const markerEvents = ['click', 'dblclick', 'mousedown', 'mouseover', 'mouseout', 'contextmenu', 'dragstart', 'drag', 'dragend', 'move'] as const
+const markerEvents = [
+  'click',
+  'dblclick',
+  'mousedown',
+  'mouseover',
+  'mouseout',
+  'contextmenu',
+  'dragstart',
+  'drag',
+  'dragend',
+  'move',
+] as const
 
 function markerOptions(): Leaflet.MarkerOptions {
   return {

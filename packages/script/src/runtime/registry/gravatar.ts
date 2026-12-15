@@ -37,7 +37,9 @@ export function useScriptGravatar<T extends GravatarApi>(_options?: GravatarInpu
       scriptInput: {
         src: 'https://secure.gravatar.com/js/gprofiles.js',
       },
-      schema: import.meta.dev ? GravatarOptions : undefined,
+      schema: import.meta.dev
+        ? GravatarOptions
+        : undefined,
       scriptOptions: {
         use: () => {
           const prefix = scriptsPrefix()
@@ -45,9 +47,15 @@ export function useScriptGravatar<T extends GravatarApi>(_options?: GravatarInpu
           const path = `${prefix}/proxy/gravatar`
           return {
             getAvatarUrl: (hash: string, overrides?: { size?: number, default?: string, rating?: string }) =>
-              proxyUrl(path, { hash, ...buildQuery(overrides) }),
+              proxyUrl(path, {
+                hash,
+                ...buildQuery(overrides),
+              }),
             getAvatarUrlFromEmail: (email: string, overrides?: { size?: number, default?: string, rating?: string }) =>
-              proxyUrl(path, { email, ...buildQuery(overrides) }),
+              proxyUrl(path, {
+                email,
+                ...buildQuery(overrides),
+              }),
           }
         },
       },

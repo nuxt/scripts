@@ -22,7 +22,9 @@ export function useScriptTriggerInteraction(options: InteractionScriptTriggerOpt
     throw new Error('[nuxt-scripts] Interaction script triggers require at least one event.')
 
   const target = options.target === undefined
-    ? () => typeof document === 'undefined' ? null : document.documentElement
+    ? () => typeof document === 'undefined'
+        ? null
+        : document.documentElement
     : () => {
         if (!options.target && import.meta.dev)
           console.warn('[nuxt-scripts] Interaction script trigger has no event target; the script will remain unloaded.')

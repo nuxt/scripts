@@ -11,7 +11,9 @@ const { code, lang, lines = false, transformRendered } = defineProps<{
 const highlight = useRenderCodeHighlight(() => code, lang)
 
 const rendered = computed(() => {
-  return transformRendered ? transformRendered(highlight.value || '') : highlight.value
+  return transformRendered
+    ? transformRendered(highlight.value || '')
+    : highlight.value
 })
 </script>
 

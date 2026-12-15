@@ -37,7 +37,9 @@ export function useScriptPostHog<T extends PostHogApi>(_options?: PostHogInput):
   const instance = useRegistryScript<T, typeof PostHogOptions>('posthog', (options) => {
     return {
       scriptMode: 'npm', // Use NPM mode - no external script tag
-      schema: import.meta.dev ? PostHogOptions : undefined,
+      schema: import.meta.dev
+        ? PostHogOptions
+        : undefined,
       scriptOptions: {
         use() {
           // SSR guard - don't access window on server

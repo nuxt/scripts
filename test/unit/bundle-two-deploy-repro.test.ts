@@ -10,11 +10,17 @@ import { NuxtScriptBundleTransformer } from '../../packages/script/src/plugins/t
 
 vi.mock('ohash', async (og) => {
   const mod = await og<typeof import('ohash')>()
-  return { ...mod, hash: vi.fn(mod.hash) }
+  return {
+    ...mod,
+    hash: vi.fn(mod.hash),
+  }
 })
 vi.mock('ufo', async (og) => {
   const mod = await og<typeof import('ufo')>()
-  return { ...mod, hasProtocol: vi.fn(mod.hasProtocol) }
+  return {
+    ...mod,
+    hasProtocol: vi.fn(mod.hasProtocol),
+  }
 })
 
 const mockBundleStorage: any = {
@@ -37,13 +43,23 @@ vi.mocked(hasProtocol).mockImplementation(() => true)
 vi.mocked(hash).mockImplementation(() => 'adsbygoogle')
 
 const mockNuxt = {
-  options: { buildDir: '.nuxt', app: { baseURL: '/' }, runtimeConfig: { app: {} } },
-  hooks: { hook: vi.fn() },
+  options: {
+    buildDir: '.nuxt',
+    app: { baseURL: '/' },
+    runtimeConfig: { app: {} },
+  },
+  hooks: {
+    hook: vi.fn(),
+  },
 } as any
 
 async function runTransform(code: string, options?: AssetBundlerTransformerOptions) {
   mockBundleStorage.hasItem.mockResolvedValue(false)
-  const plugin = NuxtScriptBundleTransformer({ renderedScript: new Map(), ...options, nuxt: mockNuxt }).vite() as any
+  const plugin = NuxtScriptBundleTransformer({
+    renderedScript: new Map(),
+    ...options,
+    nuxt: mockNuxt,
+  }).vite() as any
   const out = await plugin.transform.handler.call({}, code, 'file.js')
   return out?.code as string
 }
@@ -52,7 +68,9 @@ function mockUpstreamBody(bytes: Buffer) {
   fetchMock.mockResolvedValueOnce({
     ok: true,
     arrayBuffer: () => Promise.resolve(bytes),
-    headers: { get: () => null },
+    headers: {
+      get: () => null,
+    },
     _data: bytes,
   } as any)
 }

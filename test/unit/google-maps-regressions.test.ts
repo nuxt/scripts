@@ -67,7 +67,9 @@ describe('google Maps Regressions', () => {
       handlers.get('center_changed')!()
       expect(emit).toHaveBeenCalledWith('center_changed')
 
-      const mouseEvent = { latLng: { lat: 0, lng: 0 } }
+      const mouseEvent = {
+        latLng: { lat: 0, lng: 0 },
+      }
       handlers.get('click')!(mouseEvent)
       expect(emit).toHaveBeenCalledWith('click', mouseEvent)
     })
@@ -372,38 +374,61 @@ describe('google Maps Regressions', () => {
 
     it('old behavior: setOptions resets zoom and center on unrelated re-render', () => {
       const map = createMockMap()
-      const options = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc' }
+      const options = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+      }
 
       // User has panned/zoomed the map, but parent re-renders and the watcher fires.
       // Old code passed full options, resetting zoom and center to initial values.
       applyOptionsOld(map, options)
 
       expect(map.setOptions).toHaveBeenCalledWith(
-        expect.objectContaining({ zoom: 12, center: { lat: 40, lng: -74 } }),
+        expect.objectContaining({
+          zoom: 12,
+          center: { lat: 40, lng: -74 },
+        }),
       )
     })
 
     it('fixed behavior: setOptions excludes zoom, center, mapId, and colorScheme', () => {
       const map = createMockMap()
-      const options = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc', disableDefaultUI: true }
+      const options = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+        disableDefaultUI: true,
+      }
 
       applyOptionsFixed(map, options)
 
       expect(map.setOptions).toHaveBeenCalledWith({ disableDefaultUI: true })
       expect(map.setOptions).not.toHaveBeenCalledWith(
-        expect.objectContaining({ center: expect.anything() }),
+        expect.objectContaining({
+          center: expect.anything(),
+        }),
       )
       expect(map.setOptions).not.toHaveBeenCalledWith(
-        expect.objectContaining({ zoom: expect.anything() }),
+        expect.objectContaining({
+          zoom: expect.anything(),
+        }),
       )
       expect(map.setOptions).not.toHaveBeenCalledWith(
-        expect.objectContaining({ mapId: expect.anything() }),
+        expect.objectContaining({
+          mapId: expect.anything(),
+        }),
       )
     })
 
     it('old behavior: repeated overlay toggles reset zoom/center every time', () => {
       const map = createMockMap()
-      const baseOptions = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc', disableDefaultUI: true }
+      const baseOptions = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+        disableDefaultUI: true,
+      }
 
       // Simulate 3 re-renders from overlay open/close/open
       for (let i = 0; i < 3; i++) {
@@ -420,7 +445,12 @@ describe('google Maps Regressions', () => {
 
     it('fixed behavior: repeated overlay toggles never reset zoom/center', () => {
       const map = createMockMap()
-      const baseOptions = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc', disableDefaultUI: true }
+      const baseOptions = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+        disableDefaultUI: true,
+      }
 
       // Simulate 3 re-renders from overlay open/close/open
       for (let i = 0; i < 3; i++) {
@@ -447,7 +477,10 @@ describe('google Maps Regressions', () => {
       }
 
       for (let i = 0; i < 3; i++) {
-        applyOptionsWithStableGuard(map, { ...baseOptions, restriction: { strictBounds: false } }, baseOptions)
+        applyOptionsWithStableGuard(map, {
+          ...baseOptions,
+          restriction: { strictBounds: false },
+        }, baseOptions)
       }
 
       expect(map.setOptions).not.toHaveBeenCalled()
@@ -457,8 +490,18 @@ describe('google Maps Regressions', () => {
 
     it('fixed behavior: real non-position option changes still call setOptions', () => {
       const map = createMockMap()
-      const previousOptions = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc', disableDefaultUI: true }
-      const nextOptions = { center: { lat: 40, lng: -74 }, zoom: 12, mapId: 'abc', disableDefaultUI: false }
+      const previousOptions = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+        disableDefaultUI: true,
+      }
+      const nextOptions = {
+        center: { lat: 40, lng: -74 },
+        zoom: 12,
+        mapId: 'abc',
+        disableDefaultUI: false,
+      }
 
       applyOptionsWithStableGuard(map, nextOptions, previousOptions)
 
@@ -479,8 +522,12 @@ describe('google Maps Regressions', () => {
     ) {
       const current = map.getCenter()
       if (current) {
-        const newLat = typeof (newCenter as any).lat === 'function' ? (newCenter as any).lat() : (newCenter as any).lat
-        const newLng = typeof (newCenter as any).lng === 'function' ? (newCenter as any).lng() : (newCenter as any).lng
+        const newLat = typeof (newCenter as any).lat === 'function'
+          ? (newCenter as any).lat()
+          : (newCenter as any).lat
+        const newLng = typeof (newCenter as any).lng === 'function'
+          ? (newCenter as any).lng()
+          : (newCenter as any).lng
         if (current.lat() === newLat && current.lng() === newLng)
           return
       }
@@ -490,7 +537,10 @@ describe('google Maps Regressions', () => {
     it('should skip setCenter when lat/lng are unchanged', () => {
       const map = createMockMap()
       // Mock getCenter returns { lat: () => 40, lng: () => -74 }
-      map.getCenter.mockReturnValue({ lat: () => 40, lng: () => -74 })
+      map.getCenter.mockReturnValue({
+        lat: () => 40,
+        lng: () => -74,
+      })
 
       // Same coordinates as current position — should NOT call setCenter
       applyCenterUpdate(map, { lat: 40, lng: -74 })
@@ -500,7 +550,10 @@ describe('google Maps Regressions', () => {
 
     it('should call setCenter when lat/lng actually change', () => {
       const map = createMockMap()
-      map.getCenter.mockReturnValue({ lat: () => 40, lng: () => -74 })
+      map.getCenter.mockReturnValue({
+        lat: () => 40,
+        lng: () => -74,
+      })
 
       // Different coordinates — should call setCenter
       applyCenterUpdate(map, { lat: 41, lng: -73 })
@@ -510,10 +563,16 @@ describe('google Maps Regressions', () => {
 
     it('should handle LatLng objects with function accessors', () => {
       const map = createMockMap()
-      map.getCenter.mockReturnValue({ lat: () => 40, lng: () => -74 })
+      map.getCenter.mockReturnValue({
+        lat: () => 40,
+        lng: () => -74,
+      })
 
       // Same coordinates via function accessors — should NOT call setCenter
-      applyCenterUpdate(map, { lat: () => 40, lng: () => -74 } as any)
+      applyCenterUpdate(map, {
+        lat: () => 40,
+        lng: () => -74,
+      } as any)
 
       expect(map.setCenter).not.toHaveBeenCalled()
     })
@@ -524,15 +583,25 @@ describe('google Maps Regressions', () => {
           return undefined
         if (typeof center === 'string')
           return `query:${center}`
-        const lat = typeof center.lat === 'function' ? center.lat() : center.lat
-        const lng = typeof center.lng === 'function' ? center.lng() : center.lng
+        const lat = typeof center.lat === 'function'
+          ? center.lat()
+          : center.lat
+        const lng = typeof center.lng === 'function'
+          ? center.lng()
+          : center.lng
         if (lat != null && lng != null)
           return `latlng:${lat},${lng}`
         return center
       }
 
-      const firstRender = { center: { lat: -34.397, lng: 150.644 }, zoom: 8 }
-      const secondRender = { center: { lat: -34.397, lng: 150.644 }, zoom: 8 }
+      const firstRender = {
+        center: { lat: -34.397, lng: 150.644 },
+        zoom: 8,
+      }
+      const secondRender = {
+        center: { lat: -34.397, lng: 150.644 },
+        zoom: 8,
+      }
 
       expect(firstRender.center).not.toBe(secondRender.center)
       expect(getCenterWatchKey(firstRender.center)).toBe(getCenterWatchKey(secondRender.center))
@@ -542,8 +611,12 @@ describe('google Maps Regressions', () => {
       function getCenterWatchKey(center: any) {
         if (!center)
           return undefined
-        const lat = typeof center.lat === 'function' ? center.lat() : center.lat
-        const lng = typeof center.lng === 'function' ? center.lng() : center.lng
+        const lat = typeof center.lat === 'function'
+          ? center.lat()
+          : center.lat
+        const lng = typeof center.lng === 'function'
+          ? center.lng()
+          : center.lng
         return `latlng:${lat},${lng}`
       }
 
@@ -574,8 +647,12 @@ describe('google Maps Regressions', () => {
 
     it('changes the center watch key when coordinates actually change', () => {
       function getCenterWatchKey(center: any) {
-        const lat = typeof center.lat === 'function' ? center.lat() : center.lat
-        const lng = typeof center.lng === 'function' ? center.lng() : center.lng
+        const lat = typeof center.lat === 'function'
+          ? center.lat()
+          : center.lat
+        const lng = typeof center.lng === 'function'
+          ? center.lng()
+          : center.lng
         return `latlng:${lat},${lng}`
       }
 
@@ -661,7 +738,9 @@ describe('google Maps Regressions', () => {
     }, currentColorMode: 'light' | 'dark') {
       if (!props.mapIds && !props.colorMode && !props.hasNuxtColorMode)
         return undefined
-      return currentColorMode === 'dark' ? 'DARK' : 'LIGHT'
+      return currentColorMode === 'dark'
+        ? 'DARK'
+        : 'LIGHT'
     }
 
     function applyOptionsFixed(map: ReturnType<typeof createMockMap>, options: Record<string, any>) {
@@ -683,15 +762,21 @@ describe('google Maps Regressions', () => {
 
       expect(map.setOptions).toHaveBeenCalledWith({ disableDefaultUI: true })
       expect(map.setOptions).not.toHaveBeenCalledWith(
-        expect.objectContaining({ mapId: expect.anything() }),
+        expect.objectContaining({
+          mapId: expect.anything(),
+        }),
       )
       expect(map.setOptions).not.toHaveBeenCalledWith(
-        expect.objectContaining({ colorScheme: expect.anything() }),
+        expect.objectContaining({
+          colorScheme: expect.anything(),
+        }),
       )
     })
 
     it('resolves a different mapId per color mode when both light and dark are provided', () => {
-      const props = { mapIds: { light: 'LIGHT_ID', dark: 'DARK_ID' } }
+      const props = {
+        mapIds: { light: 'LIGHT_ID', dark: 'DARK_ID' },
+      }
 
       expect(resolveMapId(props, 'light')).toBe('LIGHT_ID')
       expect(resolveMapId(props, 'dark')).toBe('DARK_ID')
@@ -701,7 +786,9 @@ describe('google Maps Regressions', () => {
       // User configured one mapId in Cloud Console with both Light and Dark
       // schemes. mapIds resolves to the same id in both modes, so the only
       // signal that triggers re-init is the colorScheme value.
-      const props = { mapIds: { light: 'SAME_ID', dark: 'SAME_ID' } }
+      const props = {
+        mapIds: { light: 'SAME_ID', dark: 'SAME_ID' },
+      }
 
       expect(resolveMapId(props, 'light')).toBe('SAME_ID')
       expect(resolveMapId(props, 'dark')).toBe('SAME_ID')
@@ -761,11 +848,17 @@ describe('google Maps Regressions', () => {
       // lat/lng comparison guard then short-circuits.
       const map = createMockMap()
       // User panned to (50, 100)
-      map.getCenter.mockReturnValue({ lat: () => 50, lng: () => 100 })
+      map.getCenter.mockReturnValue({
+        lat: () => 50,
+        lng: () => 100,
+      })
 
       // Simulate: capture center → write to centerOverride
       const captured = map.getCenter()
-      const centerOverride = { lat: captured.lat(), lng: captured.lng() }
+      const centerOverride = {
+        lat: captured.lat(),
+        lng: captured.lng(),
+      }
 
       // Simulate the options computed after centerOverride is set:
       // `defu({ center: centerOverride, ... }, props.mapOptions, { center: props.center }, ...)`
@@ -790,16 +883,29 @@ describe('google Maps Regressions', () => {
       // back to a stale options value, and that the literal coordinate object
       // is the right shape for Google Maps.
       const map = createMockMap()
-      map.getCenter.mockReturnValue({ lat: () => 50, lng: () => 100 })
+      map.getCenter.mockReturnValue({
+        lat: () => 50,
+        lng: () => 100,
+      })
       map.getZoom.mockReturnValue(10)
 
-      const optionsValue = { zoom: 5, center: { lat: 0, lng: 0 }, mapId: 'a', colorScheme: 'DARK' }
+      const optionsValue = {
+        zoom: 5,
+        center: { lat: 0, lng: 0 },
+        mapId: 'a',
+        colorScheme: 'DARK',
+      }
 
       const center = map.getCenter()
       const zoom = map.getZoom()
       const _options = {
         ...optionsValue,
-        center: center ? { lat: center.lat(), lng: center.lng() } : optionsValue.center,
+        center: center
+          ? {
+              lat: center.lat(),
+              lng: center.lng(),
+            }
+          : optionsValue.center,
         zoom: zoom ?? optionsValue.zoom,
       }
 
@@ -824,7 +930,11 @@ describe('google Maps Regressions', () => {
       // declarative children) need a signal to re-bind after the Map instance
       // is recreated on color-mode change.
       const emit = vi.fn()
-      const exposed = { map: { value: createMockMap() } } as any
+      const exposed = {
+        map: {
+          value: createMockMap(),
+        },
+      } as any
 
       // initial ready
       emit('ready', exposed)
@@ -841,7 +951,9 @@ describe('google Maps Regressions', () => {
       // Regression: writing centerOverride from the user's pan would block
       // subsequent prop-driven center updates because centerOverride wins
       // over props in defu. Clearing it on prop change restores priority.
-      const centerOverride: { value: { lat: number, lng: number } | undefined } = { value: { lat: 50, lng: 100 } }
+      const centerOverride: { value: { lat: number, lng: number } | undefined } = {
+        value: { lat: 50, lng: 100 },
+      }
 
       // Simulate the watcher firing on prop change
       function onPropCenterChange() {

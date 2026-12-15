@@ -8,7 +8,9 @@ const setWorkerUrl = vi.fn()
 vi.mock('nuxt/app', () => ({
   useNuxtApp: () => ({}),
   createError: (input: { message: string }) => new Error(input.message),
-  useRuntimeConfig: () => ({ public: { scripts: {} } }),
+  useRuntimeConfig: () => ({
+    public: { scripts: {} },
+  }),
 }))
 
 vi.mock('../../packages/script/src/runtime/composables/useScript', async importOriginal => ({

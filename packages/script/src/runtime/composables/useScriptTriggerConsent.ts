@@ -53,7 +53,9 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
     else if (options?.consent instanceof Promise) {
       options.consent
         .then((res) => {
-          consented.value = typeof res === 'boolean' ? res : true
+          consented.value = typeof res === 'boolean'
+            ? res
+            : true
         })
         .catch(() => {
           consented.value = false
@@ -128,7 +130,9 @@ export function useScriptTriggerConsent(options?: ConsentScriptTriggerOptions): 
           return
         }
         if (options?.postConsentTrigger === 'onNuxtReady') {
-          const idleTimeout = options?.postConsentTrigger ? (nuxtApp ? onNuxtReady : requestIdleCallback) : (cb: () => void) => cb()
+          const idleTimeout = options?.postConsentTrigger
+            ? (nuxtApp ? onNuxtReady : requestIdleCallback)
+            : (cb: () => void) => cb()
           runner(() => idleTimeout(resolve))
           return
         }

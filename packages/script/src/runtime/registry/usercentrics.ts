@@ -93,11 +93,13 @@ export function useScriptUsercentrics<T extends UsercentricsApi>(
   const instance = useRegistryScript<T, typeof UsercentricsOptions>('usercentrics', (options) => {
     if (import.meta.client && options.autoblocker) {
       useHead({
-        script: [{
-          src: 'https://web.cmp.usercentrics.eu/modules/autoblocker.js',
-          tagPosition: 'head',
-          tagPriority: 'high',
-        }],
+        script: [
+          {
+            src: 'https://web.cmp.usercentrics.eu/modules/autoblocker.js',
+            tagPosition: 'head',
+            tagPriority: 'high',
+          },
+        ],
       })
     }
     return {
@@ -108,7 +110,9 @@ export function useScriptUsercentrics<T extends UsercentricsApi>(
         'data-language': options.language,
         'crossorigin': false,
       },
-      schema: import.meta.dev ? UsercentricsOptions : undefined,
+      schema: import.meta.dev
+        ? UsercentricsOptions
+        : undefined,
       scriptOptions: {
         resolve({ waitFor }) {
           return waitFor<T>((resolve) => {

@@ -36,7 +36,9 @@ describe('google Maps SFC Components Logic', () => {
 
   describe('google Maps API Integration', () => {
     it('should create marker with position', async () => {
-      const options = { position: { lat: 15, lng: 25 } }
+      const options = {
+        position: { lat: 15, lng: 25 },
+      }
 
       // Simulate what ScriptGoogleMapsMarker component does
       await mocks.mockMapsApi.importLibrary('marker')
@@ -50,7 +52,10 @@ describe('google Maps SFC Components Logic', () => {
     it('should create info window with content', () => {
       const mockElement = document.createElement('div')
       mockElement.innerHTML = '<p>Test content</p>'
-      const options = { content: mockElement, position: { lat: 0, lng: 0 } }
+      const options = {
+        content: mockElement,
+        position: { lat: 0, lng: 0 },
+      }
 
       // Simulate what ScriptGoogleMapsInfoWindow component does
       const infoWindow = new mocks.mockMapsApi.InfoWindow(options)
@@ -177,7 +182,10 @@ describe('google Maps SFC Components Logic', () => {
 
     it('should update options reactively', () => {
       const marker = mocks.mockMarker
-      const newOptions = { position: { lat: 30, lng: 40 }, title: 'Updated' }
+      const newOptions = {
+        position: { lat: 30, lng: 40 },
+        title: 'Updated',
+      }
 
       // Simulate reactive options update from components
       marker.setOptions(newOptions)
@@ -262,7 +270,11 @@ describe('google Maps SFC Components Logic', () => {
       )
 
       // Simulate a cluster render call
-      const cluster = { position: { lat: 1, lng: 2 }, count: 5, markers: [] }
+      const cluster = {
+        position: { lat: 1, lng: 2 },
+        count: 5,
+        markers: [],
+      }
       const stats = { clusters: [], markers: [] }
       const marker = renderer.render(cluster, stats)
 

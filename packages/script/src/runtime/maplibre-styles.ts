@@ -39,7 +39,9 @@ export function ensureMapLibreStyles(stylesheetUrl: string): void {
     return
 
   const injectedStylesheets = document.querySelectorAll('[data-nuxt-scripts-maplibre]')
-  link.id = injectedStylesheets.length ? `${MAPLIBRE_STYLE_ID}-${injectedStylesheets.length + 1}` : MAPLIBRE_STYLE_ID
+  link.id = injectedStylesheets.length
+    ? `${MAPLIBRE_STYLE_ID}-${injectedStylesheets.length + 1}`
+    : MAPLIBRE_STYLE_ID
   link.dataset.nuxtScriptsMaplibre = '1'
 
   document.head.append(link)

@@ -13,7 +13,10 @@ async function connect() {
   const url = urlInput.value.replace(trailingSlashes, '')
   try {
     // Verify the dev server is reachable
-    await fetch(url, { mode: 'no-cors', signal: AbortSignal.timeout(5000) })
+    await fetch(url, {
+      mode: 'no-cors',
+      signal: AbortSignal.timeout(5000),
+    })
     standaloneUrl.value = url
   }
   catch {

@@ -12,7 +12,10 @@ vi.mock('#nuxt-scripts/registry/google-maps', () => ({
 }))
 
 function settle(trigger: Promise<boolean>) {
-  return Promise.race([trigger, new Promise(resolve => setTimeout(resolve, 50, 'pending'))])
+  return Promise.race([
+    trigger,
+    new Promise(resolve => setTimeout(resolve, 50, 'pending')),
+  ])
 }
 
 describe('scriptGoogleMaps keyboard access', () => {
@@ -77,7 +80,10 @@ describe('scriptGoogleMaps keyboard access', () => {
 
   it('stays out of the tab order when the only trigger name is empty', async () => {
     const wrapper = await mountSuspended(ScriptGoogleMaps, {
-      props: { apiKey: 'test-key', trigger: [''] },
+      props: {
+        apiKey: 'test-key',
+        trigger: [''],
+      },
     })
 
     expect(wrapper.attributes('tabindex')).toBeUndefined()
@@ -86,7 +92,10 @@ describe('scriptGoogleMaps keyboard access', () => {
 
   it('stays in the tab order when an empty trigger name sits beside an event', async () => {
     const wrapper = await mountSuspended(ScriptGoogleMaps, {
-      props: { apiKey: 'test-key', trigger: ['', 'mouseenter'] },
+      props: {
+        apiKey: 'test-key',
+        trigger: ['', 'mouseenter'],
+      },
     })
 
     expect(wrapper.attributes('tabindex')).toBe('0')
@@ -96,7 +105,10 @@ describe('scriptGoogleMaps keyboard access', () => {
 
   it('stays out of the tab order when a visibility trigger wins over an event trigger', async () => {
     const wrapper = await mountSuspended(ScriptGoogleMaps, {
-      props: { apiKey: 'test-key', trigger: ['visible', 'mouseenter'] },
+      props: {
+        apiKey: 'test-key',
+        trigger: ['visible', 'mouseenter'],
+      },
     })
 
     expect(wrapper.attributes('tabindex')).toBeUndefined()
@@ -106,7 +118,9 @@ describe('scriptGoogleMaps keyboard access', () => {
   it('leaves keys from slot controls to those controls', async () => {
     const wrapper = await mountSuspended(ScriptGoogleMaps, {
       props: { apiKey: 'test-key', trigger: 'click' },
-      slots: { awaitingLoad: () => h('input', { type: 'text' }) },
+      slots: {
+        awaitingLoad: () => h('input', { type: 'text' }),
+      },
     })
 
     const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })

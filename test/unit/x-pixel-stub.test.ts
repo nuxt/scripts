@@ -45,9 +45,24 @@ describe('x Pixel stub', () => {
 
 // Check the same queued-to-live boundary for the other callable pixel stubs.
 it.each([
-  ['Meta', useScriptMetaPixel, 'fbq', 'callMethod'],
-  ['Reddit', useScriptRedditPixel, 'rdt', 'sendEvent'],
-  ['Snapchat', useScriptSnapchatPixel, 'snaptr', 'handleRequest'],
+  [
+    'Meta',
+    useScriptMetaPixel,
+    'fbq',
+    'callMethod',
+  ],
+  [
+    'Reddit',
+    useScriptRedditPixel,
+    'rdt',
+    'sendEvent',
+  ],
+  [
+    'Snapchat',
+    useScriptSnapchatPixel,
+    'snaptr',
+    'handleRequest',
+  ],
 ] as const)('%s forwards the command and receiver after loading', (_name, usePixel, globalKey, dispatcher) => {
   usePixel({ id: 'test-pixel' })
   mocks.definition.clientInit()

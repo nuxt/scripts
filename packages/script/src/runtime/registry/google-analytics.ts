@@ -118,12 +118,16 @@ export function useScriptGoogleAnalytics<T extends GoogleAnalyticsApi>(_options?
     const collectionEndpoint = import.meta.client
       ? scriptProxyEndpoint('googleAnalytics', (options as GoogleAnalyticsInput)?.scriptOptions)
       : undefined
-    const w = import.meta.client ? window as any : {}
+    const w = import.meta.client
+      ? window as any
+      : {}
     return {
       scriptInput: {
         src: withQuery('https://www.googletagmanager.com/gtag/js', { id: options?.id, l: options?.l }),
       },
-      schema: import.meta.dev ? GoogleAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? GoogleAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use: () => {
           return {

@@ -47,7 +47,9 @@ export function useScriptIntercom<T extends IntercomApi>(_options?: IntercomInpu
     scriptInput: {
       src: joinURL(`https://widget.intercom.io/widget`, options?.app_id || ''),
     },
-    schema: import.meta.dev ? IntercomOptions : undefined,
+    schema: import.meta.dev
+      ? IntercomOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { Intercom: window.Intercom }

@@ -11,7 +11,12 @@ const kit = vi.hoisted(() => ({
 vi.mock('../../packages/script/node_modules/@nuxt/kit', () => kit)
 
 function createNuxt(builder?: unknown): Nuxt {
-  return { hook: vi.fn(), options: { server: { builder } } } as unknown as Nuxt
+  return {
+    hook: vi.fn(),
+    options: {
+      server: { builder },
+    },
+  } as unknown as Nuxt
 }
 
 describe('getServerNitroVersion', () => {
@@ -34,7 +39,11 @@ describe('getServerNitroVersion', () => {
   it.each([
     ['@nuxt/vite-server'],
     ['./my-server-builder'],
-    [{ bundle: () => {} }],
+    [
+      {
+        bundle: () => {},
+      },
+    ],
   ])('returns undefined for %o, whatever Nitro version is installed', (builder) => {
     kit.getNitroVersion.mockReturnValue(2)
     expect(getServerNitroVersion(createNuxt(builder))).toBeUndefined()

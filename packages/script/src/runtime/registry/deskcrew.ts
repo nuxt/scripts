@@ -73,7 +73,9 @@ export function useScriptDeskCrew<T extends DeskCrewApi>(_options?: DeskCrewInpu
       'data-greeting': options?.greeting || undefined,
       'data-launcher': options?.launcher || undefined,
     },
-    schema: import.meta.dev ? DeskCrewOptions : undefined,
+    schema: import.meta.dev
+      ? DeskCrewOptions
+      : undefined,
     scriptOptions: {
       // `use()` rather than `resolve({ waitFor })`. desk.js is one synchronous IIFE:
       // the queue stub and the real API are assigned at the same nesting level with no

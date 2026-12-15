@@ -25,15 +25,25 @@ function runCommand(args: string[], dependencies?: Partial<CliDependencies>): { 
     writeStdout: value => stdout.push(value),
     writeStderr: value => stderr.push(value),
   }, dependencies)
-  return { exitCode, stdout: stdout.join(''), stderr: stderr.join('') }
+  return {
+    exitCode,
+    stdout: stdout.join(''),
+    stderr: stderr.join(''),
+  }
 }
 
 describe('@nuxt/scripts-cli', () => {
   it.each([
     { args: [] },
-    { args: ['help'] },
-    { args: ['--help'] },
-    { args: ['-h'] },
+    {
+      args: ['help'],
+    },
+    {
+      args: ['--help'],
+    },
+    {
+      args: ['-h'],
+    },
   ])('shows help for $args', ({ args }) => {
     expect(resolveCliCommand(args)).toEqual({
       _tag: 'Success',
@@ -152,7 +162,13 @@ describe('@nuxt/scripts-cli', () => {
     const source = `export default defineNuxtConfig({ scripts: { registry: { googleAnalytics: true } } })\n`
     writeFileSync(configPath, source)
 
-    const result = runCommand(['migrate', 'v2', '--dry-run', '--cwd', directory])
+    const result = runCommand([
+      'migrate',
+      'v2',
+      '--dry-run',
+      '--cwd',
+      directory,
+    ])
 
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('Dry run')

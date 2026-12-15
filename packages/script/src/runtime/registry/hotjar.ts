@@ -26,7 +26,9 @@ export function useScriptHotjar<T extends HotjarApi>(_options?: HotjarInput) {
     scriptInput: {
       src: `https://static.hotjar.com/c/hotjar-${options?.id}.js?sv=${options?.sv || 6}`,
     },
-    schema: import.meta.dev ? HotjarOptions : undefined,
+    schema: import.meta.dev
+      ? HotjarOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { hj: window.hj }

@@ -476,8 +476,32 @@ describe('proxy configs', () => {
 
     it('all configs have valid structure', async () => {
       const configs = await getProxyConfigs()
-      const fullAnonymize = ['metaPixel', 'tiktokPixel', 'xPixel', 'snapchatPixel', 'redditPixel', 'linkedinInsight']
-      const ipOnly = ['posthog', 'plausibleAnalytics', 'rybbitAnalytics', 'umamiAnalytics', 'databuddyAnalytics', 'ahrefsAnalytics', 'fathomAnalytics', 'vercelAnalytics', 'matomoAnalytics', 'carbonAds', 'intercom', 'lemonSqueezy', 'vimeoPlayer', 'youtubePlayer', 'gravatar', 'calendly']
+      const fullAnonymize = [
+        'metaPixel',
+        'tiktokPixel',
+        'xPixel',
+        'snapchatPixel',
+        'redditPixel',
+        'linkedinInsight',
+      ]
+      const ipOnly = [
+        'posthog',
+        'plausibleAnalytics',
+        'rybbitAnalytics',
+        'umamiAnalytics',
+        'databuddyAnalytics',
+        'ahrefsAnalytics',
+        'fathomAnalytics',
+        'vercelAnalytics',
+        'matomoAnalytics',
+        'carbonAds',
+        'intercom',
+        'lemonSqueezy',
+        'vimeoPlayer',
+        'youtubePlayer',
+        'gravatar',
+        'calendly',
+      ]
       for (const [key, config] of Object.entries(configs)) {
         expect(config, `${key} should have domains`).toHaveProperty('domains')
         expect(Array.isArray(config.domains), `${key}.domains should be an array`).toBe(true)
@@ -485,7 +509,14 @@ describe('proxy configs', () => {
         expect(config.privacy, `${key} should have privacy`).toBeDefined()
         expect(config.privacy, `${key}.privacy should not be null`).not.toBeNull()
         expect(typeof config.privacy, `${key}.privacy should be an object`).toBe('object')
-        const privacyFlags = ['ip', 'userAgent', 'language', 'screen', 'timezone', 'hardware'] as const
+        const privacyFlags = [
+          'ip',
+          'userAgent',
+          'language',
+          'screen',
+          'timezone',
+          'hardware',
+        ] as const
         for (const flag of privacyFlags) {
           expect(typeof config.privacy[flag], `${key}.privacy.${flag} should be boolean`).toBe('boolean')
         }
@@ -570,7 +601,9 @@ describe('proxy configs', () => {
 
     it('handles fetch with Request object (passthrough)', () => {
       const nonStringUrl = {} as any
-      const result = typeof nonStringUrl === 'string' ? proxyUrl(nonStringUrl) : nonStringUrl
+      const result = typeof nonStringUrl === 'string'
+        ? proxyUrl(nonStringUrl)
+        : nonStringUrl
       expect(result).toBe(nonStringUrl)
     })
   })

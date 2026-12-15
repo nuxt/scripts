@@ -40,7 +40,10 @@ describe('script trigger lifecycle cleanup', () => {
     const target = new EventTarget()
     const addEventListener = vi.spyOn(target, 'addEventListener')
     const load = vi.fn()
-    const trigger = useScriptTriggerInteraction({ events: ['click', 'pointerdown'], target })
+    const trigger = useScriptTriggerInteraction({
+      events: ['click', 'pointerdown'],
+      target,
+    })
     const dispose = trigger(load)
 
     dispose()
@@ -54,7 +57,10 @@ describe('script trigger lifecycle cleanup', () => {
     const target = new EventTarget()
     const removeEventListener = vi.spyOn(target, 'removeEventListener')
     const load = vi.fn()
-    const trigger = useScriptTriggerInteraction({ events: ['click', 'pointerdown'], target })
+    const trigger = useScriptTriggerInteraction({
+      events: ['click', 'pointerdown'],
+      target,
+    })
     const dispose = trigger(load)
 
     readyCallbacks[0]!()

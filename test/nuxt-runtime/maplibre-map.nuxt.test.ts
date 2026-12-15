@@ -54,7 +54,9 @@ function createMapLibreMock() {
     remove: vi.fn(),
     addControl: vi.fn(() => map),
     getCanvas: vi.fn(() => document.createElement('canvas')),
-    keyboard: { isEnabled: vi.fn(() => true) },
+    keyboard: {
+      isEnabled: vi.fn(() => true),
+    },
   }
   let mapConstructionError: Error | undefined
 
@@ -69,7 +71,9 @@ function createMapLibreMock() {
     AttributionControl: vi.fn(function (this: { options: unknown }, options: unknown) {
       this.options = options
     }),
-    LngLat: { convert: vi.fn(value => ({ lng: value[0], lat: value[1] })) },
+    LngLat: {
+      convert: vi.fn(value => ({ lng: value[0], lat: value[1] })),
+    },
   }
   return {
     maplibregl,
@@ -126,8 +130,15 @@ describe('scriptMapLibreMap', () => {
     expect(wrapper.emitted('ready')).toHaveLength(1)
     expect(mocks.map.resize).toHaveBeenCalledOnce()
 
-    await wrapper.setProps({ center: [144.9796, -37.8304], zoom: 13, bearing: 20, pitch: 30 })
-    expect(mocks.map.jumpTo).toHaveBeenCalledWith({ center: { lng: 144.9796, lat: -37.8304 } })
+    await wrapper.setProps({
+      center: [144.9796, -37.8304],
+      zoom: 13,
+      bearing: 20,
+      pitch: 30,
+    })
+    expect(mocks.map.jumpTo).toHaveBeenCalledWith({
+      center: { lng: 144.9796, lat: -37.8304 },
+    })
     expect(mocks.map.jumpTo).toHaveBeenCalledWith({ zoom: 13 })
     expect(mocks.map.jumpTo).toHaveBeenCalledWith({ bearing: 20 })
     expect(mocks.map.jumpTo).toHaveBeenCalledWith({ pitch: 30 })
@@ -186,14 +197,29 @@ describe('scriptMapLibreMap', () => {
     await nextTick()
 
     const ready = wrapper.emitted('ready')?.[0]?.[0] as ScriptMapLibreMapExpose
-    const bounds = [[144.5, -38.1], [145.5, -37.5]] as [[number, number], [number, number]]
+    const bounds = [
+      [144.5, -38.1],
+      [145.5, -37.5],
+    ] as [[number, number], [number, number]]
     ready.fitBounds(bounds, { padding: 32 })
-    ready.easeTo({ center: [144.9796, -37.8304], duration: 400 })
-    ready.flyTo({ center: [147.3272, -42.8821], zoom: 10 })
+    ready.easeTo({
+      center: [144.9796, -37.8304],
+      duration: 400,
+    })
+    ready.flyTo({
+      center: [147.3272, -42.8821],
+      zoom: 10,
+    })
 
     expect(mocks.map.fitBounds).toHaveBeenCalledWith(bounds, { padding: 32 })
-    expect(mocks.map.easeTo).toHaveBeenCalledWith({ center: [144.9796, -37.8304], duration: 400 })
-    expect(mocks.map.flyTo).toHaveBeenCalledWith({ center: [147.3272, -42.8821], zoom: 10 })
+    expect(mocks.map.easeTo).toHaveBeenCalledWith({
+      center: [144.9796, -37.8304],
+      duration: 400,
+    })
+    expect(mocks.map.flyTo).toHaveBeenCalledWith({
+      center: [147.3272, -42.8821],
+      zoom: 10,
+    })
 
     // the default camera behaviour stays `jumpTo`
     await wrapper.setProps({ zoom: 13 })
@@ -268,8 +294,18 @@ describe('scriptMapLibreMap', () => {
   })
 
   it.each([
-    ['omitted', undefined, [undefined]],
-    ['options', { compact: false, customAttribution: 'Data: Hobart City Council' }, [{ compact: false, customAttribution: 'Data: Hobart City Council' }]],
+    [
+      'omitted',
+      undefined,
+      [undefined],
+    ],
+    [
+      'options',
+      { compact: false, customAttribution: 'Data: Hobart City Council' },
+      [
+        { compact: false, customAttribution: 'Data: Hobart City Council' },
+      ],
+    ],
     ['false', false, undefined],
   ] as const)('adds the default attribution control itself when attributionControl is %s', async (_, attributionControl, expected) => {
     const mocks = createMapLibreMock()
@@ -277,7 +313,9 @@ describe('scriptMapLibreMap', () => {
       props: {
         mapStyle: 'https://demotiles.maplibre.org/style.json',
         center: [0, 0],
-        options: attributionControl === undefined ? {} : { attributionControl },
+        options: attributionControl === undefined
+          ? {}
+          : { attributionControl },
       },
     })
     await nextTick()

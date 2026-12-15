@@ -112,7 +112,9 @@ export function useDevtoolsConnection(options: DevtoolsConnectionOptions = {}): 
       connectionMode = 'standalone'
       appFetch.value = ofetch.create({ baseURL: url }) as unknown as $Fetch
       // Use system color scheme preference
-      colorMode.value = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      colorMode.value = window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light'
       refreshSources()
       // Start polling the standalone API for script state
       void poll(url)

@@ -64,7 +64,9 @@ const advancedMarkerElement = useGoogleMapsResource<google.maps.marker.AdvancedM
     const marker = new mapsApi.marker.AdvancedMarkerElement({
       ...props.options,
       gmpClickable: true,
-      ...(props.position ? { position: props.position } : {}),
+      ...(props.position
+        ? { position: props.position }
+        : {}),
     })
 
     // Use #content slot as marker visual if provided

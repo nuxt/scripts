@@ -17,13 +17,17 @@ export function useScriptStripe<T extends StripeApi>(_options?: StripeInput) {
     scriptInput: {
       src: withQuery(
         `https://js.stripe.com/${options?.version || 'basil'}/stripe.js`,
-        (typeof options?.advancedFraudSignals === 'boolean' && !options?.advancedFraudSignals) ? { advancedFraudSignals: false } : {},
+        (typeof options?.advancedFraudSignals === 'boolean' && !options?.advancedFraudSignals)
+          ? { advancedFraudSignals: false }
+          : {},
       ),
       // opt-out of privacy defaults
       crossorigin: false,
       referrerpolicy: false,
     },
-    schema: import.meta.dev ? StripeOptions : undefined,
+    schema: import.meta.dev
+      ? StripeOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { Stripe: window.Stripe }

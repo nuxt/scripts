@@ -155,7 +155,9 @@ const rootAttrs = computed(() => {
         : 'PayPal',
     'aria-live': 'polite',
     'role': 'application',
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   } satisfies HTMLAttributes)
 })
 </script>

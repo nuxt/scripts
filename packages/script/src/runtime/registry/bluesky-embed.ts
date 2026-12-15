@@ -160,8 +160,11 @@ export function facetsToHtml(text: string, facets?: BlueskyEmbedPostData['record
 const HTTP_URL_RE = /^https?:\/\//i
 
 function facetHref(feature: NonNullable<BlueskyEmbedPostData['record']['facets']>[number]['features'][number]): string | undefined {
-  if (feature.$type === 'app.bsky.richtext.facet#link' && feature.uri)
-    return HTTP_URL_RE.test(feature.uri) ? feature.uri : undefined
+  if (feature.$type === 'app.bsky.richtext.facet#link' && feature.uri) {
+    return HTTP_URL_RE.test(feature.uri)
+      ? feature.uri
+      : undefined
+  }
   if (feature.$type === 'app.bsky.richtext.facet#mention' && feature.did)
     return `https://bsky.app/profile/${feature.did}`
   if (feature.$type === 'app.bsky.richtext.facet#tag' && feature.tag)

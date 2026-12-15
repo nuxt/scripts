@@ -79,7 +79,10 @@ function flyTo(options: MapLibre.FlyToOptions): void {
  * default, so it keeps the `bearing` prop unless the options set one.
  */
 function boundsFitOptions(): MapLibre.FitBoundsOptions {
-  return { bearing: props.bearing, ...toRaw(props.fitBoundsOptions) }
+  return {
+    bearing: props.bearing,
+    ...toRaw(props.fitBoundsOptions),
+  }
 }
 
 /** Coordinates of the bounds the camera last fitted, as `[[west, south], [east, north]]`. */
@@ -89,7 +92,14 @@ function boundsKey(bounds: MapLibre.LngLatBoundsLike, library: typeof MapLibre):
   return JSON.stringify(library.LngLatBounds.convert(toRaw(bounds)).toArray())
 }
 
-const exposed: ScriptMapLibreMapExpose = { maplibre, map, load, fitBounds, easeTo, flyTo }
+const exposed: ScriptMapLibreMapExpose = {
+  maplibre,
+  map,
+  load,
+  fitBounds,
+  easeTo,
+  flyTo,
+}
 defineExpose<ScriptMapLibreMapExpose>(exposed)
 provide(MAPLIBRE_MAP_INJECTION_KEY, {
   maplibre: maplibre as unknown as MapLibreMapContext['maplibre'],
@@ -124,7 +134,9 @@ function bindMapEvents(instance: MapLibre.Map): void {
     emit('update:pitch', instance.getPitch())
   })
   instance.on('error', (event) => {
-    const error = event.error instanceof Error ? event.error : new Error(event.error.message, { cause: event.error })
+    const error = event.error instanceof Error
+      ? event.error
+      : new Error(event.error.message, { cause: event.error })
     loadError.value = error
     emit('error', error)
   })
@@ -169,11 +181,20 @@ onMounted(() => {
         bearing: props.bearing,
         pitch: props.pitch,
         interactive: props.interactive,
-        ...(props.bounds ? { bounds: toRaw(props.bounds), fitBoundsOptions: boundsFitOptions() } : {}),
+        ...(props.bounds
+          ? {
+              bounds: toRaw(props.bounds),
+              fitBoundsOptions: boundsFitOptions(),
+            }
+          : {}),
       })
-      fittedBounds = props.bounds ? boundsKey(props.bounds, instance.maplibregl) : undefined
+      fittedBounds = props.bounds
+        ? boundsKey(props.bounds, instance.maplibregl)
+        : undefined
       if (attributionOptions !== false) {
-        defaultAttributionControl.value = new instance.maplibregl.AttributionControl(typeof attributionOptions === 'object' ? attributionOptions : undefined)
+        defaultAttributionControl.value = new instance.maplibregl.AttributionControl(typeof attributionOptions === 'object'
+          ? attributionOptions
+          : undefined)
         mapInstance.addControl(defaultAttributionControl.value)
       }
       configureCanvasAccessibility(mapInstance)
@@ -190,7 +211,9 @@ onMounted(() => {
     catch (error) {
       mapInstance?.remove()
       defaultAttributionControl.value = undefined
-      const cause = error instanceof Error ? error : new Error('MapLibre map initialization failed')
+      const cause = error instanceof Error
+        ? error
+        : new Error('MapLibre map initialization failed')
       initializationError.value = cause
       loadError.value = cause
       emit('error', cause)
@@ -228,7 +251,10 @@ watch(() => props.bounds, (bounds) => {
     return
   fittedBounds = key
   // Camera props jump without animation, so a bounds change fits the same way.
-  map.value.fitBounds(toRaw(bounds), { ...boundsFitOptions(), duration: 0 })
+  map.value.fitBounds(toRaw(bounds), {
+    ...boundsFitOptions(),
+    duration: 0,
+  })
 }, { deep: 2 })
 
 watch(() => props.zoom, (zoom) => {
@@ -250,7 +276,9 @@ const DIGITS_ONLY_RE = /^\d+$/
 const DIGITS_PX_RE = /^\d+px$/i
 
 function toCssUnit(value: string | number | undefined): string | undefined {
-  return typeof value === 'number' ? `${value}px` : value
+  return typeof value === 'number'
+    ? `${value}px`
+    : value
 }
 
 function isPixelValue(value: string | number | undefined): boolean {
@@ -259,20 +287,30 @@ function isPixelValue(value: string | number | undefined): boolean {
 }
 
 function pixelValue(value: string | number | undefined): number | undefined {
-  return isPixelValue(value) ? Number.parseFloat(String(value)) : undefined
+  return isPixelValue(value)
+    ? Number.parseFloat(String(value))
+    : undefined
 }
 
 const rootAttrs = computed(() => ({
-  ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+  ...(trigger instanceof Promise
+    ? trigger.ssrAttrs || {}
+    : {}),
   ...props.rootAttrs,
-  'aria-busy': status.value === 'loading' ? true : undefined,
+  'aria-busy': status.value === 'loading'
+    ? true
+    : undefined,
   'style': [
     {
       position: 'relative' as CSSProperties['position'],
       maxWidth: '100%',
       width: toCssUnit(props.width),
-      height: isPixelValue(props.width) && isPixelValue(props.height) ? 'auto' : toCssUnit(props.height),
-      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height) ? `${pixelValue(props.width)} / ${pixelValue(props.height)}` : undefined,
+      height: isPixelValue(props.width) && isPixelValue(props.height)
+        ? 'auto'
+        : toCssUnit(props.height),
+      aspectRatio: isPixelValue(props.width) && isPixelValue(props.height)
+        ? `${pixelValue(props.width)} / ${pixelValue(props.height)}`
+        : undefined,
     },
     props.rootAttrs?.style,
   ] as HTMLAttributes['style'],

@@ -40,14 +40,21 @@ describe('useScriptProxyUrl: query serialization', () => {
 
   it('expands array values to repeated keys (input order preserved)', () => {
     const build = useScriptProxyUrl()
-    const result = build('/api/proxy', { markers: ['a', 'b', 'c'] })
+    const result = build('/api/proxy', {
+      markers: ['a', 'b', 'c'],
+    })
     expect(result).toBe('/api/proxy?markers=a&markers=b&markers=c')
   })
 
   it('skips null/undefined items inside arrays', () => {
     const build = useScriptProxyUrl()
     const result = build('/api/proxy', {
-      tags: ['one', null as unknown as string, undefined as unknown as string, 'two'],
+      tags: [
+        'one',
+        null as unknown as string,
+        undefined as unknown as string,
+        'two',
+      ],
     })
     expect(result).toBe('/api/proxy?tags=one&tags=two')
   })

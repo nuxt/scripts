@@ -37,7 +37,14 @@ describe('maplibre hydration in a production build', { timeout: 120000 }, async 
       attribution: document.querySelectorAll('.maplibregl-ctrl-attrib').length,
       attributionCorner: document.querySelectorAll('.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib').length,
     }))
-    expect(controls).toEqual({ navigation: 1, scale: 1, geolocate: 1, fullscreen: 1, attribution: 1, attributionCorner: 1 })
+    expect(controls).toEqual({
+      navigation: 1,
+      scale: 1,
+      geolocate: 1,
+      fullscreen: 1,
+      attribution: 1,
+      attributionCorner: 1,
+    })
     await page.close()
   })
 })

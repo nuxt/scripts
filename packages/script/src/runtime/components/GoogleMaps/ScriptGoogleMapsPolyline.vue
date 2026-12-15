@@ -5,7 +5,9 @@ import { bindGoogleMapsEvents, useGoogleMapsResource } from './useGoogleMapsReso
 // Renders no DOM of its own. A render function that returns `null` gives a
 // comment node on the server and the client. A template that holds only a
 // comment, or nothing, renders nothing on the server, so hydration mismatches.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<{
   /**
@@ -84,7 +86,10 @@ const polyline = useGoogleMapsResource<google.maps.Polyline>({
   create({ mapsApi, map }) {
     const p = new mapsApi.Polyline({ map, ...props.options })
     bindGoogleMapsEvents(p, emit, {
-      withPayload: [...eventsWithPolyMouseEventPayload, ...eventsWithMapMouseEventPayload],
+      withPayload: [
+        ...eventsWithPolyMouseEventPayload,
+        ...eventsWithMapMouseEventPayload,
+      ],
     })
     return p
   },

@@ -143,7 +143,9 @@ export function useScriptGoogleSignIn<T extends GoogleSignInApi>(_options?: Goog
         // Google's script doesn't support CORS
         crossorigin: false,
       },
-      schema: import.meta.dev ? GoogleSignInOptions : undefined,
+      schema: import.meta.dev
+        ? GoogleSignInOptions
+        : undefined,
       scriptOptions: {
         use() {
           return {
@@ -216,7 +218,11 @@ export function useScriptGoogleSignIn<T extends GoogleSignInApi>(_options?: Goog
     // reload the page (or use a unique `key`).
     if (state.initialized)
       return true
-    const merged = { ...state.schemaConfig, ...state.runtimeConfig, ...extra } as IdConfiguration
+    const merged = {
+      ...state.schemaConfig,
+      ...state.runtimeConfig,
+      ...extra,
+    } as IdConfiguration
     if (!merged.client_id)
       return false
     // Popup (default) and One Tap require a JS callback to deliver the

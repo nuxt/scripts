@@ -105,7 +105,14 @@ describe('first-party mode', () => {
 
     it('every proxy config has valid privacy settings', async () => {
       const configs = await getProxyConfigs()
-      const privacyFlags = ['ip', 'userAgent', 'language', 'screen', 'timezone', 'hardware'] as const
+      const privacyFlags = [
+        'ip',
+        'userAgent',
+        'language',
+        'screen',
+        'timezone',
+        'hardware',
+      ] as const
 
       for (const [key, config] of Object.entries(configs)) {
         expect(config.privacy, `Proxy config "${key}" is missing privacy`).toBeDefined()
@@ -214,7 +221,9 @@ describe('first-party mode', () => {
         if (!script.proxy || !script.registryKey)
           continue
 
-        const configKey = typeof script.proxy === 'string' ? script.proxy : script.registryKey
+        const configKey = typeof script.proxy === 'string'
+          ? script.proxy
+          : script.registryKey
         const proxyConfig = configs[configKey]
         if (!proxyConfig)
           continue
@@ -234,7 +243,9 @@ describe('first-party mode', () => {
       for (const script of scripts) {
         if (!script.proxy || !script.registryKey)
           continue
-        const configKey = typeof script.proxy === 'string' ? script.proxy : script.registryKey
+        const configKey = typeof script.proxy === 'string'
+          ? script.proxy
+          : script.registryKey
         const proxyConfig = configs[configKey]
         if (proxyConfig) {
           for (const domain of proxyConfig.domains)
@@ -279,7 +290,12 @@ describe('first-party mode', () => {
   describe('scripts that need fingerprinting have no proxy', () => {
     it('stripe, paypal, googleRecaptcha, googleSignIn have no proxy capability', async () => {
       const scripts = await getRegistryScripts()
-      const fingerprintScripts = ['stripe', 'paypal', 'googleRecaptcha', 'googleSignIn']
+      const fingerprintScripts = [
+        'stripe',
+        'paypal',
+        'googleRecaptcha',
+        'googleSignIn',
+      ]
 
       for (const key of fingerprintScripts) {
         const script = scripts.find(s => s.registryKey === key)

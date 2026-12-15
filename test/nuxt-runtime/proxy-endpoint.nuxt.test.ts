@@ -22,7 +22,9 @@ async function withConfig(config: Record<string, any>, run: () => void) {
 
 describe('script proxy endpoint selection', () => {
   it('returns the registered collection endpoint', async () => {
-    await withConfig({ proxyEndpoints: { googleAnalytics: '/custom/p/ga' } }, () => {
+    await withConfig({
+      proxyEndpoints: { googleAnalytics: '/custom/p/ga' },
+    }, () => {
       expect(scriptProxyEndpoint('googleAnalytics')).toBe('/custom/p/ga')
     })
   })
@@ -38,7 +40,9 @@ describe('script proxy endpoint selection', () => {
   })
 
   it('respects per-call opt-out and absent endpoints', async () => {
-    await withConfig({ proxyEndpoints: { googleAnalytics: '/custom/p/ga' } }, () => {
+    await withConfig({
+      proxyEndpoints: { googleAnalytics: '/custom/p/ga' },
+    }, () => {
       expect(scriptProxyEndpoint('googleAnalytics', { proxy: false })).toBeUndefined()
       expect(scriptProxyEndpoint('tiktokPixel')).toBeUndefined()
     })

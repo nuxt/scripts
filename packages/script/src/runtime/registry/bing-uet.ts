@@ -255,7 +255,9 @@ export function useScriptBingUet<T extends BingUetApi>(_options?: BingUetInput &
       src: 'https://bat.bing.com/bat.js',
       crossorigin: false,
     },
-    schema: import.meta.dev ? BingUetOptions : undefined,
+    schema: import.meta.dev
+      ? BingUetOptions
+      : undefined,
     scriptOptions: {
       use() {
         // After bat.js loads, initialize UET if not already done

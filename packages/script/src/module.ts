@@ -109,7 +109,9 @@ function readInstalledPackageVersion(name: string): string | undefined {
   if (!packagePath)
     return
   const parsed = JSON.parse(readFileSync(packagePath, 'utf8')) as { version?: unknown }
-  return typeof parsed.version === 'string' ? parsed.version : undefined
+  return typeof parsed.version === 'string'
+    ? parsed.version
+    : undefined
 }
 
 export function isProxyEnabled(
@@ -122,7 +124,12 @@ export function isProxyEnabled(
     return false
   const [input, scriptOptions] = entry
   const rtEntry = (runtimeConfig?.public?.scripts as Record<string, any> | undefined)?.[registryKey]
-  const choices = [input?.proxy, scriptOptions?.proxy, rtEntry?.proxy, rtEntry?.scriptOptions?.proxy]
+  const choices = [
+    input?.proxy,
+    scriptOptions?.proxy,
+    rtEntry?.proxy,
+    rtEntry?.scriptOptions?.proxy,
+  ]
   return !choices.includes(false) && choices.includes(true)
 }
 
@@ -179,7 +186,9 @@ export function applyAutoInject(
   const rtScripts = runtimeConfig.public?.scripts as Record<string, any> | undefined
   const rtEntry = rtScripts?.[registryKey]
 
-  const config = (rtEntry && typeof rtEntry === 'object') ? rtEntry : input
+  const config = (rtEntry && typeof rtEntry === 'object')
+    ? rtEntry
+    : input
   if (!config || config[autoInject.configField])
     return
 
@@ -204,7 +213,9 @@ function resolveConfiguredProxyDomain(value: unknown): string | undefined {
     const url = new URL(trimmed, 'https://nuxt-scripts.local')
     if (url.protocol !== 'http:' && url.protocol !== 'https:')
       return
-    return isPublicNetworkHostname(url.hostname) ? url.hostname : undefined
+    return isPublicNetworkHostname(url.hostname)
+      ? url.hostname
+      : undefined
   }
   catch {
     // Invalid user-provided proxy domains cannot be normalized.
@@ -426,7 +437,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       tsConfig.compilerOptions.paths['#nuxt-scripts/app'] = [path]
       tsConfig.compilerOptions.paths['#nuxt-scripts/app/*'] = [`${path}/*`]
     })
-    logger.level = (config.debug || nuxt.options.debug) ? 4 : 3
+    logger.level = (config.debug || nuxt.options.debug)
+      ? 4
+      : 3
     if (!config.enabled) {
       // TODO fallback to useHead?
       logger.debug('The module is disabled, skipping setup.')
@@ -455,15 +468,23 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       }
     }
     const unheadVersions = [
-      ['@unhead/vue', readInstalledPackageVersion('@unhead/vue')],
-      ['unhead', readInstalledPackageVersion('unhead')],
+      [
+        '@unhead/vue',
+        readInstalledPackageVersion('@unhead/vue'),
+      ],
+      [
+        'unhead',
+        readInstalledPackageVersion('unhead'),
+      ],
     ] as const
     const incompatibleUnheadPackages = unheadVersions.filter(([, dependencyVersion]) =>
       !dependencyVersion || !satisfies(dependencyVersion, UNHEAD_VERSION_RANGE),
     )
     if (incompatibleUnheadPackages.length) {
       const resolvedVersions = incompatibleUnheadPackages
-        .map(([dependency, dependencyVersion]) => `${dependency}=${dependencyVersion ? `v${dependencyVersion}` : 'missing'}`)
+        .map(([dependency, dependencyVersion]) => `${dependency}=${dependencyVersion
+          ? `v${dependencyVersion}`
+          : 'missing'}`)
         .join(', ')
       throw new Error(
         `[nuxt-scripts] Nuxt Scripts 2 requires @unhead/vue and unhead ${UNHEAD_VERSION_RANGE}; resolved ${resolvedVersions}. Run \`npx nuxi@latest upgrade --force\` to upgrade Nuxt and refresh its dependencies.`,
@@ -546,7 +567,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
     const scriptsBase = config.prefix || '/_scripts'
     const proxyPrefix = `${scriptsBase}/p`
-    const clientProxyPrefix = config.proxy?.origin ? new URL(proxyPrefix, config.proxy.origin).href : proxyPrefix
+    const clientProxyPrefix = config.proxy?.origin
+      ? new URL(proxyPrefix, config.proxy.origin).href
+      : proxyPrefix
     const assetsPrefix = `${scriptsBase}/assets`
     const proxyConfigs: Partial<Record<RegistryScriptKey, ProxyConfig>> = {}
 
@@ -676,7 +699,11 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           const publicScripts = (nuxt.options.runtimeConfig.public?.scripts ?? {}) as Record<string, Record<string, any>>
           const missing = findMissingRequiredFields(requiredFields, input, publicScripts[key])
           if (missing.length) {
-            logger.warn(`[nuxt-scripts] registry.${key}: missing required field${missing.length > 1 ? 's' : ''} ${missing.map(f => `'${f}'`).join(', ')}. The script infrastructure is registered but will not function without ${missing.length > 1 ? 'them' : 'it'}.`)
+            logger.warn(`[nuxt-scripts] registry.${key}: missing required field${missing.length > 1
+              ? 's'
+              : ''} ${missing.map(f => `'${f}'`).join(', ')}. The script infrastructure is registered but will not function without ${missing.length > 1
+              ? 'them'
+              : 'it'}.`)
           }
         }
         // Warn when a user provides input config but no explicit trigger.
@@ -704,14 +731,20 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       const globalsRuntime: Record<string, Record<string, any>> = {}
       for (const [k, c] of Object.entries(config.globals || {})) {
         let input: Record<string, any>
-        if (typeof c === 'string')
+        if (typeof c === 'string') {
           input = { src: c }
-        else if (Array.isArray(c) && c.length === 2)
-          input = typeof c[0] === 'string' ? { src: c[0] } : { ...c[0] }
-        else if (typeof c === 'object' && c !== null)
+        }
+        else if (Array.isArray(c) && c.length === 2) {
+          input = typeof c[0] === 'string'
+            ? { src: c[0] }
+            : { ...c[0] }
+        }
+        else if (typeof c === 'object' && c !== null) {
           input = { ...(c as Record<string, any>) }
-        else
+        }
+        else {
           continue
+        }
         // scriptOptions / object-triggers are build-time only — they can't
         // round-trip through env vars and stay baked into the generated plugin.
         delete input.trigger
@@ -751,7 +784,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           },
         })
       }
-      const renderedScript = nitroVersion ? setupPublicAssetStrategy(assetsPrefix).renderedScript : undefined
+      const renderedScript = nitroVersion
+        ? setupPublicAssetStrategy(assetsPrefix).renderedScript
+        : undefined
 
       // Build scriptByKey once, shared across capabilities resolution and proxy setup
       const scriptByKey = new Map<string, RegistryScript>()
@@ -783,7 +818,10 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       // Surface env vars under `NUXT_PUBLIC_SCRIPTS_*` that won't be consumed:
       // wrong key (typo / marketing name), wrong field, or script not registered.
       validateScriptsEnvVars(
-        [...scripts, ...hookScripts],
+        [
+          ...scripts,
+          ...hookScripts,
+        ],
         new Set(Object.keys(config.registry || {}).filter(k => (config.registry as any)?.[k] !== false)),
         logger,
         Object.keys(config.globals || {}),
@@ -804,7 +842,10 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         const scriptOptions = entry?.[1] || {}
         const inputOptions = entry?.[0] || {}
         // Merge: scriptOptions takes priority over input-level overrides
-        const mergedOverrides = { ...inputOptions, ...scriptOptions }
+        const mergedOverrides = {
+          ...inputOptions,
+          ...scriptOptions,
+        }
 
         const resolved = resolveCapabilities(script, {
           ...mergedOverrides,
@@ -821,7 +862,12 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           if (forwards?.length && hasNuxtModule('@nuxtjs/partytown')) {
             const partytownConfig = (nuxt.options as any).partytown || {}
             const existingForwards = partytownConfig.forward || []
-            const newForwards = [...new Set([...existingForwards, ...forwards])]
+            const newForwards = [
+              ...new Set([
+                ...existingForwards,
+                ...forwards,
+              ]),
+            ]
             ;(nuxt.options as any).partytown = { ...partytownConfig, forward: newForwards }
           }
           else if (!forwards?.length && import.meta.dev) {
@@ -861,7 +907,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           if (!proxyConfiguredKeys.has(key))
             continue
 
-          const configKey = (typeof script.proxy === 'string' ? script.proxy : key) as RegistryScriptKey
+          const configKey = (typeof script.proxy === 'string'
+            ? script.proxy
+            : key) as RegistryScriptKey
           const proxyConfig = proxyConfigs[configKey]
           if (!proxyConfig) {
             proxyConfiguredKeys.delete(key)
@@ -935,7 +983,11 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         }
         if (proxyConfiguredKeys.has('googleAnalytics')) {
           nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-            { proxyEndpoints: { googleAnalytics: aliasProxyValue(`${clientProxyPrefix}/www.google-analytics.com`, clientProxyPrefix, proxyAlias) } },
+            {
+              proxyEndpoints: {
+                googleAnalytics: aliasProxyValue(`${clientProxyPrefix}/www.google-analytics.com`, clientProxyPrefix, proxyAlias),
+              },
+            },
             nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
           ) as any
         }
@@ -958,7 +1010,11 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
           privacy: config.privacy,
         } as any
 
-        const privacyLabel = config.privacy === undefined ? 'per-script' : typeof config.privacy === 'boolean' ? (config.privacy ? 'anonymize' : 'passthrough') : 'custom'
+        const privacyLabel = config.privacy === undefined
+          ? 'per-script'
+          : typeof config.privacy === 'boolean'
+            ? (config.privacy ? 'anonymize' : 'passthrough')
+            : 'custom'
 
         if (totalDomains > 0 && nuxt.options.dev) {
           logger.success(`Proxy mode enabled for ${registryKeys.length} script(s), ${totalDomains} domain(s) proxied (privacy: ${privacyLabel})`)
@@ -1021,7 +1077,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       }))
 
       nuxt.hooks.hook('build:done', async () => {
-        const initPromise = [...moduleInstallPromises.values()]
+        const initPromise = [
+          ...moduleInstallPromises.values(),
+        ]
         for (const p of initPromise)
           await p?.()
       })
@@ -1064,7 +1122,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
         // After normalization, all entries are [input, scriptOptions?]
         const gravatarConfig = (config.registry?.gravatar as any[])?.[0] || {}
         nuxt.options.runtimeConfig.public['nuxt-scripts'] = defu(
-          { gravatarProxy: { cacheMaxAge: gravatarConfig.cacheMaxAge ?? 3600 } },
+          {
+            gravatarProxy: { cacheMaxAge: gravatarConfig.cacheMaxAge ?? 3600 },
+          },
           nuxt.options.runtimeConfig.public['nuxt-scripts'] as any,
         ) as any
       }
@@ -1093,7 +1153,9 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       const unsupported = unsupportedEndpoints.splice(0)
       if (unsupported.length) {
         const builder = nuxt.options.server?.builder
-        const builderName = typeof builder === 'string' ? `the \`${builder}\` server builder` : 'this server builder'
+        const builderName = typeof builder === 'string'
+          ? `the \`${builder}\` server builder`
+          : 'this server builder'
         logger.warn(`[nuxt-scripts] Server endpoints for ${unsupported.map(key => `\`${key}\``).join(', ')} are not registered: they need Nitro, which is not available with ${builderName}.`)
       }
 

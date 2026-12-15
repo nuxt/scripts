@@ -11,7 +11,9 @@ export function useYouTubeReadinessState(): YouTubeReadinessState {
   const existing = readinessByWindow.get(window)
   if (existing)
     return existing
-  const state = { promise: Promise.resolve() }
+  const state = {
+    promise: Promise.resolve(),
+  }
   readinessByWindow.set(window, state)
   return state
 }

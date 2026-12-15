@@ -29,7 +29,9 @@ const server = createServer((req, res) => {
       return
     }
     if (path === '/cookies') {
-      res.writeHead(200, { 'set-cookie': ['a=1', 'b=2'] })
+      res.writeHead(200, {
+        'set-cookie': ['a=1', 'b=2'],
+      })
       res.end('ok')
       return
     }
@@ -39,7 +41,9 @@ const server = createServer((req, res) => {
       return
     }
     res.writeHead(201, { 'content-type': 'application/json', 'x-echo': path })
-    res.end(JSON.stringify({ received: Buffer.concat(chunks).toString() }))
+    res.end(JSON.stringify({
+      received: Buffer.concat(chunks).toString(),
+    }))
   })
 })
 
@@ -47,7 +51,9 @@ const server = createServer((req, res) => {
 function loopbackDispatcher(): Promise<PublicNetworkDispatcher> {
   return createNetworkDispatcher(() => ((_hostname: string, options: any, callback: any) => (
     options?.all
-      ? callback(null, [{ address: '127.0.0.1', family: 4 }])
+      ? callback(null, [
+          { address: '127.0.0.1', family: 4 },
+        ])
       : callback(null, '127.0.0.1', 4)
   )) as any)
 }
@@ -96,7 +102,9 @@ describe('node network dispatcher', () => {
   it('requests compressed encodings unless the caller set its own', async () => {
     await dispatcher.fetch(`${origin}/a`)
     expect(requests[0]!.headers['accept-encoding']).toBe('gzip, deflate, br')
-    await dispatcher.fetch(`${origin}/b`, { headers: { 'accept-encoding': 'identity' } })
+    await dispatcher.fetch(`${origin}/b`, {
+      headers: { 'accept-encoding': 'identity' },
+    })
     expect(requests[1]!.headers['accept-encoding']).toBe('identity')
   })
 

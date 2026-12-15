@@ -54,7 +54,9 @@ describe('proxy handler - GA4 client IP (#939)', () => {
 
     realFetch = globalThis.fetch
     globalThis.fetch = async (input: any, init?: any) => {
-      const reqUrl = typeof input === 'string' ? input : input.url
+      const reqUrl = typeof input === 'string'
+        ? input
+        : input.url
       lastTargetUrl = reqUrl
       const url = new URL(reqUrl)
       return realFetch(`http://127.0.0.1:${upstreamPort}${url.pathname}${url.search}`, { ...init, headers: {} })

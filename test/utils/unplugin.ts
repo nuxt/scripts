@@ -15,7 +15,9 @@ type StringFilter = FilterPattern | { include?: FilterPattern, exclude?: FilterP
  */
 
 function matches(pattern: string | RegExp, value: string): boolean {
-  return typeof pattern === 'string' ? value.includes(pattern) : pattern.test(value)
+  return typeof pattern === 'string'
+    ? value.includes(pattern)
+    : pattern.test(value)
 }
 
 function matchesFilter(filter: StringFilter | undefined, value: string): boolean {

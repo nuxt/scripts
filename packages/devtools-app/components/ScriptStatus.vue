@@ -6,7 +6,9 @@ const { status, error } = defineProps<{
 
 const displayStatus = computed(() => {
   if (error) {
-    return error === 'TypeError: Failed to fetch' ? 'CORS Error' : error
+    return error === 'TypeError: Failed to fetch'
+      ? 'CORS Error'
+      : error
   }
   return status || 'unknown'
 })

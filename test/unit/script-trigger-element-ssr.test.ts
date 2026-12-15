@@ -8,7 +8,9 @@ import { useScriptTriggerElement } from '../../packages/script/src/runtime/compo
 function getPromiseState(promise: Promise<unknown>) {
   const pending = {}
   return Promise.race([promise, pending])
-    .then(value => value === pending ? 'pending' : { fulfilled: value }, (error: Error) => `rejected: ${error.message}`)
+    .then(value => value === pending
+      ? 'pending'
+      : { fulfilled: value }, (error: Error) => `rejected: ${error.message}`)
 }
 
 describe('useScriptTriggerElement without a document', () => {
@@ -22,11 +24,22 @@ describe('useScriptTriggerElement without a document', () => {
   })
 
   it.each([
-    ['an element ref', () => ({ el: ref<HTMLElement>() })],
-    ['no element', () => ({})],
+    [
+      'an element ref',
+      () => ({
+        el: ref<HTMLElement>(),
+      }),
+    ],
+    [
+      'no element',
+      () => ({}),
+    ],
   ])('resolves to false when the scope is disposed with %s', async (_, options) => {
     const scope = effectScope()
-    const trigger = scope.run(() => useScriptTriggerElement({ trigger: 'mousedown', ...options() }))!
+    const trigger = scope.run(() => useScriptTriggerElement({
+      trigger: 'mousedown',
+      ...options(),
+    }))!
 
     expect(await getPromiseState(trigger as Promise<boolean>)).toBe('pending')
     scope.stop()

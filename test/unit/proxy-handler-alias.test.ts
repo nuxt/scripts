@@ -57,7 +57,9 @@ describe('proxy handler - path aliases (#814)', () => {
 
     realFetch = globalThis.fetch
     globalThis.fetch = async (input: any, init?: any) => {
-      const reqUrl = typeof input === 'string' ? input : input.url
+      const reqUrl = typeof input === 'string'
+        ? input
+        : input.url
       lastTargetUrl = reqUrl
       const url = new URL(reqUrl)
       if (url.hostname === 'analytics.internal.example.com') {

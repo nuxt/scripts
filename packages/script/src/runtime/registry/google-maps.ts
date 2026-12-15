@@ -21,9 +21,15 @@ export interface GoogleMapsApi {
 export function useScriptGoogleMaps<T extends GoogleMapsApi>(_options?: GoogleMapsInput) {
   return useRegistryScript<T, typeof GoogleMapsOptions>('googleMaps', (options) => {
     const libraries = options?.libraries || ['places']
-    const language = options?.language ? { language: options.language } : undefined
-    const region = options?.region ? { region: options.region } : undefined
-    const version = options?.v ? { v: options.v } : undefined
+    const language = options?.language
+      ? { language: options.language }
+      : undefined
+    const region = options?.region
+      ? { region: options.region }
+      : undefined
+    const version = options?.v
+      ? { v: options.v }
+      : undefined
     return {
       scriptInput: {
         src: withQuery(`https://maps.googleapis.com/maps/api/js`, {
@@ -43,7 +49,9 @@ export function useScriptGoogleMaps<T extends GoogleMapsApi>(_options?: GoogleMa
             runtimeWindow.google = runtimeWindow.google || {} as GoogleMapsWindow['google']
             runtimeWindow.google.maps = runtimeWindow.google.maps || {} as GoogleMapsWindow['google']['maps']
           },
-      schema: import.meta.dev ? GoogleMapsOptions : undefined,
+      schema: import.meta.dev
+        ? GoogleMapsOptions
+        : undefined,
       scriptOptions: {
         resolve({ waitFor }) {
           const maps = (window as unknown as GoogleMapsWindow).google.maps

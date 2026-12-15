@@ -7,7 +7,9 @@ import { useMapLibreResource } from './useMapLibreResource'
 // comment node on the server and the client. A comment-only template does not:
 // a production build strips the comment, so the server renders nothing and
 // hydration reports a mismatch.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<ScriptMapLibreGeolocateControlProps>()
 
@@ -40,7 +42,9 @@ async function readAvailability(): Promise<'available' | 'unsupported' | 'permis
     // Safe to ignore: some browsers reject this query. MapLibre then trusts `navigator.geolocation`, and so does the component.
     return undefined
   })
-  return status?.state === 'denied' ? 'permission-denied' : 'available'
+  return status?.state === 'denied'
+    ? 'permission-denied'
+    : 'available'
 }
 
 const control = useMapLibreResource<MapLibre.GeolocateControl>({

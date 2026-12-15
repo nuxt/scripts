@@ -209,7 +209,9 @@ export function useScriptTawkTo<T extends TawkToProxyApi>(_options?: TawkToInput
       async: true,
       crossorigin: 'anonymous',
     },
-    schema: import.meta.dev ? TawkToOptions : undefined,
+    schema: import.meta.dev
+      ? TawkToOptions
+      : undefined,
     scriptOptions: {
       resolve({ waitFor }) {
         if (window.Tawk_API?.onLoaded)
@@ -300,14 +302,20 @@ export function useScriptTawkTo<T extends TawkToProxyApi>(_options?: TawkToInput
   // The method access is optional (`?.()`) because clientInit only installs a
   // bare `{}` stub until the embed script adds the real methods - the contract
   // is undefined/false before load, never a TypeError.
-  instance.getWindowType = () => import.meta.server ? undefined : window.Tawk_API?.getWindowType?.()
-  instance.getStatus = () => import.meta.server ? undefined : window.Tawk_API?.getStatus?.()
+  instance.getWindowType = () => import.meta.server
+    ? undefined
+    : window.Tawk_API?.getWindowType?.()
+  instance.getStatus = () => import.meta.server
+    ? undefined
+    : window.Tawk_API?.getStatus?.()
   instance.isChatMaximized = () => !import.meta.server && !!window.Tawk_API?.isChatMaximized?.()
   instance.isChatMinimized = () => !import.meta.server && !!window.Tawk_API?.isChatMinimized?.()
   instance.isChatHidden = () => !import.meta.server && !!window.Tawk_API?.isChatHidden?.()
   instance.isChatOngoing = () => !import.meta.server && !!window.Tawk_API?.isChatOngoing?.()
   instance.isVisitorEngaged = () => !import.meta.server && !!window.Tawk_API?.isVisitorEngaged?.()
-  instance.widgetPosition = () => import.meta.server ? undefined : window.Tawk_API?.widgetPosition?.()
+  instance.widgetPosition = () => import.meta.server
+    ? undefined
+    : window.Tawk_API?.widgetPosition?.()
   instance.setVisitor = (data) => {
     if (import.meta.server)
       return

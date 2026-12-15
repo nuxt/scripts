@@ -6,7 +6,9 @@ import ScriptXEmbed from '../../packages/script/src/runtime/components/ScriptXEm
 // Shape returned by the syndication API for a deleted or protected post.
 const TOMBSTONE = {
   __typename: 'TweetTombstone',
-  tombstone: { text: { text: 'This Post is from an account that no longer exists.', entities: [], rtl: false } },
+  tombstone: {
+    text: { text: 'This Post is from an account that no longer exists.', entities: [], rtl: false },
+  },
 }
 
 registerEndpoint('/test-x/tombstone', () => TOMBSTONE)

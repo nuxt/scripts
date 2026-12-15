@@ -52,7 +52,9 @@ export function useScriptRedditPixel<T extends RedditPixelApi>(_options?: Reddit
               rdt('track', 'PageVisit')
             }
           },
-      schema: import.meta.dev ? RedditPixelOptions : undefined,
+      schema: import.meta.dev
+        ? RedditPixelOptions
+        : undefined,
       scriptOptions: {
         use() {
           return { rdt: window.rdt }

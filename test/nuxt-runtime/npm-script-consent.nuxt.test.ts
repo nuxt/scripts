@@ -3,8 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, onUnmounted, unref } from 'vue'
 import { useScriptPostHog, useScriptTriggerConsent } from '#imports'
 
-const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn() }))
-vi.mock('posthog-js', () => ({ default: { init: sdk.init } }))
+const sdk = vi.hoisted(() => ({
+  init: vi.fn(),
+  capture: vi.fn(),
+}))
+vi.mock('posthog-js', () => ({
+  default: { init: sdk.init },
+}))
 
 describe('npm script consent', () => {
   it('keeps later consumers and queued events behind the first consent trigger', async () => {
@@ -20,10 +25,16 @@ describe('npm script consent', () => {
     const wrapper = await mountSuspended(defineComponent({
       setup() {
         const consent = useScriptTriggerConsent()
-        const script = useScriptPostHog({ apiKey: 'phc_test', scriptOptions: { trigger: consent, skipValidation: true } })
+        const script = useScriptPostHog({
+          apiKey: 'phc_test',
+          scriptOptions: { trigger: consent, skipValidation: true },
+        })
         accept = () => consent.accept()
         onUnmounted(() => script.remove())
-        return () => h('div', [h('p', { id: 'first' }, unref(script.status)), h(LaterConsumer)])
+        return () => h('div', [
+          h('p', { id: 'first' }, unref(script.status)),
+          h(LaterConsumer),
+        ])
       },
     }))
     try {

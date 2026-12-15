@@ -24,13 +24,18 @@ describe('paypal components client ID', () => {
     vi.clearAllMocks()
     const publicConfig = useRuntimeConfig().public as Record<string, any>
     previousScripts = publicConfig.scripts
-    publicConfig.scripts = { ...publicConfig.scripts, paypal: { clientId: 'config-client-id' } }
+    publicConfig.scripts = {
+      ...publicConfig.scripts,
+      paypal: { clientId: 'config-client-id' },
+    }
     mocks.createInstance.mockResolvedValue({
       createPayPalMessages: () => ({}),
     })
     mocks.useScriptPayPal.mockReturnValue({
       status: { __v_isRef: true, value: 'loaded' },
-      onLoaded: (cb: (api: unknown) => void) => cb({ paypal: { createInstance: mocks.createInstance } }),
+      onLoaded: (cb: (api: unknown) => void) => cb({
+        paypal: { createInstance: mocks.createInstance },
+      }),
     })
   })
 
@@ -49,7 +54,9 @@ describe('paypal components client ID', () => {
   })
 
   it('prefers the client-id prop over runtime config', async () => {
-    await mountSuspended(ScriptPayPalButtons, { props: { clientId: 'prop-client-id' } })
+    await mountSuspended(ScriptPayPalButtons, {
+      props: { clientId: 'prop-client-id' },
+    })
 
     expect(mocks.useScriptPayPal.mock.calls[0]![0].clientId).toBe('prop-client-id')
     expect(mocks.createInstance).toHaveBeenCalledWith(expect.objectContaining({ clientId: 'prop-client-id' }))

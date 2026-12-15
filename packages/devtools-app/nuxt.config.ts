@@ -10,7 +10,9 @@ export default defineNuxtConfig({
 
   scripts: false,
 
-  css: [resolve(import.meta.dirname, 'assets/css/global.css')],
+  css: [
+    resolve(import.meta.dirname, 'assets/css/global.css'),
+  ],
 
   fonts: {
     families: [

@@ -40,10 +40,21 @@ const MAX_UPSTREAM_REDIRECTS = 5
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 /** Fetch request-body-header names, removed when a redirect drops the body. */
 const REQUEST_BODY_HEADERS = ['content-encoding', 'content-type']
-const CACHE_AND_RANGE_REQUEST_HEADERS = new Set(['if-modified-since', 'if-none-match', 'if-range', 'range'])
+const CACHE_AND_RANGE_REQUEST_HEADERS = new Set([
+  'if-modified-since',
+  'if-none-match',
+  'if-range',
+  'range',
+])
 const PREFLIGHT_REQUEST_HEADERS = new Set(['access-control-request-headers', 'access-control-request-method'])
 /** Content codings every network dispatcher decodes. */
-const DECODABLE_CONTENT_CODINGS = new Set(['br', 'deflate', 'gzip', 'identity', 'x-gzip'])
+const DECODABLE_CONTENT_CODINGS = new Set([
+  'br',
+  'deflate',
+  'gzip',
+  'identity',
+  'x-gzip',
+])
 const ZERO_QUALITY_RE = /^q=0(?:\.0{0,3})?$/
 
 /**
@@ -58,7 +69,9 @@ function toDecodableAcceptEncoding(value: string): string | undefined {
       return params.some(param => ZERO_QUALITY_RE.test(param))
     return DECODABLE_CONTENT_CODINGS.has(coding)
   })
-  return entries.length ? entries.join(', ') : undefined
+  return entries.length
+    ? entries.join(', ')
+    : undefined
 }
 
 const SKIP_RESPONSE_HEADERS = new Set([
@@ -225,13 +238,21 @@ function stripQueryFingerprinting(
   const stripped = stripPayloadFingerprinting(query, privacy)
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(stripped)) {
-    const values = Array.isArray(value) ? value : [value]
+    const values = Array.isArray(value)
+      ? value
+      : [value]
     for (const item of values) {
-      if (item !== undefined && item !== null)
-        params.append(key, typeof item === 'object' ? JSON.stringify(item) : String(item))
+      if (item !== undefined && item !== null) {
+        params.append(key, typeof item === 'object'
+          ? JSON.stringify(item)
+          : String(item))
+      }
     }
   }
-  return { queryString: params.toString(), stripped }
+  return {
+    queryString: params.toString(),
+    stripped,
+  }
 }
 
 /**
@@ -247,8 +268,12 @@ function isUpstreamRedirect(status: number): boolean {
 function upstreamFetchError(err: unknown, timedOut: boolean) {
   const blockedPrivateNetwork = isPrivateNetworkResolutionError(err)
   return createError({
-    status: blockedPrivateNetwork ? 403 : timedOut ? 504 : 502,
-    statusText: blockedPrivateNetwork ? 'Local network targets are not allowed' : timedOut ? 'Gateway Timeout' : 'Bad Gateway',
+    status: blockedPrivateNetwork
+      ? 403
+      : timedOut ? 504 : 502,
+    statusText: blockedPrivateNetwork
+      ? 'Local network targets are not allowed'
+      : timedOut ? 'Gateway Timeout' : 'Bad Gateway',
     message: 'Proxy upstream request failed',
     cause: err,
     data: {
@@ -319,9 +344,17 @@ function resolveProxyRedirect(
     return { ...state, url: nextUrl }
 
   const headers = { ...state.headers }
-  for (const header of [...REQUEST_BODY_HEADERS, ...PREFLIGHT_REQUEST_HEADERS])
+  for (const header of [
+    ...REQUEST_BODY_HEADERS,
+    ...PREFLIGHT_REQUEST_HEADERS,
+  ])
     delete headers[header]
-  return { url: nextUrl, method: 'GET', body: undefined, headers }
+  return {
+    url: nextUrl,
+    method: 'GET',
+    body: undefined,
+    headers,
+  }
 }
 
 export default defineEventHandler(async (event) => {
@@ -345,16 +378,24 @@ export default defineEventHandler(async (event) => {
     : () => {}
 
   const queryIndex = path.indexOf('?')
-  const afterPrefix = path.slice(proxyPrefix.length + 1, queryIndex === -1 ? undefined : queryIndex)
+  const afterPrefix = path.slice(proxyPrefix.length + 1, queryIndex === -1
+    ? undefined
+    : queryIndex)
   const slashIdx = afterPrefix.indexOf('/')
-  const segment = slashIdx > 0 ? afterPrefix.slice(0, slashIdx) : afterPrefix
-  const remainingPath = slashIdx > 0 ? afterPrefix.slice(slashIdx) : '/'
+  const segment = slashIdx > 0
+    ? afterPrefix.slice(0, slashIdx)
+    : afterPrefix
+  const remainingPath = slashIdx > 0
+    ? afterPrefix.slice(slashIdx)
+    : '/'
 
   // Resolve path alias back to the real third-party domain. Falls back to the
   // segment itself so verbatim-hostname paths keep working when aliasing is off.
   // `Object.hasOwn` guard: a crafted segment like `toString`/`constructor` must not
   // resolve to an inherited prototype member (which would break allowlist matching).
-  const requestedDomain = aliasToDomain && Object.hasOwn(aliasToDomain, segment) ? aliasToDomain[segment] : segment
+  const requestedDomain = aliasToDomain && Object.hasOwn(aliasToDomain, segment)
+    ? aliasToDomain[segment]
+    : segment
 
   if (!requestedDomain) {
     log('[proxy] No domain in path:', path)
@@ -414,7 +455,9 @@ export default defineEventHandler(async (event) => {
   // Fail-closed: missing domain → full anonymization (most restrictive)
   const perScriptResolved = resolvePrivacy(perScriptInput ?? true)
   // Global override: when set by user, it overrides per-script field-by-field
-  const privacy = globalPrivacy !== undefined ? mergePrivacy(perScriptResolved, globalPrivacy) : perScriptResolved
+  const privacy = globalPrivacy !== undefined
+    ? mergePrivacy(perScriptResolved, globalPrivacy)
+    : perScriptResolved
   const anyPrivacy = privacy.ip || privacy.userAgent || privacy.language || privacy.screen || privacy.timezone || privacy.hardware
 
   const originalHeaders = getRequestHeaders(event)
@@ -454,7 +497,9 @@ export default defineEventHandler(async (event) => {
   const headers: Record<string, string> = {}
   const methodHeaders = method === 'GET' || method === 'HEAD'
     ? CACHE_AND_RANGE_REQUEST_HEADERS
-    : method === 'OPTIONS' ? PREFLIGHT_REQUEST_HEADERS : undefined
+    : method === 'OPTIONS'
+      ? PREFLIGHT_REQUEST_HEADERS
+      : undefined
 
   // Collect additional hop-by-hop headers named in the Connection header value (RFC 7230 §6.1).
   // e.g. `Connection: keep-alive, X-Custom` → also strip `X-Custom`.
@@ -487,13 +532,17 @@ export default defineEventHandler(async (event) => {
 
     // User-Agent — controlled by userAgent flag
     if (lowerKey === 'user-agent') {
-      headers[key] = privacy.userAgent ? normalizeUserAgent(value) : value
+      headers[key] = privacy.userAgent
+        ? normalizeUserAgent(value)
+        : value
       continue
     }
 
     // Accept-Language — controlled by language flag
     if (lowerKey === 'accept-language') {
-      headers[key] = privacy.language ? normalizeLanguage(value) : value
+      headers[key] = privacy.language
+        ? normalizeLanguage(value)
+        : value
       continue
     }
 
@@ -519,7 +568,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const platform = event.context._platform
-  const runtime = 'runtime' in event.req ? event.req.runtime : undefined
+  const runtime = 'runtime' in event.req
+    ? event.req.runtime
+    : undefined
   const isCloudflare = (runtime !== null && typeof runtime === 'object' && 'name' in runtime && runtime.name === 'cloudflare')
     || globalThis.navigator?.userAgent === 'Cloudflare-Workers'
     || Boolean(event.context.cloudflare)
@@ -529,7 +580,9 @@ export default defineEventHandler(async (event) => {
     : undefined
   const clientIP = cloudflareIP || getRequestIP(event, { xForwardedFor: !connectionNamedHeaders?.has('x-forwarded-for') })
   const clientAddress = clientIP && stripClientAddressPort(clientIP)
-  const forwardedIP = clientAddress && (privacy.ip ? anonymizeIP(clientAddress) : clientAddress)
+  const forwardedIP = clientAddress && (privacy.ip
+    ? anonymizeIP(clientAddress)
+    : clientAddress)
   if (forwardedIP)
     headers['x-forwarded-for'] = forwardedIP
 
@@ -570,7 +623,9 @@ export default defineEventHandler(async (event) => {
       passthroughBody = true
     }
     else if (transformableBodyType === 'form') {
-      const formBody = rawBodyBytes === undefined ? undefined : new TextDecoder().decode(rawBodyBytes)
+      const formBody = rawBodyBytes === undefined
+        ? undefined
+        : new TextDecoder().decode(rawBodyBytes)
       rawBody = formBody
 
       if (formBody != null) {
@@ -580,7 +635,9 @@ export default defineEventHandler(async (event) => {
         for (const [key, value] of params.entries()) {
           if (Object.hasOwn(formRecord, key)) {
             const existing = formRecord[key]
-            formRecord[key] = Array.isArray(existing) ? [...existing, value] : [existing, value]
+            formRecord[key] = Array.isArray(existing)
+              ? [...existing, value]
+              : [existing, value]
           }
           else {
             formRecord[key] = value
@@ -590,7 +647,9 @@ export default defineEventHandler(async (event) => {
         const stripped = stripPayloadFingerprinting(formRecord, privacy)
         const transformedValues = new Map<string, unknown[]>()
         for (const [key, value] of Object.entries(stripped)) {
-          transformedValues.set(key, Array.isArray(value) ? [...value] : [value])
+          transformedValues.set(key, Array.isArray(value)
+            ? [...value]
+            : [value])
         }
 
         const transformed = new URLSearchParams()
@@ -598,14 +657,18 @@ export default defineEventHandler(async (event) => {
           const value = transformedValues.get(key)?.shift()
           if (value === undefined || value === null)
             continue
-          transformed.append(key, typeof value === 'string' ? value : JSON.stringify(value))
+          transformed.append(key, typeof value === 'string'
+            ? value
+            : JSON.stringify(value))
         }
         body = transformed.toString()
       }
     }
     else {
       // JSON body with privacy transforms.
-      const jsonBody = rawBodyBytes === undefined ? undefined : new TextDecoder().decode(rawBodyBytes)
+      const jsonBody = rawBodyBytes === undefined
+        ? undefined
+        : new TextDecoder().decode(rawBodyBytes)
       if (jsonBody !== undefined) {
         try {
           rawBody = JSON.parse(jsonBody)
@@ -649,12 +712,16 @@ export default defineEventHandler(async (event) => {
     original: {
       headers: { ...originalHeaders },
       query: originalQuery,
-      body: passthroughBody ? '<passthrough>' : (rawBody ?? null),
+      body: passthroughBody
+        ? '<passthrough>'
+        : (rawBody ?? null),
     },
     stripped: {
       headers: getUpstreamHeaders(targetUrl, method || 'GET', headers),
       query: strippedQueryRecord ?? originalQuery,
-      body: passthroughBody ? '<passthrough>' : (body ?? null),
+      body: passthroughBody
+        ? '<passthrough>'
+        : (body ?? null),
     },
   })
 
@@ -676,7 +743,9 @@ export default defineEventHandler(async (event) => {
       fetchBody = rawBodyBytes
   }
   else if (body !== undefined) {
-    fetchBody = transformableBodyType === 'json' ? JSON.stringify(body) : String(body)
+    fetchBody = transformableBodyType === 'json'
+      ? JSON.stringify(body)
+      : String(body)
   }
 
   // A redirect hop must pass the same checks as the initial target: HTTPS on

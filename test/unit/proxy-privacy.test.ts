@@ -89,7 +89,12 @@ const FINGERPRINT_PAYLOAD = {
   // Generic fingerprinting vectors
   hardware: {
     // Hardware
-    screen: { width: 2560, height: 1440, colorDepth: 24, pixelRatio: 2 },
+    screen: {
+      width: 2560,
+      height: 1440,
+      colorDepth: 24,
+      pixelRatio: 2,
+    },
     viewport: { width: 1920, height: 1080 },
     hardwareConcurrency: 8,
     deviceMemory: 8,
@@ -112,7 +117,12 @@ const FINGERPRINT_PAYLOAD = {
     audioFingerprint: 124.04347527516074,
 
     // Font detection
-    fonts: ['Arial', 'Helvetica', 'Times New Roman', 'Georgia'],
+    fonts: [
+      'Arial',
+      'Helvetica',
+      'Times New Roman',
+      'Georgia',
+    ],
 
     // Connection info
     connection: {
@@ -387,7 +397,10 @@ describe('stripFingerprintingFromPayload', () => {
       const srMobile = stripFingerprintingFromPayload({ sr: '375x667' })
       expect(srMobile.sr).toBe('360x640')
 
-      const repeatedResult = stripFingerprintingFromPayload({ sw: [375, 1280], sh: [667, 720] })
+      const repeatedResult = stripFingerprintingFromPayload({
+        sw: [375, 1280],
+        sh: [667, 720],
+      })
       expect(repeatedResult.sw).toEqual([360, 1920])
       expect(repeatedResult.sh).toEqual([640, 1080])
     })
@@ -407,61 +420,159 @@ describe('stripFingerprintingFromPayload', () => {
 
 describe('resolvePrivacy', () => {
   it('true → all flags true', () => {
-    expect(resolvePrivacy(true)).toEqual({ ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: true })
+    expect(resolvePrivacy(true)).toEqual({
+      ip: true,
+      userAgent: true,
+      language: true,
+      screen: true,
+      timezone: true,
+      hardware: true,
+    })
   })
 
   it('undefined → all flags false (opt-in)', () => {
-    expect(resolvePrivacy()).toEqual({ ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false })
+    expect(resolvePrivacy()).toEqual({
+      ip: false,
+      userAgent: false,
+      language: false,
+      screen: false,
+      timezone: false,
+      hardware: false,
+    })
   })
 
   it('false → all flags false', () => {
-    expect(resolvePrivacy(false)).toEqual({ ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false })
+    expect(resolvePrivacy(false)).toEqual({
+      ip: false,
+      userAgent: false,
+      language: false,
+      screen: false,
+      timezone: false,
+      hardware: false,
+    })
   })
 
   it('partial object → unset flags default to false (opt-in)', () => {
-    expect(resolvePrivacy({ ip: true })).toEqual({ ip: true, userAgent: false, language: false, screen: false, timezone: false, hardware: false })
+    expect(resolvePrivacy({ ip: true })).toEqual({
+      ip: true,
+      userAgent: false,
+      language: false,
+      screen: false,
+      timezone: false,
+      hardware: false,
+    })
   })
 
   it('full object → uses provided values', () => {
-    expect(resolvePrivacy({ ip: true, userAgent: true, language: false, screen: true, timezone: false, hardware: true }))
-      .toEqual({ ip: true, userAgent: true, language: false, screen: true, timezone: false, hardware: true })
+    expect(resolvePrivacy({
+      ip: true,
+      userAgent: true,
+      language: false,
+      screen: true,
+      timezone: false,
+      hardware: true,
+    }))
+      .toEqual({
+        ip: true,
+        userAgent: true,
+        language: false,
+        screen: true,
+        timezone: false,
+        hardware: true,
+      })
   })
 })
 
 describe('mergePrivacy', () => {
-  const allTrue: ResolvedProxyPrivacy = { ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: true }
+  const allTrue: ResolvedProxyPrivacy = {
+    ip: true,
+    userAgent: true,
+    language: true,
+    screen: true,
+    timezone: true,
+    hardware: true,
+  }
 
   it('undefined override → returns base', () => {
     expect(mergePrivacy(allTrue)).toEqual(allTrue)
   })
 
   it('boolean override fully replaces', () => {
-    expect(mergePrivacy(allTrue, false)).toEqual({ ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false })
+    expect(mergePrivacy(allTrue, false)).toEqual({
+      ip: false,
+      userAgent: false,
+      language: false,
+      screen: false,
+      timezone: false,
+      hardware: false,
+    })
   })
 
   it('partial object overrides only specified fields', () => {
-    expect(mergePrivacy(allTrue, { ip: false })).toEqual({ ip: false, userAgent: true, language: true, screen: true, timezone: true, hardware: true })
+    expect(mergePrivacy(allTrue, { ip: false })).toEqual({
+      ip: false,
+      userAgent: true,
+      language: true,
+      screen: true,
+      timezone: true,
+      hardware: true,
+    })
   })
 
   it('per-script + global override flow', () => {
     // Ad pixel declares strict privacy
-    const metaBase = resolvePrivacy({ ip: true, userAgent: true, language: false, screen: true, timezone: true, hardware: true })
-    expect(metaBase).toEqual({ ip: true, userAgent: true, language: false, screen: true, timezone: true, hardware: true })
+    const metaBase = resolvePrivacy({
+      ip: true,
+      userAgent: true,
+      language: false,
+      screen: true,
+      timezone: true,
+      hardware: true,
+    })
+    expect(metaBase).toEqual({
+      ip: true,
+      userAgent: true,
+      language: false,
+      screen: true,
+      timezone: true,
+      hardware: true,
+    })
 
     // No global override → per-script used as-is
     expect(mergePrivacy(metaBase, undefined)).toEqual(metaBase)
 
     // User sets global { ip: false } → overrides just ip
     expect(mergePrivacy(metaBase, { ip: false }))
-      .toEqual({ ip: false, userAgent: true, language: false, screen: true, timezone: true, hardware: true })
+      .toEqual({
+        ip: false,
+        userAgent: true,
+        language: false,
+        screen: true,
+        timezone: true,
+        hardware: true,
+      })
 
     // User sets global true → full anonymize overrides per-script
     expect(mergePrivacy(metaBase, true))
-      .toEqual({ ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: true })
+      .toEqual({
+        ip: true,
+        userAgent: true,
+        language: true,
+        screen: true,
+        timezone: true,
+        hardware: true,
+      })
 
     // User sets global false → passthrough overrides per-script
     expect(mergePrivacy(metaBase, false))
-      .toEqual({ ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false })
+      .toEqual({
+        ip: false,
+        userAgent: false,
+        language: false,
+        screen: false,
+        timezone: false,
+        hardware: false,
+      })
   })
 })
 
@@ -478,7 +589,14 @@ describe('selective privacy in stripPayloadFingerprinting', () => {
   }
 
   it('ip:false → IP passes through, everything else anonymized', () => {
-    const privacy: ResolvedProxyPrivacy = { ip: false, userAgent: true, language: true, screen: true, timezone: true, hardware: true }
+    const privacy: ResolvedProxyPrivacy = {
+      ip: false,
+      userAgent: true,
+      language: true,
+      screen: true,
+      timezone: true,
+      hardware: true,
+    }
     const result = stripPayloadFingerprinting(testPayload, privacy)
     expect(result.uip).toBe('192.168.1.100') // not anonymized
     expect(result.ua).toBe('Mozilla/5.0 (compatible; Chrome/120.0)') // normalized
@@ -486,7 +604,14 @@ describe('selective privacy in stripPayloadFingerprinting', () => {
   })
 
   it('screen:false → screen/hardware pass through, timezone still anonymized', () => {
-    const privacy: ResolvedProxyPrivacy = { ip: true, userAgent: true, language: true, screen: false, timezone: true, hardware: true }
+    const privacy: ResolvedProxyPrivacy = {
+      ip: true,
+      userAgent: true,
+      language: true,
+      screen: false,
+      timezone: true,
+      hardware: true,
+    }
     const result = stripPayloadFingerprinting(testPayload, privacy)
     expect(result.uip).toBe('192.168.1.0') // anonymized
     expect(result.sr).toBe('2560x1440') // not generalized (screen flag off)
@@ -496,7 +621,14 @@ describe('selective privacy in stripPayloadFingerprinting', () => {
   })
 
   it('timezone:false → timezone passes through', () => {
-    const privacy: ResolvedProxyPrivacy = { ip: false, userAgent: false, language: false, screen: true, timezone: false, hardware: true }
+    const privacy: ResolvedProxyPrivacy = {
+      ip: false,
+      userAgent: false,
+      language: false,
+      screen: true,
+      timezone: false,
+      hardware: true,
+    }
     const result = stripPayloadFingerprinting(testPayload, privacy)
     expect(result.timezone).toBe('America/New_York') // not generalized (timezone flag off)
     expect(result.sr).toBe('1920x1080') // generalized (screen flag on)
@@ -504,7 +636,14 @@ describe('selective privacy in stripPayloadFingerprinting', () => {
   })
 
   it('hardware:false → audio/versions pass through', () => {
-    const privacy: ResolvedProxyPrivacy = { ip: true, userAgent: true, language: true, screen: true, timezone: true, hardware: false }
+    const privacy: ResolvedProxyPrivacy = {
+      ip: true,
+      userAgent: true,
+      language: true,
+      screen: true,
+      timezone: true,
+      hardware: false,
+    }
     const result = stripPayloadFingerprinting(testPayload, privacy)
     expect(result.uip).toBe('192.168.1.0') // anonymized (ip flag on)
     expect(result.sr).toBe('1920x1080') // generalized (screen flag on)
@@ -513,7 +652,14 @@ describe('selective privacy in stripPayloadFingerprinting', () => {
   })
 
   it('all false → everything passes through', () => {
-    const privacy: ResolvedProxyPrivacy = { ip: false, userAgent: false, language: false, screen: false, timezone: false, hardware: false }
+    const privacy: ResolvedProxyPrivacy = {
+      ip: false,
+      userAgent: false,
+      language: false,
+      screen: false,
+      timezone: false,
+      hardware: false,
+    }
     const result = stripPayloadFingerprinting(testPayload, privacy)
     expect(result.uip).toBe('192.168.1.100')
     expect(result.ua).toBe(testPayload.ua)

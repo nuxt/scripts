@@ -58,7 +58,9 @@ function resolveTrigger(options: SpeedCurveInput) {
   const trigger = options.scriptOptions?.trigger
   if (import.meta.dev && trigger === 'server')
     logger.warn('SpeedCurve does not support `trigger: \'server\'`, loading on `client` instead so the LUX config applies before lux.js runs.')
-  return trigger && trigger !== 'server' ? trigger : 'client'
+  return trigger && trigger !== 'server'
+    ? trigger
+    : 'client'
 }
 
 let luxWired = false
@@ -70,7 +72,9 @@ export function useScriptSpeedCurve<T extends SpeedCurveApi>(_options?: SpeedCur
       src: `https://cdn.speedcurve.com/js/lux.js?id=${options.id}`,
       crossorigin: 'anonymous',
     },
-    schema: import.meta.dev ? SpeedCurveOptions : undefined,
+    schema: import.meta.dev
+      ? SpeedCurveOptions
+      : undefined,
     scriptOptions: {
       // Load on client hydration unless the user chose a later trigger.
       trigger: resolveTrigger(options as unknown as SpeedCurveInput),
@@ -80,12 +84,14 @@ export function useScriptSpeedCurve<T extends SpeedCurveApi>(_options?: SpeedCur
           return
 
         useHead({
-          script: [{
-            key: 'speedcurve-lux-primer',
-            tagPosition: 'head',
-            tagPriority: 'critical',
-            innerHTML: speedcurveLuxSnippet,
-          }],
+          script: [
+            {
+              key: 'speedcurve-lux-primer',
+              tagPosition: 'head',
+              tagPriority: 'critical',
+              innerHTML: speedcurveLuxSnippet,
+            },
+          ],
         })
       },
     },
@@ -167,7 +173,9 @@ export function installAutoTracker(options?: SpeedCurveInput): void {
 
   const pendingPaints = new Set<{ cancel: () => void }>()
   const stopPageFinish = nuxt.hook('page:finish', () => {
-    const pending = { cancel: () => {} }
+    const pending = {
+      cancel: () => {},
+    }
     pendingPaints.add(pending)
     pending.cancel = afterNextPaint(() => {
       pendingPaints.delete(pending)

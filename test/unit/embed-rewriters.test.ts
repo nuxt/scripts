@@ -47,7 +47,9 @@ describe('rewriteTweetImages', () => {
   it('rewrites entities.media urls', () => {
     const tweet = makeTweet({
       entities: {
-        media: [{ media_url_https: 'https://pbs.twimg.com/media/m.jpg', type: 'photo', sizes: {} }],
+        media: [
+          { media_url_https: 'https://pbs.twimg.com/media/m.jpg', type: 'photo', sizes: {} },
+        ],
       },
     })
     rewriteTweetImages(tweet, X_PATH)
@@ -148,7 +150,12 @@ describe('rewriteBlueskyPostImages', () => {
   })
 
   it('does not rewrite fields that are absent', () => {
-    const post = { author: {}, embed: { external: { uri: 'x' } } }
+    const post = {
+      author: {},
+      embed: {
+        external: { uri: 'x' },
+      },
+    }
     rewriteBlueskyPostImages(post, BSKY_PATH)
     expect((post.author as any).avatar).toBeUndefined()
     expect((post.embed as any).external.thumb).toBeUndefined()

@@ -1,7 +1,10 @@
 import { any, array, boolean, custom, function_, literal, maxValue, minLength, minValue, number, object, optional, pipe, record, regex, string, union } from 'valibot'
 
 // Shared GCMv2 consent category value.
-const consentCategoryValue = union([literal('granted'), literal('denied')])
+const consentCategoryValue = union([
+  literal('granted'),
+  literal('denied'),
+])
 
 // Shared GCMv2 consent state (+ GA-only control fields). Lenient at schema-parse
 // time (extra keys pass through); the runtime `consent.*` API rebuilds a strict
@@ -86,7 +89,10 @@ export const ClarityOptions = object({
    * - `Record<string, string>` - advanced consent vector (see Clarity docs).
    * @see https://learn.microsoft.com/en-us/clarity/setup-and-installation/cookie-consent
    */
-  defaultConsent: optional(union([boolean(), record(string(), string())])),
+  defaultConsent: optional(union([
+    boolean(),
+    record(string(), string()),
+  ])),
 })
 
 export const CloudflareWebAnalyticsOptions = object({
@@ -316,7 +322,10 @@ export const DeskCrewOptions = object({
    * Rendered as the `data-position` attribute.
    * @default 'right'
    */
-  position: optional(union([literal('left'), literal('right')])),
+  position: optional(union([
+    literal('left'),
+    literal('right'),
+  ])),
   /**
    * Greeting text shown in the widget header, overriding the workspace default.
    * Rendered as the `data-greeting` attribute.
@@ -339,7 +348,11 @@ export const FathomAnalyticsOptions = object({
    * The Fathom Analytics tracking mode.
    * @default 'auto'
    */
-  spa: optional(union([literal('auto'), literal('history'), literal('hash')])),
+  spa: optional(union([
+    literal('auto'),
+    literal('history'),
+    literal('hash'),
+  ])),
   /**
    * Automatically track page views.
    * @default true
@@ -390,7 +403,10 @@ export const GoogleAnalyticsOptions = object({
    * defaults per `region` (more specific regions override broader ones at runtime).
    * @see https://developers.google.com/tag-platform/security/guides/consent?consentmode=advanced#region-specific-behavior
    */
-  defaultConsent: optional(union([gcmConsentState, array(gcmConsentState)])),
+  defaultConsent: optional(union([
+    gcmConsentState,
+    array(gcmConsentState),
+  ])),
 })
 
 export const GoogleMapsOptions = object({
@@ -419,7 +435,13 @@ export const GoogleMapsOptions = object({
    * @default 'weekly'
    * @see https://developers.google.com/maps/documentation/javascript/versions
    */
-  v: optional(union([literal('weekly'), literal('quarterly'), literal('beta'), literal('alpha'), string()])),
+  v: optional(union([
+    literal('weekly'),
+    literal('quarterly'),
+    literal('beta'),
+    literal('alpha'),
+    string(),
+  ])),
 })
 
 export const GoogleRecaptchaOptions = object({
@@ -460,7 +482,11 @@ export const GoogleSignInOptions = object({
    * The context text for the One Tap prompt.
    * @see https://developers.google.com/identity/gsi/web/reference/js-reference#context
    */
-  context: optional(union([literal('signin'), literal('signup'), literal('use')])),
+  context: optional(union([
+    literal('signin'),
+    literal('signup'),
+    literal('use'),
+  ])),
   /**
    * Enable FedCM (Federated Credential Management) API support. Mandatory from August 2025.
    * @see https://developers.google.com/identity/gsi/web/guides/fedcm-migration
@@ -476,7 +502,10 @@ export const GoogleSignInOptions = object({
    * The UX mode for the sign-in flow.
    * @see https://developers.google.com/identity/gsi/web/reference/js-reference#ux_mode
    */
-  uxMode: optional(union([literal('popup'), literal('redirect')])),
+  uxMode: optional(union([
+    literal('popup'),
+    literal('redirect'),
+  ])),
   /**
    * The URI to redirect to after sign-in when using redirect UX mode.
    * @see https://developers.google.com/identity/gsi/web/reference/js-reference#login_uri
@@ -491,7 +520,10 @@ export const GoogleSignInOptions = object({
    * Allowed parent origin(s) for iframe embedding.
    * @see https://developers.google.com/identity/gsi/web/reference/js-reference#allowed_parent_origin
    */
-  allowedParentOrigin: optional(union([string(), array(string())])),
+  allowedParentOrigin: optional(union([
+    string(),
+    array(string()),
+  ])),
   /**
    * Restrict sign-in to a specific Google Workspace hosted domain.
    * @example 'example.com'
@@ -530,19 +562,28 @@ export const GoogleTagManagerOptions = object({
   preview: optional(string()),
 
   /** Forces GTM cookies to take precedence when true */
-  cookiesWin: optional(union([boolean(), literal('x')])),
+  cookiesWin: optional(union([
+    boolean(),
+    literal('x'),
+  ])),
 
   /**
    * Enables debug mode when true
    * @see https://support.google.com/tagmanager/answer/6107056
    */
-  debug: optional(union([boolean(), literal('x')])),
+  debug: optional(union([
+    boolean(),
+    literal('x'),
+  ])),
 
   /**
    * No Personal Advertising - disables advertising features when true
    * @see https://developers.google.com/tag-platform/tag-manager/templates/consent-apis
    */
-  npa: optional(union([boolean(), literal('1')])),
+  npa: optional(union([
+    boolean(),
+    literal('1'),
+  ])),
 
   /** Custom dataLayer name (alternative to "l" property) */
   dataLayer: optional(string()),
@@ -563,7 +604,10 @@ export const GoogleTagManagerOptions = object({
    * @see https://developers.google.com/tag-platform/tag-manager/templates/consent-apis
    * @see https://developers.google.com/tag-platform/security/guides/consent?consentmode=advanced#region-specific-behavior
    */
-  defaultConsent: optional(union([gcmConsentState, array(gcmConsentState)])),
+  defaultConsent: optional(union([
+    gcmConsentState,
+    array(gcmConsentState),
+  ])),
 })
 
 export const HotjarOptions = object({
@@ -607,7 +651,11 @@ export const IntercomOptions = object({
   /**
    * The regional API base URL. Choose based on your Intercom data hosting region.
    */
-  api_base: optional(union([literal('https://api-iam.intercom.io'), literal('https://api-iam.eu.intercom.io'), literal('https://api-iam.au.intercom.io')])),
+  api_base: optional(union([
+    literal('https://api-iam.intercom.io'),
+    literal('https://api-iam.eu.intercom.io'),
+    literal('https://api-iam.au.intercom.io'),
+  ])),
   /**
    * The name of the logged-in user.
    */
@@ -624,7 +672,10 @@ export const IntercomOptions = object({
    * The horizontal alignment of the Intercom messenger launcher.
    * @default 'right'
    */
-  alignment: optional(union([literal('left'), literal('right')])),
+  alignment: optional(union([
+    literal('left'),
+    literal('right'),
+  ])),
   /**
    * The horizontal padding (in px) of the messenger launcher from the edge of the page.
    * @default 20
@@ -649,7 +700,10 @@ export const MatomoAnalyticsOptions = object({
    * Your Matomo site ID.
    * @default '1'
    */
-  siteId: optional(union([string(), number()])),
+  siteId: optional(union([
+    string(),
+    number(),
+  ])),
   /**
    * Your Matomo Cloud ID (the subdomain portion of your `*.matomo.cloud` URL).
    * Either `matomoUrl` or `cloudId` is required.
@@ -680,7 +734,11 @@ export const MatomoAnalyticsOptions = object({
    * - `'not-required'` — no consent gating (default Matomo behaviour).
    * @see https://developer.matomo.org/guides/tracking-consent
    */
-  defaultConsent: optional(union([literal('required'), literal('given'), literal('not-required')])),
+  defaultConsent: optional(union([
+    literal('required'),
+    literal('given'),
+    literal('not-required'),
+  ])),
 })
 
 export const MetaPixelOptions = object({
@@ -688,13 +746,19 @@ export const MetaPixelOptions = object({
    * Your Meta (Facebook) Pixel ID.
    * @see https://developers.facebook.com/docs/meta-pixel/get-started
    */
-  id: union([string(), number()]),
+  id: union([
+    string(),
+    number(),
+  ]),
   /**
    * Default consent state. `'granted'` fires `fbq('consent', 'grant')`,
    * `'denied'` fires `fbq('consent', 'revoke')`, both called before `fbq('init', id)`.
    * @see https://www.facebook.com/business/help/1151321516677370
    */
-  defaultConsent: optional(union([literal('granted'), literal('denied')])),
+  defaultConsent: optional(union([
+    literal('granted'),
+    literal('denied'),
+  ])),
   /**
    * Whether to automatically track a page view on initialization. Disable this
    * to send your own `fbq('track', 'PageView', …, { eventID })`, for example
@@ -727,7 +791,11 @@ export const NpmOptions = object({
    * @see https://www.jsdelivr.com
    * @see https://cdnjs.com
    */
-  provider: optional(union([literal('jsdelivr'), literal('cdnjs'), literal('unpkg')])),
+  provider: optional(union([
+    literal('jsdelivr'),
+    literal('cdnjs'),
+    literal('unpkg'),
+  ])),
 })
 
 export const PayPalOptions = union([
@@ -768,7 +836,10 @@ export const PostHogOptions = object({
    * @default 'us'
    * @see https://posthog.com/docs/libraries/js#config
    */
-  region: optional(union([literal('us'), literal('eu')])),
+  region: optional(union([
+    literal('us'),
+    literal('eu'),
+  ])),
   /**
    * Custom API host URL. Overrides the default derived from `region`.
    * Useful for self-hosted instances or reverse proxies.
@@ -783,7 +854,10 @@ export const PostHogOptions = object({
    * Capture page views automatically. Set to `'history_change'` to only capture on history changes.
    * @default true
    */
-  capturePageview: optional(union([boolean(), literal('history_change')])),
+  capturePageview: optional(union([
+    boolean(),
+    literal('history_change'),
+  ])),
   /**
    * Capture page leave events automatically.
    * @default true
@@ -804,7 +878,10 @@ export const PostHogOptions = object({
    * - `'opt-in'`: applied after `posthog.init` via `posthog.opt_in_capturing()` on the returned instance.
    * @see https://posthog.com/docs/privacy/opting-out
    */
-  defaultConsent: optional(union([literal('opt-in'), literal('opt-out')])),
+  defaultConsent: optional(union([
+    literal('opt-in'),
+    literal('opt-out'),
+  ])),
 })
 
 export const RedditPixelOptions = object({
@@ -849,7 +926,10 @@ export const RybbitAnalyticsOptions = object({
    * Your Rybbit site ID.
    * @see https://rybbit.io/docs
    */
-  siteId: union([string(), number()]),
+  siteId: union([
+    string(),
+    number(),
+  ]),
   /**
    * Automatically track page views.
    * @default true
@@ -916,7 +996,10 @@ export const MixpanelAnalyticsOptions = object({
    * - `'opt-in'`: queued via `mixpanel.push(['opt_in_tracking'])` so the real SDK runs it immediately after load.
    * @see https://docs.mixpanel.com/docs/privacy/opt-out-of-tracking
    */
-  defaultConsent: optional(union([literal('opt-in'), literal('opt-out')])),
+  defaultConsent: optional(union([
+    literal('opt-in'),
+    literal('opt-out'),
+  ])),
 })
 
 export const BingUetOptions = object({
@@ -948,7 +1031,10 @@ export const LinkedInInsightOptions = object({
    * @example ['111143', '111154']
    * @see https://www.linkedin.com/help/lms/answer/a417869/access-your-linkedin-partner-id
    */
-  id: union([pipe(string(), minLength(1)), pipe(array(pipe(string(), minLength(1))), minLength(1))]),
+  id: union([
+    pipe(string(), minLength(1)),
+    pipe(array(pipe(string(), minLength(1))), minLength(1)),
+  ]),
   /**
    * Optional page-load event ID for Conversions API deduplication. Assigned
    * to window._linkedin_event_id BEFORE the Insight Tag base code runs. Must
@@ -1135,7 +1221,11 @@ export const SpeedCurveOptions = object({
    * the label for that navigation.
    * @default String(to.name ?? to.path)
    */
-  label: optional(union([string(), function_(), literal(false)])),
+  label: optional(union([
+    string(),
+    function_(),
+    literal(false),
+  ])),
   /**
    * Sampling rate (0–100). Percentage of sessions that send beacons.
    * Upstream spelling is lowercase — matches LUX UserConfig.
@@ -1207,7 +1297,14 @@ export const StripeOptions = object({
    * @default 'basil'
    * @see https://docs.stripe.com/sdks/stripejs-versioning
    */
-  version: optional(union([literal('v3'), literal('acacia'), literal('basil'), literal('clover'), literal('dahlia'), string()])),
+  version: optional(union([
+    literal('v3'),
+    literal('acacia'),
+    literal('basil'),
+    literal('clover'),
+    literal('dahlia'),
+    string(),
+  ])),
 })
 
 export const TawkToOptions = object({
@@ -1243,13 +1340,20 @@ export const TikTokPixelOptions = object({
    * - `'hold'` fires `ttq.holdConsent()` to defer until an explicit update
    * @see https://business-api.tiktok.com/portal/docs?id=1739585600931842
    */
-  defaultConsent: optional(union([literal('granted'), literal('denied'), literal('hold')])),
+  defaultConsent: optional(union([
+    literal('granted'),
+    literal('denied'),
+    literal('hold'),
+  ])),
   /**
    * Data residency region for the Pixel SDK.
    * - `'global'` (default) -> `analytics.tiktok.com`
    * - `'us'` -> `analytics.us.tiktok.com` (US enterprise data residency)
    */
-  region: optional(union([literal('global'), literal('us')])),
+  region: optional(union([
+    literal('global'),
+    literal('us'),
+  ])),
 })
 
 export const UmamiAnalyticsOptions = object({
@@ -1332,7 +1436,11 @@ export const VercelAnalyticsOptions = object({
    * - `production` - Always use production script
    * - `development` - Always use development script (logs to console)
    */
-  mode: optional(union([literal('auto'), literal('development'), literal('production')])),
+  mode: optional(union([
+    literal('auto'),
+    literal('development'),
+    literal('production'),
+  ])),
   /**
    * Whether to enable debug logging.
    * Automatically enabled in development/test environments.

@@ -15,13 +15,31 @@ import { describe, expectTypeOf, it } from 'vitest'
  */
 describe('mapLibre control types', () => {
   it('types the control options from the MapLibre constructors', () => {
-    const scale: ScriptMapLibreScaleControlProps = { position: 'bottom-left', options: { unit: 'metric', maxWidth: 120 } }
-    const geolocate: ScriptMapLibreGeolocateControlProps = { options: { trackUserLocation: true, positionOptions: { enableHighAccuracy: true } } }
-    const fullscreen: ScriptMapLibreFullscreenControlProps = { position: 'top-left', options: { pseudo: true } }
-    const attribution: ScriptMapLibreAttributionControlProps = { options: { compact: false, customAttribution: ['Data: Tasmania'] } }
+    const scale: ScriptMapLibreScaleControlProps = {
+      position: 'bottom-left',
+      options: { unit: 'metric', maxWidth: 120 },
+    }
+    const geolocate: ScriptMapLibreGeolocateControlProps = {
+      options: {
+        trackUserLocation: true,
+        positionOptions: { enableHighAccuracy: true },
+      },
+    }
+    const fullscreen: ScriptMapLibreFullscreenControlProps = {
+      position: 'top-left',
+      options: { pseudo: true },
+    }
+    const attribution: ScriptMapLibreAttributionControlProps = {
+      options: {
+        compact: false,
+        customAttribution: ['Data: Tasmania'],
+      },
+    }
 
-    // @ts-expect-error ScaleControl accepts only imperial, metric or nautical
-    const badUnit: ScriptMapLibreScaleControlProps = { options: { unit: 'furlong' } }
+    const badUnit: ScriptMapLibreScaleControlProps = {
+      // @ts-expect-error ScaleControl accepts only imperial, metric or nautical
+      options: { unit: 'furlong' },
+    }
     // @ts-expect-error a control position names a map corner
     const badPosition: ScriptMapLibreFullscreenControlProps = { position: 'middle' }
 

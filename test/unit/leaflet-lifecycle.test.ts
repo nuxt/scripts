@@ -7,8 +7,12 @@ import { defineComponent, h, nextTick, onBeforeUnmount, provide, shallowRef } fr
 import { LEAFLET_MAP_INJECTION_KEY, useLeafletResource } from '../../packages/script/src/runtime/components/Leaflet/useLeafletResource'
 
 function createProvider(immediate = true, clearBeforeChildren = false) {
-  const map = shallowRef<any>(immediate ? { id: 'map' } : undefined)
-  const leaflet = shallowRef<any>(immediate ? { version: '1.9.4' } : undefined)
+  const map = shallowRef<any>(immediate
+    ? { id: 'map' }
+    : undefined)
+  const leaflet = shallowRef<any>(immediate
+    ? { version: '1.9.4' }
+    : undefined)
 
   const Provider = defineComponent({
     setup(_, { slots }) {
@@ -33,12 +37,21 @@ describe('useLeafletResource', () => {
 
     const Child = defineComponent({
       setup() {
-        return { resource: useLeafletResource({ create, cleanup: vi.fn() }) }
+        return {
+          resource: useLeafletResource({
+            create,
+            cleanup: vi.fn(),
+          }),
+        }
       },
       render: () => h('span'),
     })
 
-    const wrapper = mount(Provider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(Provider, {
+      slots: {
+        default: () => h(Child),
+      },
+    })
     await nextTick()
     expect(create).not.toHaveBeenCalled()
 
@@ -57,12 +70,19 @@ describe('useLeafletResource', () => {
 
     const Child = defineComponent({
       setup() {
-        useLeafletResource({ create: () => resource, cleanup })
+        useLeafletResource({
+          create: () => resource,
+          cleanup,
+        })
         return () => h('span')
       },
     })
 
-    const wrapper = mount(Provider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(Provider, {
+      slots: {
+        default: () => h(Child),
+      },
+    })
     await nextTick()
     wrapper.unmount()
 
@@ -79,12 +99,20 @@ describe('useLeafletResource', () => {
 
     const Child = defineComponent({
       setup() {
-        useLeafletResource({ ready: () => ready.value, create, cleanup: vi.fn() })
+        useLeafletResource({
+          ready: () => ready.value,
+          create,
+          cleanup: vi.fn(),
+        })
         return () => h('span')
       },
     })
 
-    const wrapper = mount(Provider, { slots: { default: () => h(Child) } })
+    const wrapper = mount(Provider, {
+      slots: {
+        default: () => h(Child),
+      },
+    })
     await nextTick()
     expect(create).not.toHaveBeenCalled()
 

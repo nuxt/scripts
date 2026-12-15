@@ -114,7 +114,9 @@ export interface AssetBundlerTransformerOptions {
 function safeFilename(h: string): string {
   // Prefix hashes starting with '-' — Nitro's publicAssets handler cannot serve
   // files whose names begin with a dash (they get omitted from the asset manifest).
-  return `${h.startsWith('-') ? `_${h.slice(1)}` : h}.js`
+  return `${h.startsWith('-')
+    ? `_${h.slice(1)}`
+    : h}.js`
 }
 
 // Registry entries pushed through the scripts:registry hook may carry only
@@ -130,7 +132,10 @@ function normalizeScriptData(src: string, assetsBaseURL: string): { url: string,
     src = src.replace(PROTOCOL_RELATIVE_RE, 'https://')
     const url = parseURL(src)
     const file = safeFilename(ohash(url))
-    return { url: joinURL(assetsBaseURL, file), filename: file }
+    return {
+      url: joinURL(assetsBaseURL, file),
+      filename: file,
+    }
   }
   return { url: src }
 }
@@ -160,8 +165,12 @@ async function downloadScript(opts: {
   // raw bundles. Hash the rewrite/patch inputs so changes to either (different
   // proxyPrefix, new sdkPatches domain, etc.) invalidate the cache.
   const hasRewrites = !!(proxyRewrites?.length || sdkPatches?.length)
-  const rewriteHash = hasRewrites ? `-${ohash({ proxyRewrites, sdkPatches })}` : ''
-  const cacheKey = hasRewrites ? `bundle-patched:${filename.replace('.js', `${rewriteHash}.js`)}` : `bundle:${filename}`
+  const rewriteHash = hasRewrites
+    ? `-${ohash({ proxyRewrites, sdkPatches })}`
+    : ''
+  const cacheKey = hasRewrites
+    ? `bundle-patched:${filename.replace('.js', `${rewriteHash}.js`)}`
+    : `bundle:${filename}`
   const shouldUseCache = !forceDownload && await storage.hasItem(cacheKey) && !(await isCacheExpired(storage, filename, cacheMaxAge))
 
   if (shouldUseCache) {
@@ -175,7 +184,9 @@ async function downloadScript(opts: {
       }
       encoding = r.headers.get('content-encoding')
       const contentLength = r.headers.get('content-length')
-      size = contentLength ? Number(contentLength) / 1024 : 0
+      size = contentLength
+        ? Number(contentLength) / 1024
+        : 0
       return Buffer.from(r._data || await r.arrayBuffer())
     })
     fetched = true
@@ -212,12 +223,16 @@ async function downloadScript(opts: {
   const publicUrl = joinURL(assetsBaseURL, publicFilename)
 
   const integrityHash = integrity
-    ? calculateIntegrity(res, integrity === true ? 'sha384' : integrity)
+    ? calculateIntegrity(res, integrity === true
+        ? 'sha384'
+        : integrity)
     : undefined
 
   size = size || res.length / 1024
   if (fetched) {
-    logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash ? ` [${integrityHash.slice(0, 15)}...]` : ''}`)}`)
+    logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash
+      ? ` [${integrityHash.slice(0, 15)}...]`
+      : ''}`)}`)
   }
   renderedScript.set(publicFilename, {
     content: res,
@@ -280,8 +295,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
         },
         async handler(code, id) {
           // A `.vue` id reaches us once per SFC block. Only script and template are ours.
-          if (VUE_RE.test(id) && !isVue(id, { type: ['template', 'script'] }))
+          if (VUE_RE.test(id) && !isVue(id, {
+            type: ['template', 'script'],
+          })) {
             return
+          }
 
           const { app, runtimeConfig } = nuxt.options
           const assetsBaseURL = joinURL(runtimeConfig?.app?.cdnURL || app?.cdnURL || app?.baseURL || '', options.assetsBaseURL ?? '/_scripts/assets')
@@ -363,7 +381,10 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // If no src was found from function arguments, try to generate from registry config
                 if (!scriptSrcNode) {
                 // Merge registry config with function arguments (function args take precedence)
-                  const mergedOptions = { ...registryConfig, ...fnArg0 }
+                  const mergedOptions = {
+                    ...registryConfig,
+                    ...fnArg0,
+                  }
 
                   try {
                     src = bundleResolve && bundleResolve(mergedOptions as InferInput<any>)
@@ -393,7 +414,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     return
                   // An active proxy depends on the rewritten script. Loading the original
                   // script would send collection requests directly to the vendor.
-                  const proxyConfigKey = registryNode.proxy ? (typeof registryNode.proxy === 'string' ? registryNode.proxy : registryKey) : undefined
+                  const proxyConfigKey = registryNode.proxy
+                    ? (typeof registryNode.proxy === 'string'
+                        ? registryNode.proxy
+                        : registryKey)
+                    : undefined
                   if (callOption('proxy') !== false && proxyConfigKey && options.proxyConfiguredKeys?.has(registryKey) && options.proxyConfigs?.[proxyConfigKey])
                     throw new Error(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object. The \`${registryKey}\` proxy rewrites the script at build time, so it needs inline options. Pass the options as an inline object.`)
                   if (nuxt.options.dev && !warnedNonLiteralOptions.has(fnName)) {
@@ -430,7 +455,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
               }
 
               if (scriptSrcNode || src) {
-                src = src || (typeof scriptSrcNode?.value === 'string' ? scriptSrcNode?.value : false)
+                src = src || (typeof scriptSrcNode?.value === 'string'
+                  ? scriptSrcNode?.value
+                  : false)
                 if (src) {
                   // Registry composables: bundle when the script declares bundle capability.
                   // Plain useScript() calls require explicit bundle: true opt-in.
@@ -526,7 +553,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // Use script's proxy alias if defined, otherwise fall back to registry key
                     const script = options.scripts?.find(s => s.import.name === fnName)
                     const hasReverseProxy = !!script?.proxy
-                    const proxyConfigKey = hasReverseProxy ? (typeof script?.proxy === 'string' ? script.proxy : registryKey) : undefined
+                    const proxyConfigKey = hasReverseProxy
+                      ? (typeof script?.proxy === 'string'
+                          ? script.proxy
+                          : registryKey)
+                      : undefined
                     const proxyConfig = !firstPartyOptOut && registryKey && options.proxyConfiguredKeys?.has(registryKey) && proxyConfigKey
                       ? options.proxyConfigs?.[proxyConfigKey]
                       : undefined
@@ -543,7 +574,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // sending requests directly to its origin (e.g. Fathom).
                     // When both are defined, proxyConfig.sdkPatches wins — proxy patches
                     // are typically tuned for the rewritten URL set and should take precedence.
-                    const bundleConfig = typeof script?.bundle === 'object' ? script.bundle : undefined
+                    const bundleConfig = typeof script?.bundle === 'object'
+                      ? script.bundle
+                      : undefined
                     const sdkPatches = proxyConfig?.sdkPatches ?? bundleConfig?.sdkPatches
                     // Skip API rewrites (sendBeacon/fetch/XHR/Image → __nuxtScripts.*) when:
                     // 1. Partytown is active (uses resolveUrl instead), OR
@@ -561,7 +594,19 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                       let url = _url
                       let integrityHash: string | undefined
                       try {
-                        const result = await downloadScript({ src: src as string, url, filename, forceDownload, proxyRewrites, sdkPatches, integrity: options.integrity, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage }, renderedScript, options.fetchOptions, options.cacheMaxAge)
+                        const result = await downloadScript({
+                          src: src as string,
+                          url,
+                          filename,
+                          forceDownload,
+                          proxyRewrites,
+                          sdkPatches,
+                          integrity: options.integrity,
+                          skipApiRewrites,
+                          neutralizeCanvas,
+                          assetsBaseURL,
+                          storage,
+                        }, renderedScript, options.fetchOptions, options.cacheMaxAge)
                         if (result) {
                           url = result.url
                           integrityHash = result.integrity
@@ -606,8 +651,12 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                       }
                       else {
                       // Handle case where we need to add scriptInput (registry scripts)
-                        const integrityProps = integrityHash ? `, integrity: '${integrityHash}', crossorigin: 'anonymous'` : ''
-                        const bundledSrcProperty = nuxt.options.dev ? `_bundledSrc: '${url}', ` : ''
+                        const integrityProps = integrityHash
+                          ? `, integrity: '${integrityHash}', crossorigin: 'anonymous'`
+                          : ''
+                        const bundledSrcProperty = nuxt.options.dev
+                          ? `_bundledSrc: '${url}', `
+                          : ''
                         if (node.arguments[0]) {
                         // There's at least one argument
                           const optionsNode = node.arguments[0]

@@ -9,8 +9,12 @@ import { createMockGoogleMapsAPI } from './__mocks__/google-maps-api'
 
 // Helper to create a wrapper component that provides mock map context
 function createMapProvider(mocks: ReturnType<typeof createMockGoogleMapsAPI>, opts?: { immediate?: boolean }) {
-  const map = shallowRef<any>(opts?.immediate !== false ? {} : undefined)
-  const mapsApi = ref<any>(opts?.immediate !== false ? mocks.mockMapsApi : undefined)
+  const map = shallowRef<any>(opts?.immediate !== false
+    ? {}
+    : undefined)
+  const mapsApi = ref<any>(opts?.immediate !== false
+    ? mocks.mockMapsApi
+    : undefined)
 
   return defineComponent({
     setup(_, { slots }) {
@@ -47,7 +51,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -55,7 +61,10 @@ describe('useGoogleMapsResource', () => {
 
     expect(createFn).toHaveBeenCalledOnce()
     expect(createFn).toHaveBeenCalledWith(
-      expect.objectContaining({ map: expect.anything(), mapsApi: expect.anything() }),
+      expect.objectContaining({
+        map: expect.anything(),
+        mapsApi: expect.anything(),
+      }),
     )
 
     wrapper.unmount()
@@ -80,7 +89,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -120,7 +131,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -157,7 +170,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -187,7 +202,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -221,7 +238,9 @@ describe('useGoogleMapsResource', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -252,7 +271,10 @@ describe('google Maps component lifecycle - memory leak prevention', () => {
       setup() {
         const resource = useGoogleMapsResource({
           create() {
-            return { id: 'test', setOptions: vi.fn() }
+            return {
+              id: 'test',
+              setOptions: vi.fn(),
+            }
           },
           cleanup(r) {
             // Resource should be cleaned up
@@ -275,7 +297,9 @@ describe('google Maps component lifecycle - memory leak prevention', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()
@@ -294,7 +318,9 @@ describe('google Maps component lifecycle - memory leak prevention', () => {
     const Child = defineComponent({
       setup() {
         useGoogleMapsResource({
-          create: () => ({ id: Math.random() }),
+          create: () => ({
+            id: Math.random(),
+          }),
           cleanup: () => { cleanupCount.value++ },
         })
         return {}
@@ -307,7 +333,9 @@ describe('google Maps component lifecycle - memory leak prevention', () => {
     // Rapid mount/unmount cycle
     for (let i = 0; i < 5; i++) {
       const wrapper = mount(Provider, {
-        slots: { default: () => h(Child) },
+        slots: {
+          default: () => h(Child),
+        },
       })
       await nextTick()
       await nextTick()
@@ -346,7 +374,9 @@ describe('google Maps component lifecycle - memory leak prevention', () => {
     })
 
     const wrapper = mount(Provider, {
-      slots: { default: () => h(Child) },
+      slots: {
+        default: () => h(Child),
+      },
     })
 
     await nextTick()

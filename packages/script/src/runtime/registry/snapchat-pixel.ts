@@ -63,7 +63,9 @@ export function useScriptSnapchatPixel<T extends SnapPixelApi>(_options?: SnapTr
       src: 'https://sc-static.net/scevent.min.js',
       crossorigin: false,
     },
-    schema: import.meta.dev ? SnapTrPixelOptions : undefined,
+    schema: import.meta.dev
+      ? SnapTrPixelOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { snaptr: window.snaptr }

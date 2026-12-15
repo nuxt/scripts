@@ -248,7 +248,9 @@ describe('rewriteScriptUrlsAST', () => {
     }
 
     it('pins bundled script host detection to sc-static.net', () => {
-      const patches = [{ type: 'replace-new-url-host' as const, host: 'sc-static.net' }]
+      const patches = [
+        { type: 'replace-new-url-host' as const, host: 'sc-static.net' },
+      ]
       const code = 'var xe=y((function(){return new URL(S).host}),s);'
       const result = rewriteScriptUrlsAST(code, 'scevent.min.js', [], patches)
       expect(result).toContain('return "sc-static.net"')
@@ -432,7 +434,9 @@ describe('rewriteScriptUrlsAST', () => {
   describe('fathom SDK self-hosted detection patching', () => {
     // Fathom is bundle-only (no proxy capability) — sdkPatches come from
     // BundleCapability.sdkPatches and are self-contained with their own domain.
-    const fathomPatches = [{ type: 'neutralize-domain-check' as const, domain: 'cdn.usefathom.com' }]
+    const fathomPatches = [
+      { type: 'neutralize-domain-check' as const, domain: 'cdn.usefathom.com' },
+    ]
 
     it('neutralizes .indexOf("cdn.usefathom.com") < 0', () => {
       const code = 'if(e.src.indexOf("cdn.usefathom.com")<0){t="custom"}'
@@ -483,7 +487,9 @@ describe('rewriteScriptUrlsAST', () => {
   })
 
   describe('absolute rewrite targets (proxy.origin)', () => {
-    const absoluteRewrites = [{ from: 'example.com', to: 'https://t.example.test/_scripts/p/example.com' }]
+    const absoluteRewrites = [
+      { from: 'example.com', to: 'https://t.example.test/_scripts/p/example.com' },
+    ]
 
     function rewriteAbsolute(code: string, sdkPatches?: SdkPatch[]): string {
       return rewriteScriptUrlsAST(code, 'test.js', absoluteRewrites, sdkPatches)
@@ -502,7 +508,12 @@ describe('rewriteScriptUrlsAST', () => {
 
     it('emits absolute targets from SDK patches', () => {
       expect(rewriteAbsolute('let t=e.split("/script.js")[0];', [
-        { type: 'replace-src-split', separator: '/script.js', fromDomain: 'example.com', appendPath: 'api' },
+        {
+          type: 'replace-src-split',
+          separator: '/script.js',
+          fromDomain: 'example.com',
+          appendPath: 'api',
+        },
       ])).toBe('let t="https://t.example.test/_scripts/p/example.com/api";')
       expect(rewriteAbsolute('var a=new URL(s).origin+"/api";', [
         { type: 'replace-new-url-origin', fromDomain: 'example.com' },

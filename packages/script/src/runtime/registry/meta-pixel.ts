@@ -69,7 +69,9 @@ export function useScriptMetaPixel<T extends MetaPixelApi>(_options?: MetaPixelI
       src: 'https://connect.facebook.net/en_US/fbevents.js',
       crossorigin: false,
     },
-    schema: import.meta.dev ? MetaPixelOptions : undefined,
+    schema: import.meta.dev
+      ? MetaPixelOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { fbq: window.fbq }
@@ -104,8 +106,11 @@ export function useScriptMetaPixel<T extends MetaPixelApi>(_options?: MetaPixelI
           fbq.loaded = true
           fbq.version = '2.0'
           fbq.queue = []
-          if (options?.defaultConsent)
-            fbq('consent', options.defaultConsent === 'granted' ? 'grant' : 'revoke')
+          if (options?.defaultConsent) {
+            fbq('consent', options.defaultConsent === 'granted'
+              ? 'grant'
+              : 'revoke')
+          }
           fbq('init', options?.id)
           if (options?.trackPageView !== false)
             fbq('track', 'PageView')

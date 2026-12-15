@@ -13,8 +13,20 @@ function parseVersion(version: unknown): readonly bigint[] | null {
   const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.exec(version)
   if (!match || match[0] !== version)
     return null
-  const channelRank = match[4] === 'alpha' ? 0n : match[4] === 'beta' ? 1n : match[4] === 'rc' ? 2n : 3n
-  return [BigInt(match[1]!), BigInt(match[2]!), BigInt(match[3]!), channelRank, BigInt(match[5] || '0')]
+  const channelRank = match[4] === 'alpha'
+    ? 0n
+    : match[4] === 'beta'
+      ? 1n
+      : match[4] === 'rc'
+        ? 2n
+        : 3n
+  return [
+    BigInt(match[1]!),
+    BigInt(match[2]!),
+    BigInt(match[3]!),
+    channelRank,
+    BigInt(match[5] || '0'),
+  ]
 }
 
 export function planPromotion(candidate: unknown, currentVersions: readonly unknown[]):

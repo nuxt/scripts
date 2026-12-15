@@ -181,7 +181,9 @@ describe('useScript shared instance lifecycle', () => {
       id: 'reload-script',
       status: 'loading',
       signal: new AbortController().signal,
-      entry: { dispose: vi.fn() },
+      entry: {
+        dispose: vi.fn(),
+      },
       load: reloadedLoad,
       remove: vi.fn(() => {
         reloaded.entry = undefined
@@ -203,7 +205,9 @@ describe('useScript shared instance lifecycle', () => {
     expect(reloadedLoad).toHaveBeenCalledOnce()
     expect(mocks.coreUseScript).toHaveBeenCalledWith(
       mocks.head,
-      expect.objectContaining({ key: expect.stringContaining('https://example.com/sdk.js-') }),
+      expect.objectContaining({
+        key: expect.stringContaining('https://example.com/sdk.js-'),
+      }),
       expect.objectContaining({ scope: false, trigger: 'client' }),
     )
 
@@ -227,7 +231,9 @@ describe('useScript shared instance lifecycle', () => {
       status: 'loading',
       _statusRef: { value: 'loading' },
       signal: new AbortController().signal,
-      entry: { dispose: vi.fn() },
+      entry: {
+        dispose: vi.fn(),
+      },
       load: vi.fn(async () => ({ ready: true })),
       remove: vi.fn(() => true),
     }
@@ -254,7 +260,11 @@ describe('useScript shared instance lifecycle', () => {
   })
 
   it('does not bypass validation when reload is called', async () => {
-    const validationError = { issues: [{ message: 'invalid test options' }] }
+    const validationError = {
+      issues: [
+        { message: 'invalid test options' },
+      ],
+    }
     const instance = useScript('https://example.com/sdk.js', {
       _validate: () => validationError,
     } as any)

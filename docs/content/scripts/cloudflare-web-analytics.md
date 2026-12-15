@@ -22,7 +22,7 @@ Default:
 
 The beacon script is bundled. Events go directly from the browser to `https://cloudflareinsights.com/cdn-cgi/rum`.
 Proxying is unsupported because [Cloudflare RUM cannot collect Worker subrequests](https://developers.cloudflare.com/web-analytics/faq/#can-i-use-real-user-monitoring-rum-with-cloudflare-workers).
-An HTTP 204 response from a Worker proxy does not prove that Cloudflare recorded the event.
+An HTTP 204 response from a Worker proxy does not prove that [Cloudflare](https://cloudflare.com) recorded the event.
 
 Set `scriptOptions.trigger` to load the beacon at a different time. For example, use `server` to include the beacon in the initial HTML.
 

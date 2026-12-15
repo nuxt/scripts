@@ -30,7 +30,9 @@ function initControl(target: object, kind: string, options: unknown): FakeContro
       listeners.get(name)?.delete(listener)
     },
     fire: (name: string, event: unknown) => listeners.get(name)?.forEach(listener => listener(event)),
-    listenerCount: () => [...listeners.values()].reduce((total, set) => total + set.size, 0),
+    listenerCount: () => [
+      ...listeners.values(),
+    ].reduce((total, set) => total + set.size, 0),
     setUnit: vi.fn(),
   })
 }
@@ -87,7 +89,12 @@ function createMapLibre() {
   function AttributionControl(this: object, options: unknown) {
     initControl(this, 'attribution', options)
   }
-  return { ScaleControl, FullscreenControl, GeolocateControl, AttributionControl }
+  return {
+    ScaleControl,
+    FullscreenControl,
+    GeolocateControl,
+    AttributionControl,
+  }
 }
 
 function provideMap(maplibre: unknown, map: unknown, defaultAttributionControl?: unknown) {
@@ -136,8 +143,19 @@ describe('mapLibre scale control', () => {
     const map = createMap()
     const mapRef = shallowRef<unknown>()
     mount(ScriptMapLibreScaleControl, {
-      props: { position: 'bottom-left', options: { unit: 'metric' } },
-      global: { provide: { [MAPLIBRE_MAP_INJECTION_KEY as symbol]: { map: mapRef, maplibre: shallowRef(maplibre), defaultAttributionControl: shallowRef() } } },
+      props: {
+        position: 'bottom-left',
+        options: { unit: 'metric' },
+      },
+      global: {
+        provide: {
+          [MAPLIBRE_MAP_INJECTION_KEY as symbol]: {
+            map: mapRef,
+            maplibre: shallowRef(maplibre),
+            defaultAttributionControl: shallowRef(),
+          },
+        },
+      },
     })
     await nextTick()
     expect(map.addControl).not.toHaveBeenCalled()
@@ -153,13 +171,17 @@ describe('mapLibre scale control', () => {
   it('updates the unit in place and removes the control on unmount', async () => {
     const map = createMap()
     const wrapper = mount(ScriptMapLibreScaleControl, {
-      props: { options: { unit: 'metric' } },
+      props: {
+        options: { unit: 'metric' },
+      },
       global: provideMap(createMapLibre(), map),
     })
     await nextTick()
     const [scale] = controlsOf(map, 'scale')
 
-    await wrapper.setProps({ options: { unit: 'imperial' } })
+    await wrapper.setProps({
+      options: { unit: 'imperial' },
+    })
     expect(scale!.setUnit).toHaveBeenCalledWith('imperial')
     expect(map.addControl).toHaveBeenCalledOnce()
 
@@ -172,7 +194,10 @@ describe('mapLibre fullscreen control', () => {
   it('re-emits fullscreen events and detaches on unmount', async () => {
     const map = createMap()
     const wrapper = mount(ScriptMapLibreFullscreenControl, {
-      props: { position: 'top-left', options: { pseudo: true } },
+      props: {
+        position: 'top-left',
+        options: { pseudo: true },
+      },
       global: provideMap(createMapLibre(), map),
     })
     await nextTick()
@@ -182,8 +207,16 @@ describe('mapLibre fullscreen control', () => {
 
     fullscreen!.fire('fullscreenstart', { type: 'fullscreenstart' })
     fullscreen!.fire('fullscreenend', { type: 'fullscreenend' })
-    expect(wrapper.emitted('fullscreenstart')).toEqual([[{ type: 'fullscreenstart' }]])
-    expect(wrapper.emitted('fullscreenend')).toEqual([[{ type: 'fullscreenend' }]])
+    expect(wrapper.emitted('fullscreenstart')).toEqual([
+      [
+        { type: 'fullscreenstart' },
+      ],
+    ])
+    expect(wrapper.emitted('fullscreenend')).toEqual([
+      [
+        { type: 'fullscreenend' },
+      ],
+    ])
 
     wrapper.unmount()
     expect(map.controls()).toEqual([])
@@ -196,21 +229,31 @@ describe('mapLibre geolocate control', () => {
     stubGeolocation('prompt')
     const map = createMap()
     const wrapper = mount(ScriptMapLibreGeolocateControl, {
-      props: { position: 'top-right', options: { trackUserLocation: true } },
+      props: {
+        position: 'top-right',
+        options: { trackUserLocation: true },
+      },
       global: provideMap(createMapLibre(), map),
     })
     await flush()
     const [geolocate] = controlsOf(map, 'geolocate')
     expect(map.positionOf(geolocate)).toBe('top-right')
 
-    const position = { type: 'geolocate', coords: { latitude: -42.88, longitude: 147.33 } }
+    const position = {
+      type: 'geolocate',
+      coords: { latitude: -42.88, longitude: 147.33 },
+    }
     const denied = { type: 'error', code: 1, message: 'User denied Geolocation' }
     geolocate!.fire('geolocate', position)
     geolocate!.fire('error', denied)
     geolocate!.fire('trackuserlocationstart', { type: 'trackuserlocationstart' })
 
-    expect(wrapper.emitted('geolocate')).toEqual([[position]])
-    expect(wrapper.emitted('error')).toEqual([[denied]])
+    expect(wrapper.emitted('geolocate')).toEqual([
+      [position],
+    ])
+    expect(wrapper.emitted('error')).toEqual([
+      [denied],
+    ])
     expect(wrapper.emitted('trackuserlocationstart')).toHaveLength(1)
     expect(wrapper.emitted('unavailable')).toBeUndefined()
 
@@ -228,7 +271,9 @@ describe('mapLibre geolocate control', () => {
       global: provideMap(createMapLibre(), createMap()),
     })
     await flush()
-    expect(wrapper.emitted('unavailable')).toEqual([[reason]])
+    expect(wrapper.emitted('unavailable')).toEqual([
+      [reason],
+    ])
   })
 
   it('trusts the geolocation API when the permission query rejects', async () => {
@@ -259,14 +304,21 @@ describe('mapLibre attribution control', () => {
     const builtIn = new (maplibre.AttributionControl as any)(options) as FakeControl
     map.addControl(builtIn)
     map.addControl.mockClear()
-    return { map, builtIn, global: provideMap(maplibre, map, builtIn) }
+    return {
+      map,
+      builtIn,
+      global: provideMap(maplibre, map, builtIn),
+    }
   }
 
   it('replaces the map default so attribution shows once, then restores it', async () => {
     const maplibre = createMapLibre()
     const { map, builtIn, global } = mapWithDefaultAttribution(maplibre)
     const wrapper = mount(ScriptMapLibreAttributionControl, {
-      props: { position: 'bottom-left', options: { compact: false } },
+      props: {
+        position: 'bottom-left',
+        options: { compact: false },
+      },
       global,
     })
     await nextTick()
@@ -313,7 +365,9 @@ describe('mapLibre attribution control', () => {
     const maplibre = createMapLibre()
     const { map, global } = mapWithDefaultAttribution(maplibre, { compact: true, customAttribution: 'Data: Hobart City Council' })
     const inheriting = mount(ScriptMapLibreAttributionControl, {
-      props: { options: { compact: false } },
+      props: {
+        options: { compact: false },
+      },
       global,
     })
     await nextTick()
@@ -321,7 +375,9 @@ describe('mapLibre attribution control', () => {
     inheriting.unmount()
 
     const overriding = mount(ScriptMapLibreAttributionControl, {
-      props: { options: { customAttribution: 'Data: Tasmania' } },
+      props: {
+        options: { customAttribution: 'Data: Tasmania' },
+      },
       global,
     })
     await nextTick()

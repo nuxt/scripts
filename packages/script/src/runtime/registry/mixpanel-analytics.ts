@@ -29,7 +29,14 @@ declare global {
   }
 }
 
-const methods = ['track', 'identify', 'reset', 'register', 'opt_in_tracking', 'opt_out_tracking'] as const
+const methods = [
+  'track',
+  'identify',
+  'reset',
+  'register',
+  'opt_in_tracking',
+  'opt_out_tracking',
+] as const
 const peopleMethods = ['set'] as const
 
 export interface MixpanelConsent {
@@ -45,7 +52,9 @@ export function useScriptMixpanelAnalytics<T extends MixpanelAnalyticsApi>(_opti
       scriptInput: {
         src: 'https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js',
       },
-      schema: import.meta.dev ? MixpanelAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? MixpanelAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use() {
           return {
@@ -62,7 +71,9 @@ export function useScriptMixpanelAnalytics<T extends MixpanelAnalyticsApi>(_opti
               mp._i = mp._i || []
 
               mp.init = (token: string, config?: Record<string, any>, name = 'mixpanel') => {
-                const target = name === 'mixpanel' ? mp : (mp[name] = [])
+                const target = name === 'mixpanel'
+                  ? mp
+                  : (mp[name] = [])
                 target.people = target.people || []
                 for (const method of methods) {
                   target[method] = (...args: any[]) => {
@@ -83,7 +94,9 @@ export function useScriptMixpanelAnalytics<T extends MixpanelAnalyticsApi>(_opti
               // is suppressed before the first call. 'opt-in' is queued on the `mp` stub with
               // `opt_in_tracking`; the real SDK drains the queue on load and runs it early.
               const optOutByDefault = options?.defaultConsent === 'opt-out'
-              mp.init(options.token, optOutByDefault ? { opt_out_tracking_by_default: true } : undefined)
+              mp.init(options.token, optOutByDefault
+                ? { opt_out_tracking_by_default: true }
+                : undefined)
               if (options?.defaultConsent === 'opt-in') {
                 // After init, opt_in_tracking is wired on the stub (see methods array)
                 // so the real SDK drains it on load.

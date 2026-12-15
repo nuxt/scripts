@@ -44,7 +44,12 @@ const BLOCKED_EMBED_TAGS = new Set([
   'template',
   'textarea',
 ])
-const EMBED_URL_ATTRS = new Set(['action', 'formaction', 'href', 'xlink:href'])
+const EMBED_URL_ATTRS = new Set([
+  'action',
+  'formaction',
+  'href',
+  'xlink:href',
+])
 const CSS_URL_RE = /url\(([^)]*)\)/gi
 const CSS_IMAGE_SET_RE = /(?:-webkit-)?image-set\((?:[^()]|\([^)]*\))*\)/gi
 const DANGEROUS_STYLE_RE = /expression\s*\(|@import|-moz-binding|behavior\s*:/i
@@ -104,7 +109,9 @@ function isSafeNavigationUrl(value: string): boolean {
 function sanitizeCssUrls(css: string, proxyPrefix: string): string {
   const allowedPrefix = `${proxyPrefix}/embed/instagram-`
   const withoutUnsafeImageSets = css.replace(CSS_IMAGE_SET_RE, (match) => {
-    const values = [...match.matchAll(/(["'])(.*?)\1/g)].map(result => result[2] || '')
+    const values = [
+      ...match.matchAll(/(["'])(.*?)\1/g),
+    ].map(result => result[2] || '')
     const safe = !/https?:|data:|blob:|file:|\/\//i.test(match.replaceAll(allowedPrefix, ''))
       && values.every(value => value.startsWith(allowedPrefix) || /^image\//i.test(value))
     return safe ? match : 'none'
@@ -115,13 +122,17 @@ function sanitizeCssUrls(css: string, proxyPrefix: string): string {
     const value = (first === '"' || first === '\'') && trimmed.at(-1) === first
       ? trimmed.slice(1, -1).trim()
       : trimmed
-    return value.startsWith(allowedPrefix) ? match : 'url("")'
+    return value.startsWith(allowedPrefix)
+      ? match
+      : 'url("")'
   })
 }
 
 function rewriteMediaUrl(url: string, prefix: string): string | undefined {
   const rewritten = rewriteUrl(url, prefix)
-  return rewritten === url ? undefined : rewritten
+  return rewritten === url
+    ? undefined
+    : rewritten
 }
 
 export function sanitizeInstagramEmbedHtml(
@@ -172,10 +183,14 @@ export function sanitizeInstagramEmbedHtml(
       if (lowerName === 'srcset') {
         const entries = value.split(',').flatMap((entry) => {
           const [url, descriptor, ...rest] = entry.trim().split(SRCSET_SPLIT_RE)
-          const rewritten = url ? rewriteMediaUrl(url, prefix) : undefined
+          const rewritten = url
+            ? rewriteMediaUrl(url, prefix)
+            : undefined
           const safeDescriptor = !descriptor || /^\d+(?:\.\d+)?[wx]$/.test(descriptor)
           return rewritten && safeDescriptor && rest.length === 0
-            ? [`${rewritten}${descriptor ? ` ${descriptor}` : ''}`]
+            ? [`${rewritten}${descriptor
+                ? ` ${descriptor}`
+                : ''}`]
             : []
         })
         if (entries.length)
@@ -224,11 +239,15 @@ export function sanitizeInstagramEmbedCss(
 }
 
 export function proxyImageUrl(url: string, prefix = '/_scripts'): string {
-  return buildProxyUrl(`${prefix}/embed/instagram-image`, { url: url.replace(AMP_RE, '&') })
+  return buildProxyUrl(`${prefix}/embed/instagram-image`, {
+    url: url.replace(AMP_RE, '&'),
+  })
 }
 
 export function proxyAssetUrl(url: string, prefix = '/_scripts'): string {
-  return buildProxyUrl(`${prefix}/embed/instagram-asset`, { url: url.replace(AMP_RE, '&') })
+  return buildProxyUrl(`${prefix}/embed/instagram-asset`, {
+    url: url.replace(AMP_RE, '&'),
+  })
 }
 
 export function rewriteUrl(url: string, prefix = '/_scripts'): string {
@@ -337,7 +356,10 @@ function extractAtRule(css: string, start: number): { content: string, end: numb
   const semiPos = css.indexOf(';', start)
 
   if (semiPos !== -1 && (bracePos === -1 || semiPos < bracePos)) {
-    return { content: css.slice(start, semiPos + 1), end: semiPos + 1 }
+    return {
+      content: css.slice(start, semiPos + 1),
+      end: semiPos + 1,
+    }
   }
 
   if (bracePos === -1)
@@ -404,7 +426,10 @@ function extractBlock(css: string, openBrace: number): { content: string, end: n
     else if (css[j] === '}') {
       depth--
       if (depth === 0) {
-        return { content: css.slice(openBrace, j + 1), end: j + 1 }
+        return {
+          content: css.slice(openBrace, j + 1),
+          end: j + 1,
+        }
       }
     }
   }

@@ -152,7 +152,9 @@ onMounted(() => {
     if (!youtubeEl.value)
       return
 
-    const YouTube = instance.YT instanceof Promise ? await instance.YT : instance.YT
+    const YouTube = instance.YT instanceof Promise
+      ? await instance.YT
+      : instance.YT
     await new Promise<void>((resolve) => {
       if (typeof YT.Player === 'undefined')
         YouTube.ready(resolve)
@@ -165,24 +167,29 @@ onMounted(() => {
       return
 
     player.value = new YT.Player(youtubeEl.value, {
-      host: !props.cookies ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com',
+      host: !props.cookies
+        ? 'https://www.youtube-nocookie.com'
+        : 'https://www.youtube.com',
       videoId: props.videoId,
       width: props.width,
       height: props.height,
       playerVars: props.playerVars,
       ...props.playerOptions,
-      events: Object.fromEntries(events.map(event => [event, (e: any) => {
-        const emitEventName = event.replace(CAMEL_CASE_RE, '-$1').replace('on-', '').toLowerCase()
-        // @ts-expect-error untyped
-        emits(emitEventName, e)
-        if (event === 'onReady') {
-          ready.value = true
-          if (clickTriggered.value) {
-            player.value?.playVideo()
-            clickTriggered.value = false
+      events: Object.fromEntries(events.map(event => [
+        event,
+        (e: any) => {
+          const emitEventName = event.replace(CAMEL_CASE_RE, '-$1').replace('on-', '').toLowerCase()
+          // @ts-expect-error untyped
+          emits(emitEventName, e)
+          if (event === 'onReady') {
+            ready.value = true
+            if (clickTriggered.value) {
+              player.value?.playVideo()
+              clickTriggered.value = false
+            }
           }
-        }
-      }])),
+        },
+      ])),
     })
   })
   watch(status, (status) => {
@@ -202,8 +209,15 @@ defineExpose({
 const keyboardTriggerable = computed(() => {
   if (isTriggered.value)
     return false
-  const triggers = Array.isArray(props.trigger) ? props.trigger : [props.trigger]
-  return triggers.some(t => typeof t === 'string' && !['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+  const triggers = Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]
+  return triggers.some(t => typeof t === 'string' && ![
+    'immediate',
+    'onNuxtReady',
+    'visibility',
+    'visible',
+  ].includes(t))
 })
 
 function onPlaceholderKeydown(e: KeyboardEvent) {
@@ -212,10 +226,18 @@ function onPlaceholderKeydown(e: KeyboardEvent) {
   e.preventDefault()
   if (!rootEl.value)
     return
-  const triggers = (Array.isArray(props.trigger) ? props.trigger : [props.trigger]).filter(Boolean) as string[]
+  const triggers = (Array.isArray(props.trigger)
+    ? props.trigger
+    : [props.trigger]).filter(Boolean) as string[]
   for (const t of triggers) {
-    if (['immediate', 'onNuxtReady', 'visibility', 'visible'].includes(t))
+    if ([
+      'immediate',
+      'onNuxtReady',
+      'visibility',
+      'visible',
+    ].includes(t)) {
       continue
+    }
     rootEl.value.dispatchEvent(new Event(t, { bubbles: false }))
   }
 }
@@ -239,7 +261,9 @@ const rootAttrs = computed(() => {
       width: '100%',
       aspectRatio: props.ratio,
     },
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }) as HTMLAttributes
 })
 

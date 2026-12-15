@@ -54,7 +54,9 @@ export function rewriteBlueskyPostImages(
     return
 
   const proxy = (url: string | undefined): string | undefined =>
-    url ? buildProxyUrl(imagePath, { url }) : url
+    url
+      ? buildProxyUrl(imagePath, { url })
+      : url
 
   if (post.author?.avatar)
     post.author.avatar = proxy(post.author.avatar)

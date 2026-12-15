@@ -149,7 +149,11 @@ describe('instagram-embed: srcset rewriting', () => {
             const parts = entry.trim().split(/\s+/)
             const url = parts[0]
             const descriptor = parts.slice(1).join(' ')
-            return url ? `${rewriteUrl(url)}${descriptor ? ` ${descriptor}` : ''}` : entry
+            return url
+              ? `${rewriteUrl(url)}${descriptor
+                ? ` ${descriptor}`
+                : ''}`
+              : entry
           })
           .join(', ')
       }
@@ -172,7 +176,11 @@ describe('instagram-embed: srcset rewriting', () => {
       const parts = entry.trim().split(/\s+/)
       const url = parts[0]
       const descriptor = parts.slice(1).join(' ')
-      return url ? `${rewriteUrl(url)}${descriptor ? ` ${descriptor}` : ''}` : entry
+      return url
+        ? `${rewriteUrl(url)}${descriptor
+          ? ` ${descriptor}`
+          : ''}`
+        : entry
     })
     expect(entries).toHaveLength(2)
     expect(entries[0]).toContain('640w')

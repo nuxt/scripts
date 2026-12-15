@@ -2,9 +2,24 @@
 import { scriptRegistry } from '~/composables/state'
 
 const capabilityDefs = [
-  { key: 'bundle', label: 'Bundle', icon: 'i-carbon-archive', desc: 'Downloaded at build time, served from your domain' },
-  { key: 'proxy', label: 'Proxy', icon: 'i-carbon-security', desc: 'Collection requests routed through your server' },
-  { key: 'partytown', label: 'Partytown', icon: 'i-carbon-container-software', desc: 'Can run in a web worker via Partytown' },
+  {
+    key: 'bundle',
+    label: 'Bundle',
+    icon: 'i-carbon-archive',
+    desc: 'Downloaded at build time, served from your domain',
+  },
+  {
+    key: 'proxy',
+    label: 'Proxy',
+    icon: 'i-carbon-security',
+    desc: 'Collection requests routed through your server',
+  },
+  {
+    key: 'partytown',
+    label: 'Partytown',
+    icon: 'i-carbon-container-software',
+    desc: 'Can run in a web worker via Partytown',
+  },
 ] as const
 
 type CapState = 'active' | 'available' | 'off'

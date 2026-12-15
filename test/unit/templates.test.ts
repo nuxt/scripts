@@ -211,9 +211,12 @@ describe('template plugin file', () => {
   it('global with idleTimeout trigger', async () => {
     const res = templatePlugin({
       globals: {
-        analytics: ['https://analytics.example.com/script.js', {
-          trigger: { idleTimeout: 3000 },
-        }],
+        analytics: [
+          'https://analytics.example.com/script.js',
+          {
+            trigger: { idleTimeout: 3000 },
+          },
+        ],
       },
     }, [])
     expect(res).toContain('import { useScriptTriggerIdleTimeout }')
@@ -224,9 +227,14 @@ describe('template plugin file', () => {
   it('global with interaction trigger', async () => {
     const res = templatePlugin({
       globals: {
-        chatWidget: ['https://chat.example.com/widget.js', {
-          trigger: { interaction: ['scroll', 'click'] },
-        }],
+        chatWidget: [
+          'https://chat.example.com/widget.js',
+          {
+            trigger: {
+              interaction: ['scroll', 'click'],
+            },
+          },
+        ],
       },
     }, [])
     expect(res).toContain('import { useScriptTriggerInteraction }')
@@ -237,7 +245,10 @@ describe('template plugin file', () => {
   it('registry with idleTimeout trigger', async () => {
     const res = templatePluginNormalized({
       registry: {
-        googleAnalytics: { id: 'GA_MEASUREMENT_ID', trigger: { idleTimeout: 5000 } },
+        googleAnalytics: {
+          id: 'GA_MEASUREMENT_ID',
+          trigger: { idleTimeout: 5000 },
+        },
       },
     }, [
       {
@@ -255,12 +266,20 @@ describe('template plugin file', () => {
   it('mixed triggers import both composables', async () => {
     const res = templatePlugin({
       globals: {
-        analytics: ['https://analytics.example.com/script.js', {
-          trigger: { idleTimeout: 3000 },
-        }],
-        chat: ['https://chat.example.com/widget.js', {
-          trigger: { interaction: ['scroll'] },
-        }],
+        analytics: [
+          'https://analytics.example.com/script.js',
+          {
+            trigger: { idleTimeout: 3000 },
+          },
+        ],
+        chat: [
+          'https://chat.example.com/widget.js',
+          {
+            trigger: {
+              interaction: ['scroll'],
+            },
+          },
+        ],
       },
     }, [])
     expect(res).toContain('import { useScriptTriggerIdleTimeout }')
@@ -336,7 +355,9 @@ describe('template plugin file', () => {
       if (!input)
         return undefined
       const { enabled, ...rest } = input
-      return (enabled === false || rest.src === '' || rest.src === null) ? undefined : useScript(rest, options)
+      return (enabled === false || rest.src === '' || rest.src === null)
+        ? undefined
+        : useScript(rest, options)
     }
 
     expect(__registerGlobal({ key: 'a', src: 'https://e/x.js' }, {})).toBeDefined()
@@ -355,9 +376,12 @@ describe('template plugin file', () => {
   it('global with serviceWorker trigger', async () => {
     const res = templatePlugin({
       globals: {
-        analytics: ['https://analytics.example.com/script.js', {
-          trigger: { serviceWorker: true },
-        }],
+        analytics: [
+          'https://analytics.example.com/script.js',
+          {
+            trigger: { serviceWorker: true },
+          },
+        ],
       },
     }, [])
     expect(res).toContain('import { useScriptTriggerServiceWorker }')
@@ -379,7 +403,9 @@ describe('resolveTriggerForTemplate', () => {
   })
 
   it('should handle interaction trigger', () => {
-    const result = resolveTriggerForTemplate({ interaction: ['scroll', 'click'] })
+    const result = resolveTriggerForTemplate({
+      interaction: ['scroll', 'click'],
+    })
     expect(result).toBe('useScriptTriggerInteraction({ events: ["scroll","click"] })')
   })
 
@@ -395,13 +421,20 @@ describe('resolveTriggerForTemplate', () => {
 
   it('should throw error for multiple trigger properties', () => {
     expect(() => {
-      resolveTriggerForTemplate({ idleTimeout: 3000, interaction: ['click'] })
+      resolveTriggerForTemplate({
+        idleTimeout: 3000,
+        interaction: ['click'],
+      })
     }).toThrow('Trigger object must have exactly one property, received: idleTimeout, interaction')
   })
 
   it('should throw error with correct property names', () => {
     expect(() => {
-      resolveTriggerForTemplate({ idleTimeout: 3000, interaction: ['click'], someOther: 'value' })
+      resolveTriggerForTemplate({
+        idleTimeout: 3000,
+        interaction: ['click'],
+        someOther: 'value',
+      })
     }).toThrow('Trigger object must have exactly one property, received: idleTimeout, interaction, someOther')
   })
 })

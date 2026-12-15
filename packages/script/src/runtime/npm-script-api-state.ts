@@ -7,7 +7,9 @@ export function createNpmScriptApiState<T>(resolvePreload?: () => T | undefined)
 
   return {
     current(): T | undefined {
-      return state._tag === 'Loaded' ? state.api : resolvePreload?.()
+      return state._tag === 'Loaded'
+        ? state.api
+        : resolvePreload?.()
     },
     async load(resolveLoaded?: () => T | Promise<T> | undefined, initialized?: T): Promise<T> {
       const api = await Promise.resolve(resolveLoaded?.() || initialized || {} as T)

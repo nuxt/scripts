@@ -46,7 +46,9 @@ export function useScriptCrisp<T extends CrispApi>(_options?: CrispInput) {
     scriptInput: {
       src: 'https://client.crisp.chat/l.js', // can't be bundled
     },
-    schema: import.meta.dev ? CrispOptions : undefined,
+    schema: import.meta.dev
+      ? CrispOptions
+      : undefined,
     scriptOptions: {
       resolve({ waitFor }) {
         if (typeof window.$crisp?.is === 'function')

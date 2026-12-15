@@ -57,7 +57,9 @@ export async function simulateAdvancedMarkerLifecycle(mocks: MocksType, options:
   advancedMarker.map = ref({}).value
 
   // Options update using Object.assign (as components do)
-  const newOptions = { position: { lat: 20, lng: 30 } }
+  const newOptions = {
+    position: { lat: 20, lng: 30 },
+  }
   Object.assign(advancedMarker, newOptions)
 
   // Cleanup
@@ -109,9 +111,15 @@ export async function simulateMarkerClustererLifecycle(mocks: MocksType, options
 
   // Add multiple markers
   const markers = [
-    new mocks.mockMapsApi.Marker({ position: { lat: 1, lng: 1 } }),
-    new mocks.mockMapsApi.Marker({ position: { lat: 2, lng: 2 } }),
-    new mocks.mockMapsApi.Marker({ position: { lat: 3, lng: 3 } }),
+    new mocks.mockMapsApi.Marker({
+      position: { lat: 1, lng: 1 },
+    }),
+    new mocks.mockMapsApi.Marker({
+      position: { lat: 2, lng: 2 },
+    }),
+    new mocks.mockMapsApi.Marker({
+      position: { lat: 3, lng: 3 },
+    }),
   ]
 
   markers.forEach((marker) => {
@@ -195,7 +203,10 @@ export const TEST_OPTIONS = {
     features: [
       {
         type: 'Feature',
-        geometry: { type: 'Point', coordinates: [151.2093, -33.8688] },
+        geometry: {
+          type: 'Point',
+          coordinates: [151.2093, -33.8688],
+        },
         properties: { name: 'Sydney' },
       },
     ],

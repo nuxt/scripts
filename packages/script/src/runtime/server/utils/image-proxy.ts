@@ -71,8 +71,12 @@ export function createImageProxyHandler(config: ImageProxyConfig) {
 
     if (!urlAllowed(parsedUrl)) {
       throw createError({
-        status: domainAllowed(parsedUrl.hostname) ? 400 : 403,
-        statusText: domainAllowed(parsedUrl.hostname) ? 'Invalid image URL' : 'Domain not allowed',
+        status: domainAllowed(parsedUrl.hostname)
+          ? 400
+          : 403,
+        statusText: domainAllowed(parsedUrl.hostname)
+          ? 'Invalid image URL'
+          : 'Domain not allowed',
       })
     }
 

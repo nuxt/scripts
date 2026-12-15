@@ -15,7 +15,9 @@ interface ScriptLeafletTileLayerEmits {
 // Renders no DOM of its own. A render function that returns `null` gives a
 // comment node on the server and the client. A template that holds only a
 // comment, or nothing, renders nothing on the server, so hydration mismatches.
-defineOptions({ render: () => null })
+defineOptions({
+  render: () => null,
+})
 
 const props = defineProps<{
   /** Tile URL template, for example `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. */
@@ -27,7 +29,14 @@ const props = defineProps<{
 const emit = defineEmits<ScriptLeafletTileLayerEmits>()
 
 const mapContext = inject(LEAFLET_MAP_INJECTION_KEY, undefined)
-const tileEvents = ['loading', 'load', 'tileloadstart', 'tileload', 'tileabort', 'tileerror'] as const
+const tileEvents = [
+  'loading',
+  'load',
+  'tileloadstart',
+  'tileload',
+  'tileabort',
+  'tileerror',
+] as const
 
 const tileLayer = useLeafletResource<Leaflet.TileLayer>({
   create({ leaflet, map }) {

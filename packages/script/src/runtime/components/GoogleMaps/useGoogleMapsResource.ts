@@ -56,7 +56,10 @@ export function normalizeLatLng(
 ): google.maps.LatLngLiteral {
   if (typeof p.lat === 'function') {
     const ll = p as google.maps.LatLng
-    return { lat: ll.lat(), lng: ll.lng() }
+    return {
+      lat: ll.lat(),
+      lng: ll.lng(),
+    }
   }
   return { lat: p.lat as number, lng: p.lng as number }
 }

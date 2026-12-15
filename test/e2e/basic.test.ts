@@ -47,7 +47,9 @@ async function createPage(path: string, options?: any, starveIdleCallbacks = fal
   }
   if (path) {
     // @ts-expect-error untyped
-    await page.goto(url(path), options?.javaScriptEnabled === false ? {} : { waitUntil: 'hydration' })
+    await page.goto(url(path), options?.javaScriptEnabled === false
+      ? {}
+      : { waitUntil: 'hydration' })
   }
   // @ts-expect-error untyped
   return {
@@ -372,7 +374,9 @@ describe('third-party-capital', () => {
 
     // empty snippet => no inline LUX primer injected into <head>
     const hasPrimer = await page.evaluate(() =>
-      [...document.querySelectorAll('head script:not([src])')]
+      [
+        ...document.querySelectorAll('head script:not([src])'),
+      ]
         .some(s => (s.textContent || '').includes('window.LUX')))
     expect(hasPrimer).toBe(false)
   })

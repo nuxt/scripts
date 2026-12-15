@@ -40,7 +40,9 @@ export function useScriptStatableAnalytics<T extends StatableAnalyticsApi>(_opti
           Object.entries(options.props || {}).map(([key, value]) => [`data-statable-${key}`, value]),
         ),
       },
-      schema: import.meta.dev ? StatableAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? StatableAnalyticsOptions
+        : undefined,
       scriptOptions: {
         use() {
           return window.statable

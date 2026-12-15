@@ -29,7 +29,9 @@ vi.mock('#nuxt-scripts/registry/leaflet', async () => {
 
 function createLeafletMock() {
   const events = new Map<string, (event: any) => void>()
-  const center = { equals: vi.fn(() => false) }
+  const center = {
+    equals: vi.fn(() => false),
+  }
   const map: Record<string, any> = {
     setView: vi.fn(() => map),
     on: vi.fn((name: string, callback: (event: any) => void) => {
@@ -83,7 +85,10 @@ describe('scriptLeafletMap', () => {
     expect(wrapper.get('[role="region"]').attributes('aria-label')).toBe('Interactive map')
     expect(wrapper.get('[role="region"]').attributes('style')).toContain('visibility: visible')
 
-    await wrapper.setProps({ center: [-37.8304, 144.9796], zoom: 14 })
+    await wrapper.setProps({
+      center: [-37.8304, 144.9796],
+      zoom: 14,
+    })
     expect(mocks.map.panTo).toHaveBeenCalledWith([-37.8304, 144.9796], { animate: false })
     expect(mocks.map.setZoom).toHaveBeenCalledWith(14)
 
@@ -135,7 +140,9 @@ describe('scriptLeafletMap', () => {
       throw initializationFailure
     })
     const wrapper = mount(ScriptLeafletMap, {
-      props: { center: [0, 0] },
+      props: {
+        center: [0, 0],
+      },
     })
     await nextTick()
 

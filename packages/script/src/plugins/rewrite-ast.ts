@@ -26,8 +26,12 @@ function matchAndRewrite(value: string, rewrites: ProxyRewrite[]): string | null
   for (const { from, to } of rewrites) {
     const isSuffixMatch = from.startsWith('.')
     const fromSlashIdx = from.indexOf('/')
-    const fromHost = fromSlashIdx > 0 ? from.slice(0, fromSlashIdx) : from
-    const fromPath = fromSlashIdx > 0 ? from.slice(fromSlashIdx) : ''
+    const fromHost = fromSlashIdx > 0
+      ? from.slice(0, fromSlashIdx)
+      : from
+    const fromPath = fromSlashIdx > 0
+      ? from.slice(fromSlashIdx)
+      : ''
 
     if (!value.includes(fromHost))
       continue
@@ -37,7 +41,9 @@ function matchAndRewrite(value: string, rewrites: ProxyRewrite[]): string | null
     let rewriteSuffix = ''
 
     if (url.host) {
-      const hostMatches = isSuffixMatch ? url.host.endsWith(fromHost) : url.host === fromHost
+      const hostMatches = isSuffixMatch
+        ? url.host.endsWith(fromHost)
+        : url.host === fromHost
       if (hostMatches) {
         const fullPath = url.pathname + (url.search || '') + (url.hash || '')
         if (fromPath && fullPath.startsWith(fromPath)) {
@@ -127,8 +133,12 @@ function resolveToGlobal(name: string, scopeTracker: ScopeTracker, depth = 0): s
       // var n = w.navigator / var n = w['navigator'] → resolve w, then append property
       if (init.type === 'MemberExpression' && init.object?.type === 'Identifier') {
         const memberProp = init.computed
-          ? (init.property?.type === 'Literal' && typeof init.property.value === 'string' ? init.property.value : null)
-          : init.property?.type === 'Identifier' ? init.property.name : null
+          ? (init.property?.type === 'Literal' && typeof init.property.value === 'string'
+              ? init.property.value
+              : null)
+          : init.property?.type === 'Identifier'
+            ? init.property.name
+            : null
         if (!memberProp)
           return null
         const objGlobal = resolveToGlobal(init.object.name, scopeTracker, depth + 1)
@@ -156,7 +166,9 @@ function resolveCalleeTarget(callee: any, scopeTracker: ScopeTracker): string | 
     return null
 
   const propName = callee.computed
-    ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string' ? callee.property.value : null)
+    ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string'
+        ? callee.property.value
+        : null)
     : callee.property?.name
 
   if (!propName)
@@ -198,8 +210,12 @@ function resolveCalleeTarget(callee: any, scopeTracker: ScopeTracker): string | 
  */
 export function rewriteScriptUrlsAST(content: string, filename: string, rewrites: ProxyRewrite[], sdkPatches?: SdkPatch[], options?: { skipApiRewrites?: boolean, neutralizeCanvas?: boolean, sourceUrl?: string }): string {
   const s = new MagicString(content)
-  const source = options?.sourceUrl ? parseURL(options.sourceUrl) : undefined
-  const sourceOrigin = source?.protocol && source.host ? `${source.protocol}//${source.host}` : undefined
+  const source = options?.sourceUrl
+    ? parseURL(options.sourceUrl)
+    : undefined
+  const sourceOrigin = source?.protocol && source.host
+    ? `${source.protocol}//${source.host}`
+    : undefined
 
   // In minified JS, keywords like `return` can directly precede string literals
   // (e.g. `return"url"`). When we replace the string with an expression like
@@ -207,13 +223,17 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
   // would be parsed as a single identifier instead of `return self`.
   function needsLeadingSpace(start: number): string {
     const prev = content[start - 1]
-    return prev && WORD_OR_DOLLAR_RE.test(prev) ? ' ' : ''
+    return prev && WORD_OR_DOLLAR_RE.test(prev)
+      ? ' '
+      : ''
   }
 
   // Rewrite targets are absolute when `proxy.origin` is set; only relative
   // targets resolve against the page origin at runtime.
   function originPrefix(target: string): string {
-    return hasProtocol(target) ? '' : 'self.location.origin+'
+    return hasProtocol(target)
+      ? ''
+      : 'self.location.origin+'
   }
 
   function sourceOf(node: any): string {
@@ -245,7 +265,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
 
   function firstParamName(node: any): string | null {
     const param = node?.params?.[0]
-    return param?.type === 'Identifier' ? param.name : null
+    return param?.type === 'Identifier'
+      ? param.name
+      : null
   }
 
   function functionName(node: any, parent: any): string | null {
@@ -303,7 +325,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
       if (!init)
         return null
       seenIdentifiers.add(node.name)
-      return findScriptLoaderPathExpression(init, pathPrefix, seenIdentifiers) ? node : null
+      return findScriptLoaderPathExpression(init, pathPrefix, seenIdentifiers)
+        ? node
+        : null
     }
     if (node.type === 'Literal' && typeof node.value === 'string' && isScriptLoaderPathLiteral(node.value, pathPrefix))
       return node
@@ -410,7 +434,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
           // Handle split protocol+URL patterns like "https:" + "//k.clarity.ms/collect"
           // Without this, the rewrite would produce "https:" + self.location.origin+"/_proxy/..."
           // which creates a malformed "https:http://localhost:3001/..." URL
-          const sibling = ctx.key === 'right' ? parent.left : parent.right
+          const sibling = ctx.key === 'right'
+            ? parent.left
+            : parent.right
           if (sibling?.type === 'Literal' && typeof sibling.value === 'string' && PROTOCOL_PREFIX_RE.test(sibling.value)) {
             s.overwrite(parent.start, parent.end, `${needsLeadingSpace(parent.start)}${originPrefix(rewritten)}${quote}${rewritten}${quote}`)
           }
@@ -473,7 +499,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
         const shouldNeutralizeCanvas = options?.neutralizeCanvas !== false
         const canvasPropName = shouldNeutralizeCanvas && callee?.type === 'MemberExpression'
           ? (callee.computed
-              ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string' ? callee.property.value : null)
+              ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string'
+                  ? callee.property.value
+                  : null)
               : callee.property?.name)
           : null
 
@@ -547,7 +575,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
           && left?.type === 'CallExpression'
           && left.callee?.type === 'MemberExpression') {
           const prop = left.callee.computed
-            ? (left.callee.property?.type === 'Literal' && typeof left.callee.property.value === 'string' ? left.callee.property.value : null)
+            ? (left.callee.property?.type === 'Literal' && typeof left.callee.property.value === 'string'
+                ? left.callee.property.value
+                : null)
             : left.callee.property?.name
           if (prop === 'indexOf' && left.arguments?.length === 1) {
             const arg = left.arguments[0]
@@ -570,7 +600,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
           && obj?.type === 'CallExpression'
           && obj.callee?.type === 'MemberExpression') {
           const callProp = obj.callee.computed
-            ? (obj.callee.property?.type === 'Literal' && typeof obj.callee.property.value === 'string' ? obj.callee.property.value : null)
+            ? (obj.callee.property?.type === 'Literal' && typeof obj.callee.property.value === 'string'
+                ? obj.callee.property.value
+                : null)
             : obj.callee.property?.name
           if (callProp === 'split' && obj.arguments?.length === 1) {
             const arg = obj.arguments[0]
@@ -580,7 +612,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
                   continue
                 const rewrite = rewrites.find(r => r.from === patch.fromDomain)
                 const target = rewrite
-                  ? (patch.appendPath ? `${rewrite.to}/${patch.appendPath}` : rewrite.to)
+                  ? (patch.appendPath
+                      ? `${rewrite.to}/${patch.appendPath}`
+                      : rewrite.to)
                   : options?.sourceUrl?.split(patch.separator)[0]
                 if (!target)
                   continue
@@ -687,7 +721,9 @@ export function rewriteScriptUrlsAST(content: string, filename: string, rewrites
         // Heuristic: new <unresolvable>.XMLHttpRequest / new <unresolvable>.Image
         if (callee?.type === 'MemberExpression' && callee.object?.type === 'Identifier') {
           const propName = callee.computed
-            ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string' ? callee.property.value : null)
+            ? (callee.property?.type === 'Literal' && typeof callee.property.value === 'string'
+                ? callee.property.value
+                : null)
             : callee.property?.name
           if (propName === 'XMLHttpRequest' || propName === 'Image') {
             const resolved = resolveToGlobal(callee.object.name, scopeTracker)

@@ -3,8 +3,12 @@ import { createNpmScriptApiState } from '../../packages/script/src/runtime/npm-s
 
 describe('createNpmScriptApiState', () => {
   it('switches a queued API proxy to the live API after loading', async () => {
-    const queuedApi = { track: vi.fn(() => 'queued') }
-    const liveApi = { track: vi.fn(() => 'live') }
+    const queuedApi = {
+      track: vi.fn(() => 'queued'),
+    }
+    const liveApi = {
+      track: vi.fn(() => 'live'),
+    }
     let initialized = false
     const resolveApi = () => initialized ? liveApi : queuedApi
     const state = createNpmScriptApiState(resolveApi)

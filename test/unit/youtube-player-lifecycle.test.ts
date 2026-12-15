@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
   useRegistryScript: vi.fn(),
 }))
 
-vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
+vi.mock('@unhead/vue', () => ({
+  useHead: vi.fn(),
+}))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
   useRegistryScript: mocks.useRegistryScript,
@@ -42,7 +44,9 @@ describe('youtube player lifecycle', () => {
   })
 
   it('resolves an API that is already ready without installing a callback', async () => {
-    const YT = { Player: vi.fn() }
+    const YT = {
+      Player: vi.fn(),
+    }
     ;(window as any).YT = YT
     useScriptYouTubePlayer({})
     const waitFor = vi.fn()
@@ -73,7 +77,9 @@ describe('youtube player lifecycle', () => {
     const resolver = createResolverWait()
     const apiPromise = mocks.definition.scriptOptions.resolve(resolver)
     const installedReady = window.onYouTubeIframeAPIReady
-    const YT = { Player: vi.fn() }
+    const YT = {
+      Player: vi.fn(),
+    }
     ;(window as any).YT = YT
 
     installedReady?.()

@@ -126,7 +126,9 @@ export function useScriptGoogleTagManager<T extends GoogleTagManagerApi>(
             gtm_auth_referrer_policy: opts.authReferrerPolicy,
           }),
         },
-        schema: import.meta.dev ? GoogleTagManagerOptions : undefined,
+        schema: import.meta.dev
+          ? GoogleTagManagerOptions
+          : undefined,
         scriptOptions: {
           use: () => {
             return {

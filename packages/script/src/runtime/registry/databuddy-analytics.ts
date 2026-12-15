@@ -97,7 +97,9 @@ export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_op
         'data-enable-tracing': options?.enableTracing,
         'data-enable-error-tracking': options?.enableErrorTracking,
       },
-      schema: import.meta.dev ? DatabuddyAnalyticsOptions : undefined,
+      schema: import.meta.dev
+        ? DatabuddyAnalyticsOptions
+        : undefined,
       // The SDK finds config by searching for a <script> with src containing
       // "/databuddy.js". When first-party bundling rewrites the src to
       // /_scripts/<hash>.js, the lookup fails. Set window.databuddyConfig
@@ -117,7 +119,10 @@ export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_op
               cfg.trackPerformance = options.trackPerformance
             if (options?.trackSessions !== undefined)
               cfg.trackSessions = options.trackSessions
-            ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...cfg }
+            ;(window as any).databuddyConfig = {
+              ...(window as any).databuddyConfig,
+              ...cfg,
+            }
           },
       scriptOptions: {
         use() {

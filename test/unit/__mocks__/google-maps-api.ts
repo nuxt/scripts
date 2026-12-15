@@ -8,7 +8,10 @@ export function createMockMap() {
     panBy: vi.fn(),
     getDiv: vi.fn(() => document.createElement('div')),
     getZoom: vi.fn(() => 15),
-    getCenter: vi.fn(() => ({ lat: () => 0, lng: () => 0 })),
+    getCenter: vi.fn(() => ({
+      lat: () => 0,
+      lng: () => 0,
+    })),
     unbindAll: vi.fn(),
   }
 }
@@ -160,11 +163,30 @@ export function createMockGoogleMapsAPIWithInstances() {
   const MockAdvancedMarkerElement = createMockClassFactory(createMockAdvancedMarkerElement)
   const MockPinElement = createMockClassFactory(createMockPinElement)
   const MockInfoWindow = createMockClassFactory(createMockInfoWindow)
-  const MockCircle = createMockClassFactory(() => ({ setOptions: vi.fn(), setMap: vi.fn(), addListener: vi.fn() }))
-  const MockPolygon = createMockClassFactory(() => ({ setOptions: vi.fn(), setMap: vi.fn(), addListener: vi.fn() }))
-  const MockPolyline = createMockClassFactory(() => ({ setOptions: vi.fn(), setMap: vi.fn(), addListener: vi.fn() }))
-  const MockRectangle = createMockClassFactory(() => ({ setOptions: vi.fn(), setMap: vi.fn(), addListener: vi.fn() }))
-  const MockHeatmapLayer = createMockClassFactory(() => ({ setOptions: vi.fn(), setMap: vi.fn() }))
+  const MockCircle = createMockClassFactory(() => ({
+    setOptions: vi.fn(),
+    setMap: vi.fn(),
+    addListener: vi.fn(),
+  }))
+  const MockPolygon = createMockClassFactory(() => ({
+    setOptions: vi.fn(),
+    setMap: vi.fn(),
+    addListener: vi.fn(),
+  }))
+  const MockPolyline = createMockClassFactory(() => ({
+    setOptions: vi.fn(),
+    setMap: vi.fn(),
+    addListener: vi.fn(),
+  }))
+  const MockRectangle = createMockClassFactory(() => ({
+    setOptions: vi.fn(),
+    setMap: vi.fn(),
+    addListener: vi.fn(),
+  }))
+  const MockHeatmapLayer = createMockClassFactory(() => ({
+    setOptions: vi.fn(),
+    setMap: vi.fn(),
+  }))
   const MockData = createMockClassFactory(createMockDataLayer)
 
   const mockMapsApi = {

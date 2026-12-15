@@ -71,7 +71,9 @@ export function createPublicNetworkLookup(resolveHostname: ResolveNetworkHostnam
         ? 4
         : options.family === 'IPv6'
           ? 6
-          : options.family === 4 || options.family === 6 ? options.family : undefined
+          : options.family === 4 || options.family === 6
+            ? options.family
+            : undefined
       const selected = addresses.find(({ family }) => family === requestedFamily) ?? addresses[0]!
       callback(null, selected.address, selected.family)
     })

@@ -107,7 +107,9 @@ export function useScriptPlausibleAnalytics<T extends PlausibleAnalyticsApi>(_op
 
     return {
       scriptInput: { src: `https://plausible.io/js/pa-${options?.scriptId}.js` },
-      schema: import.meta.dev ? PlausibleAnalyticsOptionsSchema : undefined,
+      schema: import.meta.dev
+        ? PlausibleAnalyticsOptionsSchema
+        : undefined,
       scriptOptions: {
         use() {
           return { plausible: window.plausible }

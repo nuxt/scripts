@@ -53,7 +53,9 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
     const renderer = await page.evaluate(() => {
       const gl = (window as any).__map.painter.context.gl as WebGLRenderingContext
       const info = gl.getExtension('WEBGL_debug_renderer_info')
-      return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
+      return info
+        ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+        : String(gl.getParameter(gl.RENDERER))
     })
     // Record which GL implementation ran the suite. CI has no GPU, so the log shows the fallback.
     await annotate(`WebGL renderer: ${renderer}`)
@@ -71,7 +73,10 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
     expect(log.valid).toEqual([])
     // The raw layer's error reaches the map, and neither component claims it.
     expect(log.map.some(message => message.startsWith('layers.foreign'))).toBe(true)
-    expect([...log.broken, ...log.valid].some(message => message.includes('foreign'))).toBe(false)
+    expect([
+      ...log.broken,
+      ...log.valid,
+    ].some(message => message.includes('foreign'))).toBe(false)
     expect(await page.evaluate(() => Boolean((window as any).__map.getLayer('broken')))).toBe(false)
   })
 
@@ -108,8 +113,19 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
     // Keyboard panning needs focus on the canvas, so it stays a tab stop.
     expect(await read('#keyboard-map')).toMatchObject({ regions: 1, role: null, tabindex: '0' })
     // Without the keyboard handler the canvas has nothing to operate.
-    expect(await read('#pointer-map')).toEqual({ regions: 1, role: null, tabindex: '-1', ariaHidden: 'true', ariaLabel: null })
-    expect(await read('#static-map')).toMatchObject({ regions: 0, role: null, tabindex: '-1', ariaLabel: null })
+    expect(await read('#pointer-map')).toEqual({
+      regions: 1,
+      role: null,
+      tabindex: '-1',
+      ariaHidden: 'true',
+      ariaLabel: null,
+    })
+    expect(await read('#static-map')).toMatchObject({
+      regions: 0,
+      role: null,
+      tabindex: '-1',
+      ariaLabel: null,
+    })
 
     await page.focus('#keyboard-map canvas')
     const before = await page.evaluate(() => document.querySelector('#keyboard-map canvas') === document.activeElement)
@@ -173,7 +189,12 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
           center: map.getCenter().toArray(),
           zoom: map.getZoom(),
           bearing: map.getBearing(),
-          bounds: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
+          bounds: [
+            bounds.getWest(),
+            bounds.getSouth(),
+            bounds.getEast(),
+            bounds.getNorth(),
+          ],
         }
       }, name)
     }
@@ -215,7 +236,9 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
       expect(contains((await readCamera(page, 'framed')).bounds, [30, 30, 40, 40])).toBe(true)
 
       // The user moves the camera away. A new array with the same coordinates keeps it there.
-      await page.evaluate(() => (window as any).__maps.framed.jumpTo({ center: [0, 0] }))
+      await page.evaluate(() => (window as any).__maps.framed.jumpTo({
+        center: [0, 0],
+      }))
       await page.click('#same-bounds')
       await page.waitForTimeout(200)
       const camera = await readCamera(page, 'framed')
@@ -225,7 +248,9 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
 
     it('fits again when removed bounds come back with the same coordinates', async () => {
       const page = await openMap('/bounds')
-      await page.evaluate(() => (window as any).__maps.both.jumpTo({ center: [60, 20] }))
+      await page.evaluate(() => (window as any).__maps.both.jumpTo({
+        center: [60, 20],
+      }))
 
       await page.click('#remove-bounds')
       await page.waitForTimeout(200)
@@ -388,13 +413,19 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
 
   it('shows the default attribution once on a map without an attribution control', async () => {
     const page = await openMap('/style-swap')
-    const readAttribution = () => page.evaluate(() => [...document.querySelectorAll('.maplibregl-ctrl-attrib')].map(control => control.textContent!.trim()))
-    await expect.poll(readAttribution).toEqual([expect.stringContaining('MapLibre')])
+    const readAttribution = () => page.evaluate(() => [
+      ...document.querySelectorAll('.maplibregl-ctrl-attrib'),
+    ].map(control => control.textContent!.trim()))
+    await expect.poll(readAttribution).toEqual([
+      expect.stringContaining('MapLibre'),
+    ])
   })
 
   it('shows attribution exactly once while the attribution control mounts, unmounts and remounts', async () => {
     const page = await openMap('/attribution')
-    const readAttribution = () => page.evaluate(() => [...document.querySelectorAll('.maplibregl-ctrl-attrib')].map(control => ({
+    const readAttribution = () => page.evaluate(() => [
+      ...document.querySelectorAll('.maplibregl-ctrl-attrib'),
+    ].map(control => ({
       corner: [...control.parentElement!.classList].find(name => name.startsWith('maplibregl-ctrl-bottom') || name.startsWith('maplibregl-ctrl-top')),
       text: control.textContent!.trim(),
     })))
@@ -402,16 +433,24 @@ describe('maplibre in a real browser', { timeout: 60000 }, async () => {
     // The component inherits the credits of the map default, and the style source adds its own.
     const credits = expect.stringMatching(/^(?=.*Map credits)(?=.*Source credits)/)
 
-    await expect.poll(readAttribution).toEqual([{ corner: 'maplibregl-ctrl-bottom-left', text: credits }])
+    await expect.poll(readAttribution).toEqual([
+      { corner: 'maplibregl-ctrl-bottom-left', text: credits },
+    ])
 
     await toggle()
-    await expect.poll(readAttribution).toEqual([{ corner: 'maplibregl-ctrl-bottom-right', text: credits }])
+    await expect.poll(readAttribution).toEqual([
+      { corner: 'maplibregl-ctrl-bottom-right', text: credits },
+    ])
 
     await toggle()
-    await expect.poll(readAttribution).toEqual([{ corner: 'maplibregl-ctrl-bottom-left', text: credits }])
+    await expect.poll(readAttribution).toEqual([
+      { corner: 'maplibregl-ctrl-bottom-left', text: credits },
+    ])
 
     await toggle()
-    await expect.poll(readAttribution).toEqual([{ corner: 'maplibregl-ctrl-bottom-right', text: credits }])
+    await expect.poll(readAttribution).toEqual([
+      { corner: 'maplibregl-ctrl-bottom-right', text: credits },
+    ])
   })
 
   it.each(['diff', 'full'])('emits sourceready after a %s style swap so feature state can be restored', async (mode) => {

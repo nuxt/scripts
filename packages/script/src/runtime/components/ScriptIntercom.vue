@@ -98,7 +98,9 @@ const rootAttrs = computed(() => {
       bottom: `${props.verticalPadding || 20}px`,
       [props.alignment || 'right']: `${props.horizontalPadding || 20}px`,
     },
-    ...(trigger instanceof Promise ? trigger.ssrAttrs || {} : {}),
+    ...(trigger instanceof Promise
+      ? trigger.ssrAttrs || {}
+      : {}),
   }
 })
 </script>

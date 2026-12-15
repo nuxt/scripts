@@ -7,7 +7,9 @@ describe('applyAutoInject', () => {
     configField: 'apiHost',
     computeValue: (proxyPrefix: string, config: Record<string, any>) => {
       const region = config.region || 'us'
-      const host = region === 'eu' ? 'eu.i.posthog.com' : 'us.i.posthog.com'
+      const host = region === 'eu'
+        ? 'eu.i.posthog.com'
+        : 'us.i.posthog.com'
       return `${proxyPrefix}/${host}`
     },
   }
@@ -17,35 +19,50 @@ describe('applyAutoInject', () => {
   }
 
   function makeRuntimeConfig(key?: string, value?: any) {
-    const config: Record<string, any> = { public: { scripts: {} } }
+    const config: Record<string, any> = {
+      public: { scripts: {} },
+    }
     if (key && value !== undefined)
       config.public.scripts[key] = value
     return config
   }
 
   it('leaves collection direct until the integration opts in', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBeUndefined()
   })
 
   it('uses an explicit integration opt-in in public runtime config', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }])
-    const runtimeConfig = makeRuntimeConfig('posthog', { apiKey: 'pk_123', scriptOptions: { proxy: true } })
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+    ])
+    const runtimeConfig = makeRuntimeConfig('posthog', {
+      apiKey: 'pk_123',
+      scriptOptions: { proxy: true },
+    })
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBe('/_proxy/us.i.posthog.com')
   })
 
   it('respects a runtime opt-out when the registry opts in', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig('posthog', { proxy: false })
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBeUndefined()
   })
 
   it('sets configField on the input object', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     const entry = (registry as any).posthog
@@ -53,7 +70,10 @@ describe('applyAutoInject', () => {
   })
 
   it('uses EU region from config', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123', region: 'eu' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123', region: 'eu' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBe('/_proxy/eu.i.posthog.com')
@@ -67,21 +87,29 @@ describe('applyAutoInject', () => {
   })
 
   it('skips when configField already has a value', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123', apiHost: 'https://custom.host' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123', apiHost: 'https://custom.host' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBe('https://custom.host')
   })
 
   it('skips when input has proxy: false', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123', proxy: false }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123', proxy: false },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBeUndefined()
   })
 
   it('skips when scriptOptions has proxy: false', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: false }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: false },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBeUndefined()
@@ -89,7 +117,10 @@ describe('applyAutoInject', () => {
 
   it('propagates to runtimeConfig when it is a separate object', () => {
     const rtEntry = { apiKey: 'pk_123' }
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig('posthog', rtEntry)
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect(rtEntry.apiHost).toBe('/_proxy/us.i.posthog.com')
@@ -97,14 +128,20 @@ describe('applyAutoInject', () => {
 
   it('reads region from runtimeConfig entry (env var resolved values)', () => {
     const rtEntry = { apiKey: 'pk_123', region: 'eu' }
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig('posthog', rtEntry)
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBe('/_proxy/eu.i.posthog.com')
   })
 
   it('uses custom proxyPrefix', () => {
-    const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
+    const registry = makeRegistry('posthog', [
+      { apiKey: 'pk_123' },
+      { proxy: true },
+    ])
     const runtimeConfig = makeRuntimeConfig()
     applyAutoInject(registry, runtimeConfig, '/_analytics', 'posthog', posthogAutoInject)
     expect((registry as any).posthog[0].apiHost).toBe('/_analytics/us.i.posthog.com')
@@ -201,7 +238,9 @@ describe('findMissingRequiredFields', () => {
   })
 
   it('ignores `scriptOptions` carried on the merged entry', () => {
-    expect(findMissingRequiredFields(['id'], {}, { scriptOptions: { bundle: true } })).toEqual(['id'])
+    expect(findMissingRequiredFields(['id'], {}, {
+      scriptOptions: { bundle: true },
+    })).toEqual(['id'])
   })
 
   it('returns only the still-missing subset', () => {

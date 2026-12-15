@@ -28,7 +28,9 @@ describe('useRegistryScript scriptOptions', () => {
   it('should not mutate user-provided scriptOptions', () => {
     const mockOptionsFunction = vi.fn((_opts, _ctx) => ({
       scriptInput: { src: 'https://example.com/script.js' },
-      scriptOptions: { use: () => ({ test: true }) },
+      scriptOptions: {
+        use: () => ({ test: true }),
+      },
     }))
 
     const userScriptOptions = { trigger: 'onNuxtReady' as const }
@@ -69,7 +71,9 @@ describe('useRegistryScript scriptOptions', () => {
   })
 
   it('delegates npm mode to an Unhead source-less loader', async () => {
-    const api = { track: vi.fn(() => 'tracked') }
+    const api = {
+      track: vi.fn(() => 'tracked'),
+    }
     const clientInit = vi.fn(async () => api)
     const use = vi.fn(() => api)
     const result = useRegistryScript('posthog', () => ({

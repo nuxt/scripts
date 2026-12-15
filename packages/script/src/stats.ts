@@ -257,7 +257,12 @@ const KNOWN_UNDETECTED_APIS: Partial<Record<string, (keyof ScriptApis)[]>> = {
 // device identifiers. These are qualitatively different from passive FP
 // (screen dims, userAgent) — they generate renders or probe hardware in ways
 // that produce near-unique signatures.
-const HEAVY_FP_APIS: (keyof ScriptApis)[] = ['canvas', 'webgl', 'audioContext', 'rtcPeerConnection']
+const HEAVY_FP_APIS: (keyof ScriptApis)[] = [
+  'canvas',
+  'webgl',
+  'audioContext',
+  'rtcPeerConnection',
+]
 
 // APIs used for legitimate product functionality, not fingerprinting.
 // Exempts these from the fingerprint exfiltration penalty.
@@ -315,7 +320,9 @@ function computePrivacyRating(
     .filter(e => e.tag === 'img' && e.src.includes('?'))
     .reduce((sum, e) => sum + new URL(e.src).search.length, 0)
   const totalOutbound = network.outboundBytes + pixelQueryBytes
-  const outboundScore = totalOutbound === 0 ? 0 : Math.min(8, Math.ceil(totalOutbound / 250))
+  const outboundScore = totalOutbound === 0
+    ? 0
+    : Math.min(8, Math.ceil(totalOutbound / 250))
   // Tracking pixels & injected iframes
   const trackingPixels = network.injectedElements.filter(e => e.tag === 'img').length
   const injectedIframes = network.injectedElements.filter(e => e.tag === 'iframe').length
@@ -371,8 +378,18 @@ function computePrivacyRating(
     score,
     breakdown: {
       fingerprinting: { score: fingerprintScore, apis: fingerprintApis },
-      persistence: { score: persistenceScore, thirdPartyCookies, longLivedCookies, storageApis },
-      network: { score: networkScore, domains: domainCount, outboundBytes: totalOutbound, trackingPixels },
+      persistence: {
+        score: persistenceScore,
+        thirdPartyCookies,
+        longLivedCookies,
+        storageApis,
+      },
+      network: {
+        score: networkScore,
+        domains: domainCount,
+        outboundBytes: totalOutbound,
+        trackingPixels,
+      },
       monitoring: { score: monitorScore, apis: monitorApis },
       dataScope: { score: scopeScore, types: scopeTypes },
       fpExfiltration: { score: fpExfilScore, heavyApis: heavyFpApis },
@@ -403,7 +420,12 @@ function computeCwvEstimate(perf: PerformanceSummary, network: NetworkSummary, a
         ? 'medium' as const
         : 'low' as const
 
-  return { lcpImpactMs, clsRisk, clsElements, inpRiskLevel }
+  return {
+    lcpImpactMs,
+    clsRisk,
+    clsElements,
+    inpRiskLevel,
+  }
 }
 
 // ── Performance scoring ─────────────────────────────────────────────
@@ -471,9 +493,17 @@ function computePerformanceRating(
 
   // ── 5. CWV risk (0–10) ──
   const cwvScore
-    = (cwv.lcpImpactMs > 15 ? 3 : 0) // script execution blocks LCP
-      + (cwv.clsRisk ? Math.min(4, cwv.clsElements * 2) : 0) // layout shift risk
-      + (cwv.inpRiskLevel === 'high' ? 3 : cwv.inpRiskLevel === 'medium' ? 1 : 0)
+    = (cwv.lcpImpactMs > 15
+      ? 3
+      : 0) // script execution blocks LCP
+      + (cwv.clsRisk
+        ? Math.min(4, cwv.clsElements * 2)
+        : 0) // layout shift risk
+        + (cwv.inpRiskLevel === 'high'
+          ? 3
+          : cwv.inpRiskLevel === 'medium'
+            ? 1
+            : 0)
 
   const score = networkScore + mainThreadScore + memoryScore + connectionScore + cwvScore
 
@@ -498,7 +528,12 @@ function computePerformanceRating(
       mainThread: { score: mainThreadScore, taskDurationMs: perf.taskDurationMs, scriptDurationMs: perf.scriptDurationMs },
       memory: { score: memoryScore, heapDeltaKb: perf.heapDeltaKb },
       connections: { score: connectionScore, requestCount: network.requestCount },
-      cwvRisk: { score: cwvScore, lcpImpactMs: cwv.lcpImpactMs, clsRisk: cwv.clsRisk, inpRiskLevel: cwv.inpRiskLevel },
+      cwvRisk: {
+        score: cwvScore,
+        lcpImpactMs: cwv.lcpImpactMs,
+        clsRisk: cwv.clsRisk,
+        inpRiskLevel: cwv.inpRiskLevel,
+      },
     },
   }
 }
@@ -535,7 +570,9 @@ function deriveMetaKey(importName?: string, label?: string): string {
     // "Carbon Ads" → "carbonAds", "Google Tag Manager" → "googleTagManager"
     const words = label.split(WORD_SPLIT_RE)
     return words.map((w, i) =>
-      i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+      i === 0
+        ? w.toLowerCase()
+        : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
     ).join('')
   }
   return ''
@@ -549,9 +586,15 @@ export async function getScriptStats(): Promise<ScriptStats[]> {
 
   return entries.map((entry) => {
     const id = entry.registryKey || deriveMetaKey(entry.import?.name, entry.label) as RegistryScriptKey
-    const meta = id && id in scriptMeta ? scriptMeta[id as keyof typeof scriptMeta] : undefined
+    const meta = id && id in scriptMeta
+      ? scriptMeta[id as keyof typeof scriptMeta]
+      : undefined
     const size = sizes[id || '']
-    const proxyConfigKey = !entry.proxy ? undefined : (typeof entry.proxy === 'string' ? entry.proxy : entry.registryKey)
+    const proxyConfigKey = !entry.proxy
+      ? undefined
+      : (typeof entry.proxy === 'string'
+          ? entry.proxy
+          : entry.registryKey)
     const proxyConfig = proxyConfigKey ? proxyConfigs[proxyConfigKey] : undefined
 
     // Determine loading method
@@ -567,10 +610,18 @@ export async function getScriptStats(): Promise<ScriptStats[]> {
     const endpoints = domains.length
 
     const emptyApis = {} as ScriptApis
-    const emptyNetwork: NetworkSummary = { requestCount: 0, domains: [], outboundBytes: 0, inboundBytes: 0, injectedElements: [] }
+    const emptyNetwork: NetworkSummary = {
+      requestCount: 0,
+      domains: [],
+      outboundBytes: 0,
+      inboundBytes: 0,
+      injectedElements: [],
+    }
     const emptyPerf: PerformanceSummary = { taskDurationMs: 0, scriptDurationMs: 0, heapDeltaKb: 0 }
 
-    const apis = { ...(size?.apis ?? emptyApis) }
+    const apis = {
+      ...(size?.apis ?? emptyApis),
+    }
     // Apply known API corrections for scripts with obfuscated fingerprinting
     const knownApis = KNOWN_UNDETECTED_APIS[id]
     if (knownApis) {
@@ -600,7 +651,9 @@ export async function getScriptStats(): Promise<ScriptStats[]> {
       trackedData,
       collectsWebVitals: size?.collectsWebVitals ?? false,
       apis,
-      privacyRating: computePrivacyRating(apis, cookies, network, trackedData, KNOWN_FUNCTIONAL_APIS[id] ? new Set(KNOWN_FUNCTIONAL_APIS[id]) : undefined),
+      privacyRating: computePrivacyRating(apis, cookies, network, trackedData, KNOWN_FUNCTIONAL_APIS[id]
+        ? new Set(KNOWN_FUNCTIONAL_APIS[id])
+        : undefined),
       cookies,
       network,
       performance: perf,

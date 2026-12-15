@@ -8,7 +8,10 @@ const mocks = vi.hoisted(() => ({
     $scripts: {} as Record<string, any>,
     _scripts: {} as Record<string, any>,
     payload: {},
-    hooks: { hook: () => () => {}, callHook: () => {} },
+    hooks: {
+      hook: () => () => {},
+      callHook: () => {},
+    },
   },
 }))
 
@@ -21,7 +24,9 @@ vi.mock('nuxt/app', () => ({
   useNuxtApp: () => mocks.app,
   useRuntimeConfig: () => ({
     public: {
-      'nuxt-scripts': { defaultScriptOptions: { warmupStrategy: 'preconnect' } },
+      'nuxt-scripts': {
+        defaultScriptOptions: { warmupStrategy: 'preconnect' },
+      },
       'nuxt-scripts-devtools': {},
     },
   }),

@@ -55,7 +55,15 @@ const ignoredDirectories = new Set([
   'node_modules',
 ])
 
-const sourceExtensions = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.vue'])
+const sourceExtensions = new Set([
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.tsx',
+  '.vue',
+])
 const configPattern = /^nuxt\.config\.(?:js|mjs|cjs|ts)$/
 
 const help = [
@@ -84,11 +92,16 @@ const nodeCliDependencies: CliDependencies = {
 }
 
 function resolveDependencies(overrides: Partial<CliDependencies>): CliDependencies {
-  return { ...nodeCliDependencies, ...overrides }
+  return {
+    ...nodeCliDependencies,
+    ...overrides,
+  }
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return error instanceof Error
+    ? error.message
+    : String(error)
 }
 
 function proxyType(value: unknown): unknown {
@@ -158,7 +171,9 @@ function migrateRegistry(registry: StaticObject): { changes: number, issues: str
 
   for (const [key, value] of Object.entries(registry)) {
     if (value === true) {
-      registry[key] = componentOnlyRegistryKeys.has(key) ? {} : { trigger: 'onNuxtReady' }
+      registry[key] = componentOnlyRegistryKeys.has(key)
+        ? {}
+        : { trigger: 'onNuxtReady' }
       changes++
       continue
     }
@@ -205,8 +220,14 @@ function migrateNuxtConfig(source: string): SourceMigration {
     module = parseModule(source)
   }
   catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    return { source, changes: 0, issues: [`could not parse Nuxt config: ${message}`] }
+    const message = error instanceof Error
+      ? error.message
+      : String(error)
+    return {
+      source,
+      changes: 0,
+      issues: [`could not parse Nuxt config: ${message}`],
+    }
   }
 
   try {
@@ -215,14 +236,24 @@ function migrateNuxtConfig(source: string): SourceMigration {
       ? Reflect.get(defaultExport as object, '$args')[0]
       : defaultExport
 
-    if (!isStaticObject(config))
-      return { source, changes: 0, issues: ['default Nuxt config export is dynamic'] }
+    if (!isStaticObject(config)) {
+      return {
+        source,
+        changes: 0,
+        issues: ['default Nuxt config export is dynamic'],
+      }
+    }
 
     const scripts = config.scripts
     if (scripts === undefined)
       return { source, changes: 0, issues: [] }
-    if (!isStaticObject(scripts))
-      return { source, changes: 0, issues: ['scripts config is dynamic'] }
+    if (!isStaticObject(scripts)) {
+      return {
+        source,
+        changes: 0,
+        issues: ['scripts config is dynamic'],
+      }
+    }
 
     let changes = 0
     const issues: string[] = []
@@ -247,14 +278,22 @@ function migrateNuxtConfig(source: string): SourceMigration {
     }
 
     return {
-      source: changes > 0 ? generateCode(module).code : source,
+      source: changes > 0
+        ? generateCode(module).code
+        : source,
       changes,
       issues,
     }
   }
   catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
-    return { source, changes: 0, issues: [`could not inspect Nuxt config: ${message}`] }
+    const message = error instanceof Error
+      ? error.message
+      : String(error)
+    return {
+      source,
+      changes: 0,
+      issues: [`could not inspect Nuxt config: ${message}`],
+    }
   }
 }
 
@@ -262,7 +301,9 @@ function replaceAll(source: string, search: string | RegExp, replacement: string
   let changes = 0
   const migrated = source.replace(search, (...args: unknown[]) => {
     changes++
-    return typeof replacement === 'string' ? replacement : String(args[0])
+    return typeof replacement === 'string'
+      ? replacement
+      : String(args[0])
   })
   return { source: migrated, changes }
 }
@@ -338,7 +379,10 @@ function runV2Migration(cwd: string, dryRun: boolean, dependencies: CliDependenc
     const sourceMigration = migrateSource(configMigration.source)
     const changes = configMigration.changes + sourceMigration.changes
 
-    for (const message of [...configMigration.issues, ...sourceMigration.issues])
+    for (const message of [
+      ...configMigration.issues,
+      ...sourceMigration.issues,
+    ])
       issues.push({ file, message })
 
     if (changes === 0)
@@ -365,7 +409,11 @@ function runV2Migration(cwd: string, dryRun: boolean, dependencies: CliDependenc
   else {
     const changeCount = migratedFiles.reduce((total, file) => total + file.changes, 0)
     const verb = dryRun ? 'Would migrate' : 'Migrated'
-    lines.push(`${verb} ${migratedFiles.length} file${migratedFiles.length === 1 ? '' : 's'}, ${changeCount} change${changeCount === 1 ? '' : 's'}.`)
+    lines.push(`${verb} ${migratedFiles.length} file${migratedFiles.length === 1
+      ? ''
+      : 's'}, ${changeCount} change${changeCount === 1
+      ? ''
+      : 's'}.`)
     for (const file of migratedFiles)
       lines.push(`  ${relative(cwd, file.file)} (${file.changes})`)
   }
@@ -411,7 +459,12 @@ function resolveMigration(args: string[], dependencies: CliDependencies): CliRes
   if (!isDirectory)
     return { _tag: 'Failure', output: `Project path is not a directory: ${cwd}\n` }
 
-  return { _tag: 'MigrateV2', output: '', cwd, dryRun }
+  return {
+    _tag: 'MigrateV2',
+    output: '',
+    cwd,
+    dryRun,
+  }
 }
 
 export function resolveCliCommand(args: string[], dependencyOverrides: Partial<CliDependencies> = {}): CliResult {

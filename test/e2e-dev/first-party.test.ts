@@ -56,7 +56,9 @@ const PROVIDER_PATHS: Record<string, string[]> = Object.fromEntries(
     .map((s) => {
       const proxy = getProxyDef(s, scriptByKey)!
       const paths = proxy.domains.map(d =>
-        `${PROXY_PREFIX}/${typeof d === 'string' ? d : d.domain}`,
+        `${PROXY_PREFIX}/${typeof d === 'string'
+          ? d
+          : d.domain}`,
       )
       return [s.registryKey, paths]
     }),
@@ -150,8 +152,21 @@ function verifyFingerprintingAnonymized(capture: Record<string, any>): string[] 
     }
     if (typeof v === 'number') {
       // Bucketed numeric values (common screen widths, heights, concurrency)
-      if ([320, 375, 414, 768, 1024, 1280, 1366, 1440, 1920, 2560, 3840].includes(v))
+      if ([
+        320,
+        375,
+        414,
+        768,
+        1024,
+        1280,
+        1366,
+        1440,
+        1920,
+        2560,
+        3840,
+      ].includes(v)) {
         return true
+      }
     }
     return false
   }
@@ -333,7 +348,10 @@ function extractRequestDiff(capture: Record<string, any>): Record<string, any> {
       return undefined
 
     const result: Record<string, { original: unknown, anonymized: unknown }> = {}
-    const allKeys = new Set([...Object.keys(original), ...Object.keys(stripped)])
+    const allKeys = new Set([
+      ...Object.keys(original),
+      ...Object.keys(stripped),
+    ])
 
     for (const k of allKeys) {
       let ov: unknown = original[k]
@@ -360,7 +378,9 @@ function extractRequestDiff(capture: Record<string, any>): Record<string, any> {
       }
     }
 
-    return Object.keys(result).length > 0 ? result : undefined
+    return Object.keys(result).length > 0
+      ? result
+      : undefined
   }
 
   let target = ''
@@ -445,7 +465,9 @@ async function assertSnapshots(rawCaptures: Record<string, any>[], captures: Rec
       const baseName = captureToSnapshotName(rawCaptures[i]!)
       const count = (nameCounts.get(baseName) || 0) + 1
       nameCounts.set(baseName, count)
-      const fileName = count > 1 ? `${baseName}~${count}` : baseName
+      const fileName = count > 1
+        ? `${baseName}~${count}`
+        : baseName
       await expect(diff).toMatchFileSnapshot(`__snapshots__/proxy/${provider}/${fileName}.diff.json`)
     }
   }
@@ -644,7 +666,15 @@ describe('first-party privacy stripping', () => {
 
       await page.close()
 
-      return { captures, rawCaptures, proxyRequests, externalRequests, sameOriginRequests, preClickProxyCount, postClickProxyCount }
+      return {
+        captures,
+        rawCaptures,
+        proxyRequests,
+        externalRequests,
+        sameOriginRequests,
+        preClickProxyCount,
+        postClickProxyCount,
+      }
     }
 
     /**

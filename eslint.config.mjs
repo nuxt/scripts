@@ -17,10 +17,13 @@ export default antfu(
       'node/prefer-global/process': 'off',
       'node/prefer-global/buffer': 'off',
       'ts/explicit-function-return-type': 'off',
-      'ts/ban-ts-comment': ['error', {
-        'ts-expect-error': 'allow-with-description',
-        'ts-ignore': 'allow-with-description',
-      }],
+      'ts/ban-ts-comment': [
+        'error',
+        {
+          'ts-expect-error': 'allow-with-description',
+          'ts-ignore': 'allow-with-description',
+        },
+      ],
       'ts/no-namespace': 'off',
       'ts/no-empty-object-type': 'off',
       'no-cond-assign': 'off',
@@ -40,16 +43,26 @@ export default antfu(
     // keeps template comments and hides production-only hydration bugs.
     files: ['test/e2e/**', 'test/e2e-dev/**'],
     rules: {
-      'no-restricted-imports': ['error', {
-        paths: [{
-          name: '@nuxt/test-utils/e2e',
-          importNames: ['setup'],
-          message: 'Use setupFixture() from test/utils/setup-fixture.ts. It compiles fixtures like a production build.',
-        }],
-      }],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@nuxt/test-utils/e2e',
+              importNames: ['setup'],
+              message: 'Use setupFixture() from test/utils/setup-fixture.ts. It compiles fixtures like a production build.',
+            },
+          ],
+        },
+      ],
     },
   },
-  ...harlanzw({ link: true, nuxt: true, vue: true, content: true }),
+  ...harlanzw({
+    link: true,
+    nuxt: true,
+    vue: true,
+    content: true,
+  }),
   {
     rules: {
       'harlanzw/vue-no-faux-composables': 'off',

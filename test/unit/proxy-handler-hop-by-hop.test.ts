@@ -62,14 +62,20 @@ describe('proxy handler - hop-by-hop request headers (#791)', () => {
 
     realFetch = globalThis.fetch
     globalThis.fetch = async (input: any, init?: any) => {
-      const reqUrl = typeof input === 'string' ? input : input.url
+      const reqUrl = typeof input === 'string'
+        ? input
+        : input.url
       const url = new URL(reqUrl)
       if (['upstream.test', 'plausible.test', 'private-plausible.test'].includes(url.hostname)) {
         // Capture the headers the proxy intended to forward
         const hdrs = (init?.headers ?? {}) as Record<string, string>
         lastForwardedHeaders = { ...hdrs }
-        if (url.pathname === '/redirect')
-          return new Response(null, { status: 307, headers: { location: 'https://upstream.test/collect' } })
+        if (url.pathname === '/redirect') {
+          return new Response(null, {
+            status: 307,
+            headers: { location: 'https://upstream.test/collect' },
+          })
+        }
         const redirected = `http://127.0.0.1:${upstreamPort}${url.pathname}${url.search}`
         return realFetch(redirected, { ...init, headers: {} })
       }
@@ -80,10 +86,16 @@ describe('proxy handler - hop-by-hop request headers (#791)', () => {
 
     const app = createApp()
     app.use((event) => {
-      if (cloudflare === 'nitro')
-        Object.assign(event.context, { _platform: { cloudflare: {} } })
-      if (cloudflare === 'srvx')
-        Object.defineProperty(event.req, 'runtime', { value: { name: 'cloudflare' } })
+      if (cloudflare === 'nitro') {
+        Object.assign(event.context, {
+          _platform: { cloudflare: {} },
+        })
+      }
+      if (cloudflare === 'srvx') {
+        Object.defineProperty(event.req, 'runtime', {
+          value: { name: 'cloudflare' },
+        })
+      }
     })
     app.use(mod.default)
     proxyServer = createServer(toNodeListener(app))
@@ -207,7 +219,15 @@ describe('proxy handler - hop-by-hop request headers (#791)', () => {
       'user-agent': 'test-agent',
     })
 
-    for (const h of ['connection', 'keep-alive', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade']) {
+    for (const h of [
+      'connection',
+      'keep-alive',
+      'proxy-authorization',
+      'te',
+      'trailer',
+      'transfer-encoding',
+      'upgrade',
+    ]) {
       expect(lastForwardedHeaders[h], `hop-by-hop "${h}" should not be forwarded`).toBeUndefined()
     }
     // Header named in Connection header is stripped too

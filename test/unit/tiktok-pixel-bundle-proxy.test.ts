@@ -20,15 +20,23 @@ const fetchMock = vi.fn()
 vi.stubGlobal('fetch', fetchMock)
 
 const mockNuxt = {
-  options: { buildDir: '.nuxt', app: { baseURL: '/' }, runtimeConfig: { app: {} } },
-  hooks: { hook: vi.fn() },
+  options: {
+    buildDir: '.nuxt',
+    app: { baseURL: '/' },
+    runtimeConfig: { app: {} },
+  },
+  hooks: {
+    hook: vi.fn(),
+  },
 } as any
 
 function mockUpstream(bytes: Buffer) {
   fetchMock.mockResolvedValueOnce({
     ok: true,
     arrayBuffer: () => Promise.resolve(bytes),
-    headers: { get: () => null },
+    headers: {
+      get: () => null,
+    },
     _data: bytes,
   } as any)
 }
@@ -63,7 +71,10 @@ describe('bundle transformer preserves visitor-specific loaders', () => {
 
     await runTransform(
       `const instance = ${composable}(${input})`,
-      { renderedScript, scripts: [entry] },
+      {
+        renderedScript,
+        scripts: [entry],
+      },
     )
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -82,7 +93,10 @@ describe('bundle transformer preserves visitor-specific loaders', () => {
 
     await runTransform(
       `const instance = ${composable}(${input}, { bundle: 'force' })`,
-      { renderedScript, scripts: [entry] },
+      {
+        renderedScript,
+        scripts: [entry],
+      },
     )
 
     expect(fetchMock).not.toHaveBeenCalled()
@@ -117,7 +131,9 @@ describe('bundle transformer preserves visitor-specific loaders', () => {
       },
     )
 
-    const stored = [...renderedScript.values()][0]
+    const stored = [
+      ...renderedScript.values(),
+    ][0]
     expect(stored, 'bundle was not stored').toBeDefined()
     const content = (stored.content as Buffer).toString('utf-8')
     expect(content).toContain('/_scripts/p/snap.licdn.com')

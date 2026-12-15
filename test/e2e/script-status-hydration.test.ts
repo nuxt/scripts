@@ -117,7 +117,10 @@ describe('script status hydration', { timeout: 120000 }, async () => {
         const response = await route.fetch()
         await route.fulfill({
           response,
-          headers: { ...response.headers(), 'content-security-policy': 'script-src-attr \'none\'' },
+          headers: {
+            ...response.headers(),
+            'content-security-policy': 'script-src-attr \'none\'',
+          },
         })
       })
       // Keep Nuxt's entry pending until the server script has executed.

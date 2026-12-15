@@ -17,7 +17,9 @@ vi.mock('../../packages/script/src/runtime/composables/useScriptTriggerElement',
 vi.mock('../../packages/script/src/runtime/registry/vimeo-player', () => ({
   useScriptVimeoPlayer: () => ({
     status: ref('loaded'),
-    onLoaded: (cb: (api: any) => void) => cb({ Vimeo: { Player: mocks.Player } }),
+    onLoaded: (cb: (api: any) => void) => cb({
+      Vimeo: { Player: mocks.Player },
+    }),
   }),
 }))
 
@@ -33,13 +35,20 @@ describe('scriptVimeoPlayer', () => {
   })
 
   it('enables do not track by default', async () => {
-    await mountSuspended(ScriptVimeoPlayer, { props: { id: 331567154 } })
+    await mountSuspended(ScriptVimeoPlayer, {
+      props: { id: 331567154 },
+    })
 
     expect(playerOptions()).toMatchObject({ id: 331567154, dnt: true })
   })
 
   it('lets vimeoOptions.dnt opt out', async () => {
-    await mountSuspended(ScriptVimeoPlayer, { props: { id: 331567154, vimeoOptions: { dnt: false } } })
+    await mountSuspended(ScriptVimeoPlayer, {
+      props: {
+        id: 331567154,
+        vimeoOptions: { dnt: false },
+      },
+    })
 
     expect(playerOptions()).toMatchObject({ id: 331567154, dnt: false })
   })

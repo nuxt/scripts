@@ -58,7 +58,9 @@ export function useScriptLinkedInInsight<T extends LinkedInInsightApi>(
         src: 'https://snap.licdn.com/li.lms-analytics/insight.min.js',
         crossorigin: false,
       },
-      schema: import.meta.dev ? LinkedInInsightOptions : undefined,
+      schema: import.meta.dev
+        ? LinkedInInsightOptions
+        : undefined,
       scriptOptions: {
         use() {
           return { lintrk: window.lintrk }
@@ -67,7 +69,9 @@ export function useScriptLinkedInInsight<T extends LinkedInInsightApi>(
       clientInit: import.meta.server
         ? undefined
         : () => {
-            const ids = Array.isArray(options.id) ? options.id : [options.id]
+            const ids = Array.isArray(options.id)
+              ? options.id
+              : [options.id]
 
             // _linkedin_event_id must be set before the base code runs.
             // https://learn.microsoft.com/en-us/linkedin/marketing/conversions/deduplication

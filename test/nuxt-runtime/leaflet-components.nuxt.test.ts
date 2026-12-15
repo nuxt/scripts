@@ -19,7 +19,12 @@ function evented(overrides: Record<string, any> = {}) {
 }
 
 function createLeafletMock() {
-  const tileLayer = evented({ setUrl: vi.fn(), setOpacity: vi.fn(), setZIndex: vi.fn(), redraw: vi.fn() })
+  const tileLayer = evented({
+    setUrl: vi.fn(),
+    setOpacity: vi.fn(),
+    setZIndex: vi.fn(),
+    redraw: vi.fn(),
+  })
   const marker = evented({
     bindPopup: vi.fn(),
     unbindPopup: vi.fn(),
@@ -39,15 +44,27 @@ function createLeafletMock() {
     update: vi.fn(),
     options: {},
   })
-  const geoJson = evented({ clearLayers: vi.fn(), addData: vi.fn(), setStyle: vi.fn() })
+  const geoJson = evented({
+    clearLayers: vi.fn(),
+    addData: vi.fn(),
+    setStyle: vi.fn(),
+  })
   const leaflet = {
     tileLayer: vi.fn(() => tileLayer),
     marker: vi.fn(() => marker),
     popup: vi.fn(() => popup),
     geoJSON: vi.fn(() => geoJson),
-    Util: { setOptions: vi.fn() },
+    Util: {
+      setOptions: vi.fn(),
+    },
   }
-  return { leaflet, tileLayer, marker, popup, geoJson }
+  return {
+    leaflet,
+    tileLayer,
+    marker,
+    popup,
+    geoJson,
+  }
 }
 
 function provideMap(leaflet: any) {
@@ -121,7 +138,10 @@ describe('leaflet components', () => {
     })
     await nextTick()
 
-    const next = { type: 'Point', coordinates: [144.9631, -37.8136] } as const
+    const next = {
+      type: 'Point',
+      coordinates: [144.9631, -37.8136],
+    } as const
     await wrapper.setProps({ data: next })
 
     expect(mocks.geoJson.clearLayers).toHaveBeenCalledOnce()

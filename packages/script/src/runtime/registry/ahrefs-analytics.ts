@@ -54,7 +54,9 @@ export function useScriptAhrefsAnalytics<T extends AhrefsAnalyticsApi>(
       'data-key': options.key,
       'crossorigin': false,
     },
-    schema: import.meta.dev ? AhrefsAnalyticsOptions : undefined,
+    schema: import.meta.dev
+      ? AhrefsAnalyticsOptions
+      : undefined,
     scriptOptions: {
       use() {
         return { AhrefsAnalytics: window.AhrefsAnalytics }

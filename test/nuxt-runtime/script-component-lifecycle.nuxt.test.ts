@@ -123,13 +123,19 @@ describe('script component lifecycle', () => {
 
     mocks.loadedCallbacks[0]!(api)
     mocks.loadedCallbacks[1]!(api)
-    installedHandlers.at(-1)!({ event: 'Checkout.Success', data: { order: 1 } })
+    installedHandlers.at(-1)!({
+      event: 'Checkout.Success',
+      data: { order: 1 },
+    })
 
     expect(firstEvent).toHaveBeenCalledTimes(1)
     expect(secondEvent).toHaveBeenCalledTimes(1)
 
     second.unmount()
-    installedHandlers.at(-1)!({ event: 'Checkout.Success', data: { order: 2 } })
+    installedHandlers.at(-1)!({
+      event: 'Checkout.Success',
+      data: { order: 2 },
+    })
 
     expect(firstEvent).toHaveBeenCalledTimes(2)
     expect(secondEvent).toHaveBeenCalledTimes(1)
