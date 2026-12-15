@@ -1267,7 +1267,8 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       nuxt.hook('nitro:init', (nitro) => {
         ensureNuxtScriptsCacheStorage(nitro.options as any, cacheDriver, 3)
       })
-    } else {
+    }
+    else {
       ensureNuxtScriptsCacheStorage(nuxt.options.nitro as any, cacheDriver)
     }
 
