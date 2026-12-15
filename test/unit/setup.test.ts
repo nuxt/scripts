@@ -79,7 +79,7 @@ describe('applyAutoInject', () => {
     const registry = makeRegistry('posthog', [{ apiKey: 'pk_123' }, { proxy: true }])
     const runtimeConfig = makeRuntimeConfig('posthog', rtEntry)
     applyAutoInject(registry, runtimeConfig, '/_proxy', 'posthog', posthogAutoInject)
-    expect((registry as any).posthog[0].apiHost).toBe('/_proxy/eu.i.posthog.com')
+    expect(runtimeConfig.public.scripts.posthog.apiHost).toBe('/_proxy/eu.i.posthog.com')
   })
 
   it('uses custom proxyPrefix', () => {
