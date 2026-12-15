@@ -863,9 +863,12 @@ export function generatePartytownResolveUrl(proxyPrefix: string, domainAliases: 
   var matchDomain = ${matchDomain.toString()};
   if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== location.origin
       && domains.some(function(domain) { return matchDomain(url.hostname, domain); })) {
+    var proxyBase = new URL(${JSON.stringify(`${proxyPrefix}/`)}, location.origin);
+    if (url.origin === proxyBase.origin && url.pathname.startsWith(proxyBase.pathname))
+      return;
     var aliases = Object.assign(Object.create(null), ${JSON.stringify(domainAliases)});
     var seg = aliases[url.host] || url.host;
-    return new URL(${JSON.stringify(proxyPrefix)} + '/' + seg + url.pathname + url.search, location.origin);
+    return new URL(proxyBase.href + seg + url.pathname + url.search);
   }
 }`
 }

@@ -101,6 +101,16 @@ describe('proxy alias - generated runtime code (#814)', () => {
         .toBe(`/_scripts/p/${new URL(src).host}/collect`)
     })
 
+    it('leaves proxy URLs alone while proxying other requests to the same host', () => {
+      const proxyOrigin = 'https://t.example.test'
+      const resolveUrl = evaluateResolveUrl(generatePartytownResolveUrl(`${proxyOrigin}/_scripts/p`, {}, ['t.example.test']))
+      const location = new URL('https://my-site.test/')
+
+      expect(resolveUrl(new URL(`${proxyOrigin}/_scripts/p/vendor.example/collect?v=2`), location)).toBeUndefined()
+      expect(resolveUrl(new URL(`${proxyOrigin}/_scripts/p-other?v=2`), location)?.href)
+        .toBe(`${proxyOrigin}/_scripts/p/t.example.test/_scripts/p-other?v=2`)
+    })
+
     it('keeps Google visitor loaders remote while proxying collection requests', async () => {
       const configs = buildProxyConfigsFromRegistry(await registry())
       const configuredDomains = resolveConfiguredProxyDomains({

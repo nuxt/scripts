@@ -341,11 +341,7 @@ export function applyAutoInject(
   if (!config || config[autoInject.configField])
     return
 
-  const value = aliasProxyValue(autoInject.computeValue(proxyPrefix, config), proxyPrefix, alias)
-  input[autoInject.configField] = value
-
-  if (rtEntry && typeof rtEntry === 'object' && rtEntry !== input)
-    rtEntry[autoInject.configField] = value
+  config[autoInject.configField] = aliasProxyValue(autoInject.computeValue(proxyPrefix, config), proxyPrefix, alias)
 }
 
 const ABSOLUTE_URL_RE = /^[a-z][a-z\d+.-]*:\/\//i
@@ -1006,6 +1002,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
 
       const proxyConfiguredScripts = new Map<RegistryScriptKey, RegistryScript>()
       const publicScripts = nuxt.options.runtimeConfig.public?.scripts as Record<string, any> | undefined
+      const bundleRegistryConfig = { ...publicScripts }
       const registryKeys = Object.keys(config.registry || {}) as RegistryScriptKey[]
       for (const key of registryKeys) {
         const script = scriptByKey.get(key)
@@ -1088,8 +1085,12 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
               plausibleDomains.add(domain)
           }
 
-          if (proxyConfig.autoInject && config.registry)
+          if (proxyConfig.autoInject && config.registry) {
+            // Keep generated client endpoints out of SDK download options.
+            if (runtimeEntry)
+              bundleRegistryConfig[key] = { ...runtimeEntry }
             applyAutoInject(config.registry, nuxt.options.runtimeConfig, clientProxyPrefix, key, proxyConfig.autoInject, proxyAlias)
+          }
 
           if (nuxt.options.dev)
             devtoolsScripts.push(buildDevtoolsEntry(key, script, configKey, proxyConfig))
@@ -1186,7 +1187,7 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
       addBuildPlugin(NuxtScriptBundleTransformer({
         nuxt,
         scripts: registryScriptsWithImport,
-        registryConfig: nuxt.options.runtimeConfig.public.scripts as Record<string, any> | undefined,
+        registryConfig: bundleRegistryConfig,
         proxyConfigs,
         proxyPrefix: clientProxyPrefix,
         domainAliases,

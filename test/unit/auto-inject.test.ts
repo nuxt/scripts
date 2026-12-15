@@ -36,8 +36,7 @@ describe('autoInject via proxy configs', () => {
 
       await autoInjectAll(registry, rt, '/_proxy')
 
-      // After normalization, object entries become [input]
-      expect(registry.posthog[0].apiHost).toBe('/_proxy/us.i.posthog.com')
+      expect(registry.posthog[0].apiHost).toBeUndefined()
       expect(rt.public.scripts.posthog.apiHost).toBe('/_proxy/us.i.posthog.com')
     })
 
@@ -47,7 +46,6 @@ describe('autoInject via proxy configs', () => {
 
       await autoInjectAll(registry, rt, '/_proxy')
 
-      expect(registry.plausibleAnalytics[0].endpoint).toBe('/_proxy/plausible.io/api/event')
       expect(rt.public.scripts.plausibleAnalytics.endpoint).toBe('/_proxy/plausible.io/api/event')
     })
 
@@ -67,18 +65,17 @@ describe('autoInject via proxy configs', () => {
 
       await autoInjectAll(registry, rt, '/_proxy')
 
-      expect(registry.posthog[0].apiHost).toBe('/_proxy/eu.i.posthog.com')
+      expect(rt.public.scripts.posthog.apiHost).toBe('/_proxy/eu.i.posthog.com')
     })
   })
 
   describe('array entries', () => {
-    it('injects into first element of array entry', async () => {
+    it('uses the proxy opt-in from array entry script options', async () => {
       const registry: any = { posthog: [{ apiKey: 'phc_test' }, { partytown: true, proxy: true }] }
       const rt = makeRuntimeConfig({ posthog: { apiKey: 'phc_test' } })
 
       await autoInjectAll(registry, rt, '/_proxy')
 
-      expect(registry.posthog[0].apiHost).toBe('/_proxy/us.i.posthog.com')
       expect(rt.public.scripts.posthog.apiHost).toBe('/_proxy/us.i.posthog.com')
     })
 
@@ -109,8 +106,6 @@ describe('autoInject via proxy configs', () => {
 
       await autoInjectAll(registry, rt, '/_proxy')
 
-      // After normalization, {} becomes [{}] — both input and runtimeConfig get the value
-      expect(registry.posthog[0].apiHost).toBe('/_proxy/us.i.posthog.com')
       expect(rt.public.scripts.posthog.apiHost).toBe('/_proxy/us.i.posthog.com')
     })
 
