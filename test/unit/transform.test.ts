@@ -103,6 +103,21 @@ describe('nuxtScriptTransformer', () => {
     expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
   })
 
+  it.each([
+    [{ baseURL: '/nested/' }, {}, '/nested/_scripts/assets/'],
+    [{ baseURL: '/nested/', cdnURL: 'https://cdn.example.com/' }, {}, 'https://cdn.example.com/_scripts/assets/'],
+    [{ baseURL: '/nested/', cdnURL: 'https://cdn.example.com/' }, { cdnURL: 'https://runtime-cdn.example.com/' }, 'https://runtime-cdn.example.com/_scripts/assets/'],
+  ])('uses the project asset URL outside Nuxt setup (%j)', async (app, runtimeApp, expected) => {
+    const nuxt = { ...mockNuxt, options: { ...mockNuxt.options, app, runtimeConfig: { app: runtimeApp } } }
+    const plugin = NuxtScriptBundleTransformer({ nuxt }).vite()
+    const result = await runTransform(plugin, {
+      id: 'file.js',
+      code: `useScript('https://example.com/widget.js', { bundle: true })`,
+    })
+
+    expect(result?.code).toContain(expected)
+  })
+
   it('options arg', async () => {
     vi.mocked(hash).mockImplementationOnce(() => 'beacon.min')
     const code = await transform(
@@ -266,6 +281,96 @@ describe('nuxtScriptTransformer', () => {
               id: 'GA_MEASUREMENT_ID'
             }, )"
     `)
+  })
+
+  describe('non-literal registry options', () => {
+    const scripts = [
+      {
+        registryKey: 'googleAnalytics',
+        bundle: {
+          resolve() {
+            return 'https://www.googletagmanager.com/gtag/js'
+          },
+        },
+        import: {
+          name: 'useScriptGoogleAnalytics',
+          from: '',
+        },
+      },
+    ] as any as Required<RegistryScript>[]
+    const registryConfig = { googleAnalytics: { id: 'G-CONFIG' } }
+    const message = '[Nuxt Scripts: Bundle Transformer] `useScriptGoogleAnalytics()` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.'
+
+    async function transformDev(code: string, options?: AssetBundlerTransformerOptions) {
+      const nuxt = { ...mockNuxt, options: { ...mockNuxt.options, dev: true } }
+      const plugin = NuxtScriptBundleTransformer({ scripts, registryConfig, ...options, nuxt }).vite() as any
+      return (await runTransform(plugin, { id: 'file.js', code }))?.code
+    }
+
+    it.each([
+      ['an identifier', `const opts = { id: 'G-1' }\nuseScriptGoogleAnalytics(opts)`],
+      ['a member expression', `useScriptGoogleAnalytics(config.ga)`],
+      ['a spread argument', `useScriptGoogleAnalytics(...args)`],
+      ['an identifier with bundle: false', `const opts = { id: 'G-1', scriptOptions: { bundle: false } }\nuseScriptGoogleAnalytics(opts)`],
+      ['an identifier with a bundle second argument', `useScriptGoogleAnalytics(opts, { bundle: true })`],
+    ])('skips bundling for %s', async (_, code) => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transform(code, { scripts, registryConfig })).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('warns once per composable in dev', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts)\nuseScriptGoogleAnalytics(other)`)).toBeUndefined()
+      expect(warn.mock.calls).toEqual([[message]])
+      warn.mockRestore()
+    })
+
+    it('does not warn in dev when the registry config turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      const code = await transformDev(`useScriptGoogleAnalytics(opts)`, {
+        registryConfig: { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } },
+      })
+      expect(code).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    it('does not warn in dev when the call turns bundling off', async () => {
+      const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+      expect(await transformDev(`useScriptGoogleAnalytics(opts, { bundle: false })`)).toBeUndefined()
+      expect(warn).not.toHaveBeenCalled()
+      warn.mockRestore()
+    })
+
+    describe('with an active proxy', () => {
+      const proxied = {
+        scripts: [{ ...scripts[0], proxy: true }] as any as Required<RegistryScript>[],
+        proxyConfiguredKeys: new Set(['googleAnalytics']),
+        proxyConfigs: { googleAnalytics: { domains: ['www.googletagmanager.com'] } } as any,
+        proxyPrefix: '/_scripts/p',
+      }
+
+      it('fails the build with a clear error', async () => {
+        await expect(transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, registryConfig }))
+          .rejects
+          .toThrow('`useScriptGoogleAnalytics()` options are not an inline object. The `googleAnalytics` proxy rewrites the script at build time, so it needs inline options.')
+      })
+
+      it.each([
+        ['the registry config turns bundling off', `useScriptGoogleAnalytics(opts)`, { googleAnalytics: { id: 'G-CONFIG', scriptOptions: { bundle: false } } }],
+        ['the call turns bundling off', `useScriptGoogleAnalytics(opts, { bundle: false })`, registryConfig],
+        ['the call turns the proxy off', `useScriptGoogleAnalytics(opts, { proxy: false })`, registryConfig],
+      ])('skips bundling when %s', async (_, code, config) => {
+        expect(await transform(code, { ...proxied, registryConfig: config })).toBeUndefined()
+      })
+
+      it('skips calls the registry config cannot resolve', async () => {
+        const unresolved = [{ ...proxied.scripts[0], bundle: { resolve: () => false } }] as any as Required<RegistryScript>[]
+        expect(await transform(`useScriptGoogleAnalytics(opts)`, { ...proxied, scripts: unresolved })).toBeUndefined()
+      })
+    })
   })
 
   describe('bundle property removal', () => {

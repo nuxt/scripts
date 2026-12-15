@@ -5,7 +5,7 @@ import type { InferInput } from 'valibot'
 import type { ProxyConfig, ProxyRewrite, RegistryScript } from '../runtime/types'
 import { createHash } from 'node:crypto'
 import fsp from 'node:fs/promises'
-import { tryUseNuxt, useNuxt } from '@nuxt/kit'
+import { useNuxt } from '@nuxt/kit'
 import { colors } from 'consola/utils'
 import MagicString from 'magic-string'
 import { $fetch } from 'ofetch'
@@ -127,20 +127,13 @@ function deriveRegistryKey(fnName: string): string {
   return stripped.charAt(0).toLowerCase() + stripped.slice(1)
 }
 
-function buildAssetUrl(filename: string, assetsBaseURL: string = '/_scripts/assets'): string {
-  const nuxt = tryUseNuxt()
-  const cdnURL = nuxt?.options.runtimeConfig?.app?.cdnURL || nuxt?.options.app?.cdnURL || ''
-  const baseURL = cdnURL || nuxt?.options.app.baseURL || ''
-  return joinURL(joinURL(baseURL, assetsBaseURL), filename)
-}
-
-function normalizeScriptData(src: string, assetsBaseURL: string = '/_scripts/assets'): { url: string, filename?: string } {
+function normalizeScriptData(src: string, assetsBaseURL: string): { url: string, filename?: string } {
   if (hasProtocol(src, { acceptRelative: true })) {
     src = src.replace(PROTOCOL_RELATIVE_RE, 'https://')
     const url = parseURL(src)
     const file = safeFilename(ohash(url))
     return {
-      url: buildAssetUrl(file, assetsBaseURL),
+      url: joinURL(assetsBaseURL, file),
       filename: file,
     }
   }
@@ -156,13 +149,13 @@ async function downloadScript(opts: {
   integrity?: boolean | IntegrityAlgorithm
   skipApiRewrites?: boolean
   neutralizeCanvas?: boolean
-  assetsBaseURL?: string
-}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, filename?: string } | undefined> {
-  const { src, url, filename, forceDownload, integrity, proxyRewrites, sdkPatches, skipApiRewrites, neutralizeCanvas, assetsBaseURL } = opts
+  assetsBaseURL: string
+  storage: ReturnType<typeof bundleStorage>
+}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, integrity?: string } | undefined> {
+  const { src, url, filename, forceDownload, integrity, proxyRewrites, sdkPatches, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage } = opts
   if (src === url || !filename) {
     return
   }
-  const storage = bundleStorage()
   let res: Buffer | undefined
   let encoding: string | null | undefined
   let size = 0
@@ -227,7 +220,7 @@ async function downloadScript(opts: {
   // hash in fresh HTML, breaking SRI on the second deploy.
   const contentHash = createHash('sha256').update(res).digest('hex').slice(0, 16)
   const publicFilename = safeFilename(contentHash)
-  const publicUrl = buildAssetUrl(publicFilename, assetsBaseURL)
+  const publicUrl = joinURL(assetsBaseURL, publicFilename)
 
   const integrityHash = integrity
     ? calculateIntegrity(res, integrity === true
@@ -241,7 +234,7 @@ async function downloadScript(opts: {
       ? ` [${integrityHash.slice(0, 15)}...]`
       : ''}`)}`)
   }
-  renderedScript.set(publicUrl, {
+  renderedScript.set(publicFilename, {
     content: res,
     size,
     encoding: encoding || undefined,
@@ -249,7 +242,7 @@ async function downloadScript(opts: {
     filename: publicFilename,
     integrity: integrityHash,
   })
-  return { url: publicUrl, filename: publicFilename }
+  return { url: publicUrl, integrity: integrityHash }
 }
 
 export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOptions = {
@@ -258,7 +251,9 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
   const nuxt = options.nuxt ?? useNuxt()
   const { renderedScript = new Map() } = options
   const cacheDir = join(nuxt.options.buildDir, 'cache', 'scripts')
+  const storage = bundleStorage(nuxt.options.rootDir)
   let warnedBundleUnavailable = false
+  const warnedNonLiteralOptions = new Set<string>()
 
   // done after all transformation is done
   // copy all scripts to build
@@ -278,11 +273,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
     }
     // ensure dir
     await fsp.mkdir(cacheDir, { recursive: true })
-    await Promise.all(scripts.map(async ([url, content]) => {
+    await Promise.all(scripts.map(async ([filename, content]) => {
       if (content instanceof Error || !content.filename)
         return
       await fsp.writeFile(join(cacheDir, content.filename), content.content)
-      logger.debug(colors.gray(`  ├─ ${url} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
+      logger.debug(colors.gray(`  ├─ ${filename} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
     }))
   })
 
@@ -306,6 +301,8 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
             return
           }
 
+          const { app, runtimeConfig } = nuxt.options
+          const assetsBaseURL = joinURL(runtimeConfig?.app?.cdnURL || app?.cdnURL || app?.baseURL || '', options.assetsBaseURL ?? '/_scripts/assets')
           const s = new MagicString(code)
           const deferredOps: (() => Promise<void>)[] = []
           parseAndWalk(code, id, (_node) => {
@@ -402,6 +399,33 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     return
                   if (!src && registryNode.src)
                     src = registryNode.src
+                }
+
+                // Options passed as a variable, member or spread are runtime values. The
+                // call cannot be rewritten from them, so it loads from its original URL.
+                if (src && node.arguments[0] && node.arguments[0].type !== 'ObjectExpression') {
+                  const callOption = (key: string) => node.arguments[1]?.type === 'ObjectExpression'
+                    ? node.arguments[1].properties.find(
+                      (p: any) => p.type === 'Property' && (p.key?.name === key || p.key?.value === key) && p.value.type === 'Literal',
+                    )?.value.value
+                    : undefined
+                  const bundleValue = callOption('bundle') ?? registryConfig.scriptOptions?.bundle
+                  if (options.bundle === false || (bundleValue !== undefined && bundleValue !== true && bundleValue !== 'force' && String(bundleValue) !== 'true'))
+                    return
+                  // An active proxy depends on the rewritten script. Loading the original
+                  // script would send collection requests directly to the vendor.
+                  const proxyConfigKey = registryNode.proxy
+                    ? (typeof registryNode.proxy === 'string'
+                        ? registryNode.proxy
+                        : registryKey)
+                    : undefined
+                  if (callOption('proxy') !== false && proxyConfigKey && options.proxyConfiguredKeys?.has(registryKey) && options.proxyConfigs?.[proxyConfigKey])
+                    throw new Error(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object. The \`${registryKey}\` proxy rewrites the script at build time, so it needs inline options. Pass the options as an inline object.`)
+                  if (nuxt.options.dev && !warnedNonLiteralOptions.has(fnName)) {
+                    warnedNonLiteralOptions.add(fnName)
+                    logger.warn(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object, so the script loads from its original URL. Bundling needs inline options.`)
+                  }
+                  return
                 }
               }
 
@@ -524,7 +548,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     }
                   }
                   if (canBundle) {
-                    const { url: _url, filename } = normalizeScriptData(src, options.assetsBaseURL)
+                    const { url: _url, filename } = normalizeScriptData(src, assetsBaseURL)
                     // Get proxy rewrites if first-party is enabled, not opted out, and script supports it
                     // Use script's proxy alias if defined, otherwise fall back to registry key
                     const script = options.scripts?.find(s => s.import.name === fnName)
@@ -568,6 +592,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // Defer async download + MagicString operations
                     deferredOps.push(async () => {
                       let url = _url
+                      let integrityHash: string | undefined
                       try {
                         const result = await downloadScript({
                           src: src as string,
@@ -579,10 +604,12 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                           integrity: options.integrity,
                           skipApiRewrites,
                           neutralizeCanvas,
-                          assetsBaseURL: options.assetsBaseURL,
+                          assetsBaseURL,
+                          storage,
                         }, renderedScript, options.fetchOptions, options.cacheMaxAge)
                         if (result) {
                           url = result.url
+                          integrityHash = result.integrity
                         }
                       }
                       catch (e: any) {
@@ -607,12 +634,6 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         else
                           logger.warn(`[Nuxt Scripts: Bundle Transformer] Failed to bundle ${src}.`)
                       }
-
-                      // Get the integrity hash from rendered script
-                      const scriptMeta = renderedScript.get(url)
-                      const integrityHash = scriptMeta instanceof Error
-                        ? undefined
-                        : scriptMeta?.integrity
 
                       if (scriptSrcNode) {
                       // For useScript('src') pattern, we need to convert to object form to add integrity

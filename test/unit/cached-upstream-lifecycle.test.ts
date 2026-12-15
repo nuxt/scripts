@@ -97,6 +97,16 @@ describe('upstream cache storage ownership', () => {
     }))
   })
 
+  it('keeps the cache driver in Nitro 3 development bundles', () => {
+    const driver = fileURLToPath(new URL('../../packages/script/src/runtime/server/utils/lru-cache-driver.ts', import.meta.url))
+    const noExternals = ['existing-module']
+    const options = { dev: true, noExternals }
+
+    ensureNuxtScriptsCacheStorage(options, driver, 3)
+
+    expect(options.noExternals).toEqual(['existing-module', driver])
+  })
+
   it('preserves an application mount under either key on Nitro v3', () => {
     const userMount = { driver: 'redis' }
     const legacy: { storage?: Record<string, unknown>, kv?: Record<string, unknown> } = {
