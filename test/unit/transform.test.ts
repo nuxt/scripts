@@ -98,7 +98,7 @@ describe('nuxtScriptTransformer', () => {
     const plugin = NuxtScriptBundleTransformer({ nuxt }).vite()
     const result = await runTransform(plugin, {
       id: 'file.js',
-      code: "useScript('https://example.com/widget.js', { bundle: true })",
+      code: `useScript('https://example.com/widget.js', { bundle: true })`,
     })
 
     expect(result?.code).toContain(expected)

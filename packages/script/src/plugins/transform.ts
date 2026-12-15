@@ -146,7 +146,7 @@ async function downloadScript(opts: {
   neutralizeCanvas?: boolean
   assetsBaseURL: string
   storage: ReturnType<typeof bundleStorage>
-}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, filename?: string } | undefined> {
+}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, integrity?: string } | undefined> {
   const { src, url, filename, forceDownload, integrity, proxyRewrites, sdkPatches, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage } = opts
   if (src === url || !filename) {
     return
@@ -219,7 +219,7 @@ async function downloadScript(opts: {
   if (fetched) {
     logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash ? ` [${integrityHash.slice(0, 15)}...]` : ''}`)}`)
   }
-  renderedScript.set(publicUrl, {
+  renderedScript.set(publicFilename, {
     content: res,
     size,
     encoding: encoding || undefined,
@@ -227,7 +227,7 @@ async function downloadScript(opts: {
     filename: publicFilename,
     integrity: integrityHash,
   })
-  return { url: publicUrl, filename: publicFilename }
+  return { url: publicUrl, integrity: integrityHash }
 }
 
 export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOptions = {
@@ -258,11 +258,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
     }
     // ensure dir
     await fsp.mkdir(cacheDir, { recursive: true })
-    await Promise.all(scripts.map(async ([url, content]) => {
+    await Promise.all(scripts.map(async ([filename, content]) => {
       if (content instanceof Error || !content.filename)
         return
       await fsp.writeFile(join(cacheDir, content.filename), content.content)
-      logger.debug(colors.gray(`  ├─ ${url} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
+      logger.debug(colors.gray(`  ├─ ${filename} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
     }))
   })
 
@@ -559,10 +559,12 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // Defer async download + MagicString operations
                     deferredOps.push(async () => {
                       let url = _url
+                      let integrityHash: string | undefined
                       try {
                         const result = await downloadScript({ src: src as string, url, filename, forceDownload, proxyRewrites, sdkPatches, integrity: options.integrity, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage }, renderedScript, options.fetchOptions, options.cacheMaxAge)
                         if (result) {
                           url = result.url
+                          integrityHash = result.integrity
                         }
                       }
                       catch (e: any) {
@@ -587,10 +589,6 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         else
                           logger.warn(`[Nuxt Scripts: Bundle Transformer] Failed to bundle ${src}.`)
                       }
-
-                      // Get the integrity hash from rendered script
-                      const scriptMeta = renderedScript.get(url)
-                      const integrityHash = scriptMeta instanceof Error ? undefined : scriptMeta?.integrity
 
                       if (scriptSrcNode) {
                       // For useScript('src') pattern, we need to convert to object form to add integrity

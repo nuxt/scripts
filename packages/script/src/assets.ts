@@ -2,7 +2,7 @@ import fsp from 'node:fs/promises'
 import { addDevServerHandler, extendRouteRules, useNuxt } from '@nuxt/kit'
 import { fetch } from 'ofetch'
 import { join, resolve } from 'pathe'
-import { joinURL } from 'ufo'
+import { joinURL, withoutBase } from 'ufo'
 import { createStorage } from 'unstorage'
 
 import fsDriver from 'unstorage/drivers/fs-lite'
@@ -38,13 +38,14 @@ export function setupPublicAssetStrategy(assetsBaseURL: string) {
   const nuxt = useNuxt()
   const storage = bundleStorage(nuxt.options.rootDir)
 
-  // Register font proxy URL for development
+  const route = joinURL(nuxt.options.app?.baseURL || '/', assetsBaseURL)
   addDevServerHandler({
-    route: assetsBaseURL,
+    route,
+    middleware: true,
     handler: async (event) => {
-      const cleanPath = (event.path || '').split('?')[0]?.slice(1) || ''
-      const filename = cleanPath
-      const scriptDescriptor = renderedScript.get(join(assetsBaseURL, cleanPath))
+      const path = (event.path || '').split('?')[0] || ''
+      const filename = withoutBase(path, route).slice(1)
+      const scriptDescriptor = renderedScript.get(filename)
 
       if (!scriptDescriptor || scriptDescriptor instanceof Error)
         return new Response(null, { status: 404 })
