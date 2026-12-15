@@ -5,7 +5,7 @@ import type { InferInput } from 'valibot'
 import type { ProxyConfig, ProxyRewrite, RegistryScript } from '../runtime/types'
 import { createHash } from 'node:crypto'
 import fsp from 'node:fs/promises'
-import { tryUseNuxt, useNuxt } from '@nuxt/kit'
+import { useNuxt } from '@nuxt/kit'
 import { colors } from 'consola/utils'
 import MagicString from 'magic-string'
 import { $fetch } from 'ofetch'
@@ -125,19 +125,12 @@ function deriveRegistryKey(fnName: string): string {
   return stripped.charAt(0).toLowerCase() + stripped.slice(1)
 }
 
-function buildAssetUrl(filename: string, assetsBaseURL: string = '/_scripts/assets'): string {
-  const nuxt = tryUseNuxt()
-  const cdnURL = nuxt?.options.runtimeConfig?.app?.cdnURL || nuxt?.options.app?.cdnURL || ''
-  const baseURL = cdnURL || nuxt?.options.app.baseURL || ''
-  return joinURL(joinURL(baseURL, assetsBaseURL), filename)
-}
-
-function normalizeScriptData(src: string, assetsBaseURL: string = '/_scripts/assets'): { url: string, filename?: string } {
+function normalizeScriptData(src: string, assetsBaseURL: string): { url: string, filename?: string } {
   if (hasProtocol(src, { acceptRelative: true })) {
     src = src.replace(PROTOCOL_RELATIVE_RE, 'https://')
     const url = parseURL(src)
     const file = safeFilename(ohash(url))
-    return { url: buildAssetUrl(file, assetsBaseURL), filename: file }
+    return { url: joinURL(assetsBaseURL, file), filename: file }
   }
   return { url: src }
 }
@@ -151,13 +144,13 @@ async function downloadScript(opts: {
   integrity?: boolean | IntegrityAlgorithm
   skipApiRewrites?: boolean
   neutralizeCanvas?: boolean
-  assetsBaseURL?: string
-}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, filename?: string } | undefined> {
-  const { src, url, filename, forceDownload, integrity, proxyRewrites, sdkPatches, skipApiRewrites, neutralizeCanvas, assetsBaseURL } = opts
+  assetsBaseURL: string
+  storage: ReturnType<typeof bundleStorage>
+}, renderedScript: NonNullable<AssetBundlerTransformerOptions['renderedScript']>, fetchOptions?: FetchOptions, cacheMaxAge?: number): Promise<{ url: string, integrity?: string } | undefined> {
+  const { src, url, filename, forceDownload, integrity, proxyRewrites, sdkPatches, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage } = opts
   if (src === url || !filename) {
     return
   }
-  const storage = bundleStorage()
   let res: Buffer | undefined
   let encoding: string | null | undefined
   let size = 0
@@ -216,7 +209,7 @@ async function downloadScript(opts: {
   // hash in fresh HTML, breaking SRI on the second deploy.
   const contentHash = createHash('sha256').update(res).digest('hex').slice(0, 16)
   const publicFilename = safeFilename(contentHash)
-  const publicUrl = buildAssetUrl(publicFilename, assetsBaseURL)
+  const publicUrl = joinURL(assetsBaseURL, publicFilename)
 
   const integrityHash = integrity
     ? calculateIntegrity(res, integrity === true ? 'sha384' : integrity)
@@ -226,7 +219,7 @@ async function downloadScript(opts: {
   if (fetched) {
     logger.info(`Downloading script ${colors.gray(`${src} → ${publicFilename} (${size.toFixed(2)} kB ${encoding})${integrityHash ? ` [${integrityHash.slice(0, 15)}...]` : ''}`)}`)
   }
-  renderedScript.set(publicUrl, {
+  renderedScript.set(publicFilename, {
     content: res,
     size,
     encoding: encoding || undefined,
@@ -234,7 +227,7 @@ async function downloadScript(opts: {
     filename: publicFilename,
     integrity: integrityHash,
   })
-  return { url: publicUrl, filename: publicFilename }
+  return { url: publicUrl, integrity: integrityHash }
 }
 
 export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOptions = {
@@ -243,6 +236,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
   const nuxt = options.nuxt ?? useNuxt()
   const { renderedScript = new Map() } = options
   const cacheDir = join(nuxt.options.buildDir, 'cache', 'scripts')
+  const storage = bundleStorage(nuxt.options.rootDir)
   let warnedBundleUnavailable = false
   const warnedNonLiteralOptions = new Set<string>()
 
@@ -264,11 +258,11 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
     }
     // ensure dir
     await fsp.mkdir(cacheDir, { recursive: true })
-    await Promise.all(scripts.map(async ([url, content]) => {
+    await Promise.all(scripts.map(async ([filename, content]) => {
       if (content instanceof Error || !content.filename)
         return
       await fsp.writeFile(join(cacheDir, content.filename), content.content)
-      logger.debug(colors.gray(`  ├─ ${url} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
+      logger.debug(colors.gray(`  ├─ ${filename} → ${joinURL(content.src)} (${content.size.toFixed(2)} kB ${content.encoding})`))
     }))
   })
 
@@ -289,6 +283,8 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
           if (VUE_RE.test(id) && !isVue(id, { type: ['template', 'script'] }))
             return
 
+          const { app, runtimeConfig } = nuxt.options
+          const assetsBaseURL = joinURL(runtimeConfig?.app?.cdnURL || app?.cdnURL || app?.baseURL || '', options.assetsBaseURL ?? '/_scripts/assets')
           const s = new MagicString(code)
           const deferredOps: (() => Promise<void>)[] = []
           parseAndWalk(code, id, (_node) => {
@@ -525,7 +521,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     }
                   }
                   if (canBundle) {
-                    const { url: _url, filename } = normalizeScriptData(src, options.assetsBaseURL)
+                    const { url: _url, filename } = normalizeScriptData(src, assetsBaseURL)
                     // Get proxy rewrites if first-party is enabled, not opted out, and script supports it
                     // Use script's proxy alias if defined, otherwise fall back to registry key
                     const script = options.scripts?.find(s => s.import.name === fnName)
@@ -563,10 +559,12 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     // Defer async download + MagicString operations
                     deferredOps.push(async () => {
                       let url = _url
+                      let integrityHash: string | undefined
                       try {
-                        const result = await downloadScript({ src: src as string, url, filename, forceDownload, proxyRewrites, sdkPatches, integrity: options.integrity, skipApiRewrites, neutralizeCanvas, assetsBaseURL: options.assetsBaseURL }, renderedScript, options.fetchOptions, options.cacheMaxAge)
+                        const result = await downloadScript({ src: src as string, url, filename, forceDownload, proxyRewrites, sdkPatches, integrity: options.integrity, skipApiRewrites, neutralizeCanvas, assetsBaseURL, storage }, renderedScript, options.fetchOptions, options.cacheMaxAge)
                         if (result) {
                           url = result.url
+                          integrityHash = result.integrity
                         }
                       }
                       catch (e: any) {
@@ -591,10 +589,6 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                         else
                           logger.warn(`[Nuxt Scripts: Bundle Transformer] Failed to bundle ${src}.`)
                       }
-
-                      // Get the integrity hash from rendered script
-                      const scriptMeta = renderedScript.get(url)
-                      const integrityHash = scriptMeta instanceof Error ? undefined : scriptMeta?.integrity
 
                       if (scriptSrcNode) {
                       // For useScript('src') pattern, we need to convert to object form to add integrity

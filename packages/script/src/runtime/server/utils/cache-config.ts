@@ -15,6 +15,8 @@ interface NitroOptionsWithStorage {
   storage?: Record<string, unknown>
   alias?: Record<string, string>
   kv?: Record<string, unknown>
+  dev?: boolean
+  noExternals?: boolean | (string | RegExp)[]
 }
 
 /**
@@ -36,6 +38,12 @@ export function ensureNuxtScriptsCacheStorage(nitroOptions: NitroOptionsWithStor
   // Rollup needs a local path to bundle the driver into the server output.
   nitroOptions.alias ||= {}
   nitroOptions.alias[driverURL] = driver
+
+  // Vite's Nitro development runner needs to load the driver as a bundled module.
+  if (nitroVersion >= 3 && nitroOptions.dev && nitroOptions.noExternals !== true) {
+    const noExternals = Array.isArray(nitroOptions.noExternals) ? nitroOptions.noExternals : []
+    nitroOptions.noExternals = [...new Set([...noExternals, driver])]
+  }
   mounts[NUXT_SCRIPTS_CACHE_BASE] = {
     driver: driverURL,
     max: NUXT_SCRIPTS_CACHE_MAX_ENTRIES,
