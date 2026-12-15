@@ -89,6 +89,21 @@ describe('nuxtScriptTransformer', () => {
     expect(code).toMatchInlineSnapshot(`"const instance = useScript('/_scripts/assets/e3b0c44298fc1c14.js', )"`)
   })
 
+  it.each([
+    [{ baseURL: '/nested/' }, {}, '/nested/_scripts/assets/'],
+    [{ baseURL: '/nested/', cdnURL: 'https://cdn.example.com/' }, {}, 'https://cdn.example.com/_scripts/assets/'],
+    [{ baseURL: '/nested/', cdnURL: 'https://cdn.example.com/' }, { cdnURL: 'https://runtime-cdn.example.com/' }, 'https://runtime-cdn.example.com/_scripts/assets/'],
+  ])('uses the project asset URL outside Nuxt setup (%j)', async (app, runtimeApp, expected) => {
+    const nuxt = { ...mockNuxt, options: { ...mockNuxt.options, app, runtimeConfig: { app: runtimeApp } } }
+    const plugin = NuxtScriptBundleTransformer({ nuxt }).vite()
+    const result = await runTransform(plugin, {
+      id: 'file.js',
+      code: "useScript('https://example.com/widget.js', { bundle: true })",
+    })
+
+    expect(result?.code).toContain(expected)
+  })
+
   it('options arg', async () => {
     vi.mocked(hash).mockImplementationOnce(() => 'beacon.min')
     const code = await transform(
