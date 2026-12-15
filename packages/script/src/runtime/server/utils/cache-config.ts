@@ -14,10 +14,18 @@ export const NUXT_SCRIPTS_CACHE_MAX_ENTRY_SIZE = 8 * 1024 * 1024
 interface NitroOptionsWithStorage {
   storage?: Record<string, unknown>
   alias?: Record<string, string>
+  kv?: Record<string, unknown>
 }
 
-export function ensureNuxtScriptsCacheStorage(nitroOptions: NitroOptionsWithStorage, driver: string): void {
-  const mounts = (nitroOptions.storage ||= {})
+/**
+ * `kv` is the Nitro v3 name for `storage`. A mount configured under either key is preserved.
+ */
+export function ensureNuxtScriptsCacheStorage(nitroOptions: NitroOptionsWithStorage, driver: string, nitroVersion: number = 2): void {
+  if (nitroVersion >= 3 && nitroOptions.storage?.[NUXT_SCRIPTS_CACHE_BASE])
+    return
+  const mounts = nitroVersion >= 3
+    ? (nitroOptions.kv ||= {})
+    : (nitroOptions.storage ||= {})
   if (mounts[NUXT_SCRIPTS_CACHE_BASE])
     return
 
