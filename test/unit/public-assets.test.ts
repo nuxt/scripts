@@ -61,7 +61,7 @@ describe('public script assets', () => {
       const path = result?.code.match(/\/nested\/_scripts\/assets\/[^']+\.js/)?.[0]
       expect(path).toBeDefined()
       const { handler, route } = addDevServerHandler.mock.calls[0]![0]
-      expect(route).toBe('/nested/_scripts/assets')
+      expect(route).toBe('/nested/_scripts/assets/**')
       const response = await handler({ path })
 
       expect(response.status).toBe(200)

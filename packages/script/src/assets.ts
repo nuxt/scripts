@@ -40,7 +40,7 @@ export function setupPublicAssetStrategy(assetsBaseURL: string) {
 
   const route = joinURL(nuxt.options.app?.baseURL || '/', assetsBaseURL)
   addDevServerHandler({
-    route,
+    route: joinURL(route, '**'),
     middleware: true,
     handler: async (event) => {
       const path = (event.path || '').split('?')[0] || ''
