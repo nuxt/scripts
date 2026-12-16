@@ -531,7 +531,6 @@ const nuxtModule: NuxtModule<ModuleOptions> = defineNuxtModule<ModuleOptions>({
     // Build-time constants are replaced inline so internal capability choices
     // cannot be changed through public runtime config.
     const debugConst = JSON.stringify(!!config.debug)
-    nuxt.options.vite ||= {}
     nuxt.options.vite.define = {
       ...nuxt.options.vite.define,
       __NUXT_SCRIPTS_DEBUG__: debugConst,

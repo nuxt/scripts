@@ -123,7 +123,8 @@ describe('module setup without Nitro', () => {
       },
     })
 
-    expect(nuxt.options.devServerHandlers.some(handler => handler.route === '/_scripts/assets')).toBe(registered)
+    // Nuxt 4 stores the prefix route; Nuxt 5 keeps the `/**` suffix.
+    expect(nuxt.options.devServerHandlers.some(handler => handler.route?.startsWith('/_scripts/assets'))).toBe(registered)
     expect(!!nuxt.options.routeRules?.['/_scripts/assets/**']).toBe(registered)
   })
 })

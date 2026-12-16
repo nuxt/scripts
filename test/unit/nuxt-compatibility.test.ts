@@ -1,10 +1,9 @@
-import { readFileSync } from 'node:fs'
 import semver from 'semver'
 import { describe, expect, it } from 'vitest'
+import manifest from '../../packages/script/package.json' with { type: 'json' }
 import nuxtScripts from '../../packages/script/src/module'
 
-const manifest = JSON.parse(readFileSync(new URL('../../packages/script/package.json', import.meta.url), 'utf8'))
-const peerRange: string = manifest.peerDependencies.nuxt
+const peerRange = manifest.peerDependencies.nuxt
 
 describe('nuxt compatibility', () => {
   it.each(['4.7.0', '4.7.1', '5.0.0-alpha.0', '5.0.0', '5.1.0'])('accepts nuxt %s as a peer', (version) => {

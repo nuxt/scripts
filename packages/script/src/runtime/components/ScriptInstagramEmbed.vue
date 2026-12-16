@@ -47,7 +47,7 @@ const shortcode = computed(() => extractInstagramShortcode(props.postUrl))
 
 const { data: html, status, error } = useAsyncData<string>(
   `instagram-embed-${props.postUrl}`,
-  () => $fetch(proxyUrl(apiEndpoint.value, { url: props.postUrl, captions: props.captions })),
+  () => $fetch<string>(proxyUrl(apiEndpoint.value, { url: props.postUrl, captions: props.captions })),
   { watch: [() => props.postUrl, () => props.captions] },
 )
 
