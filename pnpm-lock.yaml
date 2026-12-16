@@ -480,6 +480,9 @@ importers:
       posthog-js:
         specifier: 'catalog:'
         version: 1.458.3
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -623,7 +626,7 @@ importers:
         specifier: ^6.12.0
         version: 6.21.0
       nuxt:
-        specifier: ^4.7.0 || ^5.0.0
+        specifier: ^4.7.0 || ^5.0.0-0
         version: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.17(supports-color@10.2.2)))(@oxc-project/types@0.162.0)(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(@vue/compiler-sfc@3.5.47)(acorn@8.19.0)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.1)(lightningcss@1.33.0)(mlly@1.8.2)(optionator@0.9.4)(rolldown@1.4.0)(rollup-plugin-visualizer@7.3.0(rolldown@1.4.0)(rollup@4.70.2))(rollup@4.70.2)(srvx@1.0.9)(supports-color@10.2.2)(terser@5.51.4)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.1(@typescript/typescript6@6.0.2))(yaml@2.9.1)
       ofetch:
         specifier: 'catalog:'

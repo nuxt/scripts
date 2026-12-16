@@ -67,6 +67,7 @@
     "oxc-walker": "catalog:",
     "playwright-core": "catalog:",
     "posthog-js": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
     "ufo": "catalog:",
     "ultrahtml": "catalog:",
