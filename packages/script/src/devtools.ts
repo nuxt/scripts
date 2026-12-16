@@ -15,9 +15,13 @@ export interface DevtoolsOptions {
   standalone?: boolean
 }
 
+// Nuxt 4 accepts `devtools: false`; Nuxt 5 types the option as an object only.
+function isDevtoolsDisabled(devtools: boolean | { enabled?: boolean } | undefined) {
+  return devtools === false || (typeof devtools === 'object' && devtools.enabled === false)
+}
+
 export async function setupDevtools(nuxt: Nuxt, version: string, options: DevtoolsOptions = {}) {
-  const devtools = nuxt.options.devtools
-  if (!options.standalone && (devtools === false || (typeof devtools === 'object' && devtools.enabled === false)))
+  if (!options.standalone && isDevtoolsDisabled(nuxt.options.devtools))
     return
   const { resolve } = createResolver(import.meta.url)
   const localClientPath = resolve('../../devtools-app/client')

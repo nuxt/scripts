@@ -44,7 +44,7 @@ describe('basic', async () => {
 
   it('hook entry server handler reads its env var from runtime config', async () => {
     const response = await $fetch<{ siteId: number | null }>('/_scripts/my-community-script/config')
-    // Nuxt parses numeric env values at runtime.
-    expect(response).toEqual({ siteId: 7272 })
+    // Nitro 2 parses numeric env values to numbers; Nitro 3 keeps them as strings.
+    expect(String(response.siteId)).toBe('7272')
   })
 })

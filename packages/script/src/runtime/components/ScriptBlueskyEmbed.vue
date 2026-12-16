@@ -50,7 +50,7 @@ const cacheKey = computed(() => `bluesky-embed-${postId.value?.actor}-${postId.v
 
 const { data: post, status, error } = useAsyncData<BlueskyEmbedPostData>(
   cacheKey,
-  () => $fetch(proxyUrl(resolvedApiEndpoint.value, { url: props.postUrl })),
+  () => $fetch<BlueskyEmbedPostData>(proxyUrl(resolvedApiEndpoint.value, { url: props.postUrl })),
 )
 
 const slotProps = computed(() => {

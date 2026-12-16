@@ -152,6 +152,62 @@ jobs:
             pnpm vitest run --project e2e "$test_file"
           done
 
+  nuxt-5:
+    runs-on: ubuntu-26.04-arm
+    name: Nuxt 5 compatibility
+    env:
+      NUXT_5_VERSION: 5.0.0-alpha.0
+      NITRO_3_VERSION: 3.0.261211-rc
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+
+      - name: Install Nuxt 5
+        run: |
+          sed -i -E "s/^  nuxt: .*/  nuxt: $NUXT_5_VERSION/; s/^  '@nuxt\/kit': .*/  '@nuxt\/kit': $NUXT_5_VERSION/" pnpm-workspace.yaml
+          pnpm install --no-frozen-lockfile
+          pnpm add --workspace-root --save-dev --save-exact "nitro@$NITRO_3_VERSION" "vue-router@^5.5.1"
+          node -p "'nuxt ' + require('nuxt/package.json').version"
+
+      - name: Dev prepare
+        run: pnpm dev:prepare
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-arm-${{ hashFiles('**/pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright-core install chromium
+        continue-on-error: true
+
+      - name: Prepare fixtures
+        run: pnpm run --if-present prepare:fixtures
+
+      - name: Run tests
+        run: |
+          pnpm vitest run --project typecheck --project unit --project nuxt-runtime
+          for test_file in test/e2e/*.test.ts; do
+            pnpm vitest run --project e2e "$test_file"
+          done
+
   nitro-3:
     runs-on: ubuntu-26.04-arm
     name: Nitro 3 compatibility
@@ -174,7 +230,7 @@ jobs:
         run: pnpm i
 
       - name: Install Nitro 3
-        run: pnpm add --workspace-root --save-dev --save-exact nitro@3.0.261103-rc
+        run: pnpm add --workspace-root --save-dev --save-exact nitro@3.0.261211-rc
 
       - name: Dev prepare
         run: pnpm --filter @nuxt/scripts dev:prepare
