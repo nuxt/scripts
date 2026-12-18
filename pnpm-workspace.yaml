@@ -20,7 +20,7 @@ overrides:
   '@nuxt/scripts': 'workspace:*'
   '@unhead/bundler@>=3': 3.5.5
   '@unhead/vue@>=3': 3.5.5
-  cssnano@^9.2.2: 8.0.10
+  cssnano@^9.2.2: 10.1.1
   unhead@>=3: 3.5.5
   vitest-environment-nuxt: 2.0.0
 
