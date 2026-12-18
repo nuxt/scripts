@@ -1006,6 +1006,23 @@
         "code": "export interface MixpanelConsent {\n  /** Call `mixpanel.opt_in_tracking()`. */\n  optIn: () => void\n  /** Call `mixpanel.opt_out_tracking()`. For boot-time opt-out, use `defaultConsent: 'opt-out'` instead. */\n  optOut: () => void\n}"
       }
     ],
+    "notra-analytics": [
+      {
+        "name": "NotraAnalyticsOptions",
+        "kind": "const",
+        "code": "export const NotraAnalyticsOptions = object({\n  /**\n   * Public web key of your Notra project, from Analytics, Install, Script tag.\n   * It is not a secret: it only records page views on the project's tracked domains.\n   * @see https://www.usenotra.com/docs/analytics/install/script-tag\n   */\n  webKey: pipe(string(), regex(/^nwk\\..+$/)),\n  /**\n   * Beacon endpoint, rendered as `data-api`.\n   * @default 'https://ingest.usenotra.com/api/collect'\n   */\n  apiUrl: optional(string()),\n  /**\n   * Count `#/route` hash changes as page views, for hash-routed apps.\n   * Rendered as `data-hash`.\n   * @default false\n   */\n  hash: optional(boolean()),\n  /**\n   * Load `notra.plus.js`, which also reports JavaScript errors.\n   * @default false\n   */\n  errors: optional(boolean()),\n  /**\n   * Load a different script URL instead of the pinned build. Nuxt Scripts\n   * drops the pinned `integrity` hash when you set this.\n   * @see https://www.usenotra.com/docs/analytics/install/script-tag#pinned-builds-and-subresource-integrity\n   */\n  scriptUrl: optional(string()),\n})"
+      },
+      {
+        "name": "NotraAnalyticsApi",
+        "kind": "type",
+        "code": "export type NotraAnalyticsApi = Record<string, never>"
+      },
+      {
+        "name": "NOTRA_PINNED_BUILDS",
+        "kind": "const",
+        "code": "export const NOTRA_PINNED_BUILDS = {\n  standard: {\n    file: 'notra.e3f3063df4fc.js',\n    integrity: 'sha384-kb98LGAnkhyy4cXVPILIGahFQnwbQldlfKE5y8zKkchCDwLJ0SvNqcgHUmXooPoC',\n  },\n  plus: {\n    file: 'notra.plus.a3c49ff04d27.js',\n    integrity: 'sha384-wFLjCvvnIH6sciuf0QO6RZZ4dFIxF1VVArhrwwtaMDHXfBsQRj1rXMgsdW3lX10c',\n  },\n} as const"
+      }
+    ],
     "npm": [
       {
         "name": "NpmOptions",
@@ -3129,6 +3146,41 @@
         "type": "Record<string, string>",
         "required": false,
         "description": "Custom properties attached to every event from the page load, rendered as `data-statable-*` attributes on the script tag."
+      }
+    ],
+    "NotraAnalyticsOptions": [
+      {
+        "name": "webKey",
+        "type": "string",
+        "required": true,
+        "description": "Public web key of your Notra project, from Analytics, Install, Script tag. It is not a secret: it only records page views on the project's tracked domains."
+      },
+      {
+        "name": "apiUrl",
+        "type": "string",
+        "required": false,
+        "description": "Beacon endpoint, rendered as `data-api`.",
+        "defaultValue": "'https://ingest.usenotra.com/api/collect'"
+      },
+      {
+        "name": "hash",
+        "type": "boolean",
+        "required": false,
+        "description": "Count `#/route` hash changes as page views, for hash-routed apps. Rendered as `data-hash`.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "errors",
+        "type": "boolean",
+        "required": false,
+        "description": "Load `notra.plus.js`, which also reports JavaScript errors.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "scriptUrl",
+        "type": "string",
+        "required": false,
+        "description": "Load a different script URL instead of the pinned build. Nuxt Scripts drops the pinned `integrity` hash when you set this."
       }
     ],
     "ScriptGoogleMapsProps": [
