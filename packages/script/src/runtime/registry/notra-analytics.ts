@@ -27,14 +27,17 @@ export const NOTRA_PINNED_BUILDS = {
 } as const
 
 export function useScriptNotraAnalytics<T extends NotraAnalyticsApi>(_options?: NotraAnalyticsInput) {
-  return useRegistryScript<T, typeof NotraAnalyticsOptions>('notraAnalytics', (options) => {
+  return useRegistryScript<T, typeof NotraAnalyticsOptions>('notraAnalytics', (options, context) => {
     const build = options.errors ? NOTRA_PINNED_BUILDS.plus : NOTRA_PINNED_BUILDS.standard
     const customUrl = options.scriptUrl?.trim() || undefined
+    // A `scriptInput.src` override replaces the src after this factory runs,
+    // so the pinned hash would no longer match the file the browser loads.
+    const pinned = !customUrl && !context.scriptInput?.src
     return {
       scriptInput: {
         'src': customUrl ?? `${SCRIPT_HOST}/${build.file}`,
-        'integrity': customUrl ? undefined : build.integrity,
-        'crossorigin': customUrl ? undefined : 'anonymous',
+        'integrity': pinned ? build.integrity : undefined,
+        'crossorigin': pinned ? 'anonymous' : undefined,
         'data-key': options.webKey,
         // The tracker defaults the endpoint to the script's own origin, which
         // static.usenotra.com does not accept, so the endpoint is always set.

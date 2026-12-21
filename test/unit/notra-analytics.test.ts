@@ -17,8 +17,8 @@ vi.mock('../../packages/script/src/runtime/utils', () => ({
 }))
 
 function setup(options: Record<string, unknown> = { webKey: 'nwk.test' }) {
-  mocks.useRegistryScript.mockImplementation((_key: string, factory: (o: any) => any) => {
-    mocks.definition = factory(options)
+  mocks.useRegistryScript.mockImplementation((_key: string, factory: (o: any, ctx: any) => any) => {
+    mocks.definition = factory(options, { scriptInput: options.scriptInput })
     return { status: ref('awaitingLoad'), signal: new AbortController().signal, load: vi.fn() }
   })
   useScriptNotraAnalytics(options as any)
@@ -58,6 +58,12 @@ describe('notra analytics', () => {
   it('drops integrity for a custom script URL', () => {
     const scriptInput = setup({ webKey: 'nwk.test', scriptUrl: 'https://static.usenotra.com/notra.js' })
     expect(scriptInput.src).toBe('https://static.usenotra.com/notra.js')
+    expect(scriptInput.integrity).toBeUndefined()
+    expect(scriptInput.crossorigin).toBeUndefined()
+  })
+
+  it('drops integrity when scriptInput.src overrides the source', () => {
+    const scriptInput = setup({ webKey: 'nwk.test', scriptInput: { src: `https://static.usenotra.com/${NOTRA_PINNED_BUILDS.plus.file}` } })
     expect(scriptInput.integrity).toBeUndefined()
     expect(scriptInput.crossorigin).toBeUndefined()
   })
