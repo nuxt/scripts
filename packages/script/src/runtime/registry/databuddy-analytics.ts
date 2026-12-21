@@ -28,9 +28,7 @@ export interface DatabuddyAnalyticsApi {
   setGlobalProperties: (properties: Record<string, any>) => void
 
   /**
-   * Track a custom event alias (compatibility helper present on the global)
-   * @param eventName Name of the event
-   * @param properties Optional event properties
+   * @deprecated Removed from the current tracker. Use `track`.
    */
   trackCustomEvent: (eventName: string, properties?: Record<string, any>) => void
 
@@ -52,72 +50,84 @@ declare global {
   }
 }
 
+const ARRAY_OPTIONS = {
+  skipPaths: 'skipPatterns',
+  maskPaths: 'maskPatterns',
+  stripParams: 'stripParams',
+  linkDomains: 'linkDomains',
+} as const
+
+const FORWARDED_OPTIONS = [
+  'apiUrl',
+  'disabled',
+  'trackWebVitals',
+  'trackErrors',
+  'trackOutgoingLinks',
+  'trackInteractions',
+  'trackAttributes',
+  'trackHashChanges',
+  'trackNetwork',
+  'cleanUrl',
+  'anonymizeVisitorIds',
+  'ignoreBotDetection',
+  'usePixel',
+  'batchSize',
+  'batchTimeout',
+  'enableRetries',
+  'maxRetries',
+  'initialRetryDelay',
+  'samplingRate',
+  'sdk',
+  'sdkVersion',
+] as const
+
+/**
+ * The config the tracker reads, keyed by its own option names. Deprecated
+ * options are dropped, and `enableBatching: false` becomes a batch of one,
+ * as in Databuddy's own SDK.
+ */
+export function databuddyTrackerConfig(options: DatabuddyAnalyticsInput): Record<string, unknown> {
+  const config: Record<string, unknown> = { clientId: options.clientId }
+  for (const key of FORWARDED_OPTIONS) {
+    if (options[key] !== undefined)
+      config[key] = options[key]
+  }
+  for (const [key, trackerKey] of Object.entries(ARRAY_OPTIONS)) {
+    const value = options[key as keyof typeof ARRAY_OPTIONS]
+    if (value !== undefined)
+      config[trackerKey] = value
+  }
+  if (options.enableBatching === false) {
+    config.batchSize = 1
+    config.batchTimeout = 0
+  }
+  return config
+}
+
+function toDataAttributes(config: Record<string, unknown>) {
+  // Explicit `false` must reach the tag: `trackInteractions` defaults to on.
+  return Object.fromEntries(Object.entries(config).map(([key, value]) => [
+    `data-${key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`)}`,
+    typeof value === 'object' ? JSON.stringify(value) : String(value),
+  ]))
+}
+
 export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_options?: DatabuddyAnalyticsInput) {
   return useRegistryScript<T, typeof DatabuddyAnalyticsOptions>('databuddyAnalytics', (options) => {
     return {
       scriptInput: {
-        // Default CDN script, can be overridden via scriptUrl
-        'src': options?.scriptUrl || 'https://cdn.databuddy.cc/databuddy.js',
-        'data-client-id': options.clientId,
-        // Advanced
-        'data-api-url': options?.apiUrl,
-        'data-disabled': options?.disabled,
-        // Core
-        'data-track-screen-views': options?.trackScreenViews,
-        'data-track-performance': options?.trackPerformance,
-        'data-track-sessions': options?.trackSessions,
-        // Optional
-        'data-track-web-vitals': options?.trackWebVitals,
-        'data-track-errors': options?.trackErrors,
-        'data-track-outgoing-links': options?.trackOutgoingLinks,
-        'data-track-scroll-depth': options?.trackScrollDepth,
-        'data-track-engagement': options?.trackEngagement,
-        'data-track-interactions': options?.trackInteractions,
-        'data-track-attributes': options?.trackAttributes,
-        'data-track-hash-changes': options?.trackHashChanges,
-        'data-track-exit-intent': options?.trackExitIntent,
-        'data-track-bounce-rate': options?.trackBounceRate,
-        // Performance tuning
-        'data-enable-batching': options?.enableBatching,
-        'data-batch-size': options?.batchSize,
-        'data-batch-timeout': options?.batchTimeout,
-        'data-enable-retries': options?.enableRetries,
-        'data-max-retries': options?.maxRetries,
-        'data-initial-retry-delay': options?.initialRetryDelay,
-        'data-sampling-rate': options?.samplingRate,
-        // SDK meta
-        'data-sdk': options?.sdk,
-        'data-sdk-version': options?.sdkVersion,
-        // Observability & logging
-        'data-enable-observability': options?.enableObservability,
-        'data-observability-service': options?.observabilityService,
-        'data-observability-environment': options?.observabilityEnvironment,
-        'data-observability-version': options?.observabilityVersion,
-        'data-enable-logging': options?.enableLogging,
-        'data-enable-tracing': options?.enableTracing,
-        'data-enable-error-tracking': options?.enableErrorTracking,
+        src: options?.scriptUrl || 'https://cdn.databuddy.cc/databuddy.js',
+        ...toDataAttributes(databuddyTrackerConfig(options)),
       },
       schema: import.meta.dev ? DatabuddyAnalyticsOptions : undefined,
-      // The SDK finds config by searching for a <script> with src containing
-      // "/databuddy.js". When first-party bundling rewrites the src to
-      // /_scripts/<hash>.js, the lookup fails. Set window.databuddyConfig
-      // so the SDK picks up the config regardless of script src.
+      // The tracker reads its tag through document.currentScript, and falls
+      // back to a script whose src contains "/databuddy.js". A bundled copy
+      // served from /_scripts/<hash>.js can miss that fallback, so the same
+      // config is also set on window.databuddyConfig.
       clientInit: import.meta.server
         ? undefined
         : () => {
-            const cfg: Record<string, unknown> = { clientId: options.clientId }
-            if (options?.apiUrl)
-              cfg.apiUrl = options.apiUrl
-            if (options?.disabled)
-              cfg.disabled = options.disabled
-            // Copy explicit `false` too: these default to enabled in the SDK, so a dropped opt-out turns tracking back on.
-            if (options?.trackScreenViews !== undefined)
-              cfg.trackScreenViews = options.trackScreenViews
-            if (options?.trackPerformance !== undefined)
-              cfg.trackPerformance = options.trackPerformance
-            if (options?.trackSessions !== undefined)
-              cfg.trackSessions = options.trackSessions
-            ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...cfg }
+            ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...databuddyTrackerConfig(options) }
           },
       scriptOptions: {
         use() {

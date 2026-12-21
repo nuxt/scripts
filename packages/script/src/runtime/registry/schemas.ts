@@ -139,7 +139,9 @@ export const CrispOptions = object({
 })
 
 /**
- * @see https://www.databuddy.cc/docs/sdk
+ * Options read by the Databuddy browser tracker. Each one is rendered as a
+ * `data-*` attribute on the script tag.
+ * @see https://www.databuddy.cc/docs/sdk/vanilla-js
  */
 export const DatabuddyAnalyticsOptions = object({
   /**
@@ -148,12 +150,12 @@ export const DatabuddyAnalyticsOptions = object({
   clientId: string(),
 
   /**
-   * Custom script URL for the Databuddy SDK.
+   * Custom script URL for the Databuddy tracker.
    * @default 'https://cdn.databuddy.cc/databuddy.js'
    */
   scriptUrl: optional(string()),
   /**
-   * Custom API URL for sending analytics data.
+   * Event ingestion endpoint.
    * @default 'https://basket.databuddy.cc'
    */
   apiUrl: optional(string()),
@@ -163,129 +165,178 @@ export const DatabuddyAnalyticsOptions = object({
   disabled: optional(boolean()),
 
   /**
-   * Track screen/page views automatically.
-   * @default true
-   * @see https://www.databuddy.cc/docs/sdk#track-screen-views
-   */
-  trackScreenViews: optional(boolean()),
-  /**
-   * Track page performance metrics.
-   * @default true
-   * @see https://www.databuddy.cc/docs/sdk#track-performance
-   */
-  trackPerformance: optional(boolean()),
-  /**
-   * Track user sessions.
-   * @default true
-   * @see https://www.databuddy.cc/docs/sdk#track-sessions
-   */
-  trackSessions: optional(boolean()),
-
-  /**
-   * Track Web Vitals (LCP, FID, CLS, etc.).
+   * Track Core Web Vitals (LCP, FCP, TTFB, CLS and INP).
+   * @default false
    */
   trackWebVitals: optional(boolean()),
   /**
-   * Track JavaScript errors.
+   * Track uncaught errors and unhandled promise rejections.
+   * @default false
    */
   trackErrors: optional(boolean()),
   /**
-   * Track outgoing link clicks.
+   * Track clicks on links to other websites.
+   * @default false
    */
   trackOutgoingLinks: optional(boolean()),
   /**
-   * Track scroll depth.
-   */
-  trackScrollDepth: optional(boolean()),
-  /**
-   * Track user engagement time.
-   */
-  trackEngagement: optional(boolean()),
-  /**
-   * Track user interactions (clicks, form submissions, etc.).
+   * Track engagement: time on page, scroll depth and interaction counts.
+   * @default true
    */
   trackInteractions: optional(boolean()),
   /**
-   * Track element attributes for detailed interaction context.
+   * Track clicks on elements with a `data-track` attribute.
+   * @default false
    */
   trackAttributes: optional(boolean()),
   /**
-   * Track hash changes in the URL.
+   * Count hash changes as page views.
+   * @default false
    */
   trackHashChanges: optional(boolean()),
   /**
-   * Track exit intent behavior.
+   * Track request timings.
+   * @default false
    */
-  trackExitIntent: optional(boolean()),
-  /**
-   * Track bounce rate metrics.
-   */
-  trackBounceRate: optional(boolean()),
+  trackNetwork: optional(boolean()),
 
   /**
-   * Enable event batching for better performance.
+   * Glob patterns for paths that are never tracked, e.g. `['/admin/**']`.
+   */
+  skipPaths: optional(array(string())),
+  /**
+   * Glob patterns for paths recorded with their dynamic segments masked, e.g. `['/users/*']`.
+   */
+  maskPaths: optional(array(string())),
+  /**
+   * Query parameters removed from attribution and every event.
+   */
+  stripParams: optional(array(string())),
+  /**
+   * Domains you control that receive the visitor and session IDs on links and forms,
+   * so a visit across them counts as one session.
+   */
+  linkDomains: optional(array(string())),
+  /**
+   * Remove adopted cross-domain IDs from the address bar.
+   * @default true
+   */
+  cleanUrl: optional(boolean()),
+  /**
+   * Whether Databuddy anonymizes visitor IDs before storage.
+   * @default true
+   */
+  anonymizeVisitorIds: optional(union([boolean(), literal('auto')])),
+  /**
+   * Track visitors that look like bots.
+   * @default false
+   */
+  ignoreBotDetection: optional(boolean()),
+  /**
+   * Send events with an image request instead of `fetch`.
+   * @default false
+   */
+  usePixel: optional(boolean()),
+
+  /**
+   * Group events into fewer requests. `false` sends each event as it happens.
+   * @default true
    */
   enableBatching: optional(boolean()),
   /**
    * Maximum number of events per batch.
+   * @default 10
    */
   batchSize: optional(number()),
   /**
    * Timeout (in ms) before flushing a batch.
+   * @default 5000
    */
   batchTimeout: optional(number()),
   /**
-   * Enable automatic retries for failed requests.
+   * Retry failed requests.
+   * @default true
    */
   enableRetries: optional(boolean()),
   /**
    * Maximum number of retry attempts.
+   * @default 3
    */
   maxRetries: optional(number()),
   /**
    * Initial delay (in ms) before the first retry.
+   * @default 500
    */
   initialRetryDelay: optional(number()),
   /**
-   * Sampling rate (0 to 1). Set to `0.5` to track ~50% of sessions.
+   * Fraction of sessions to track, from 0 to 1. Custom events and outgoing links bypass sampling.
+   * @default 1
    */
-  samplingRate: optional(number()),
+  samplingRate: optional(pipe(number(), minValue(0), maxValue(1))),
 
   /**
-   * Custom SDK identifier.
+   * Custom SDK identifier, only for custom tracker builds.
    */
   sdk: optional(string()),
   /**
-   * Custom SDK version string.
+   * Custom SDK version string, only for custom tracker builds.
    */
   sdkVersion: optional(string()),
 
   /**
-   * Enable observability/monitoring features.
+   * @deprecated The tracker always records page views and no longer reads this option.
+   */
+  trackScreenViews: optional(boolean()),
+  /**
+   * @deprecated The tracker no longer reads this option. Use `trackWebVitals`.
+   */
+  trackPerformance: optional(boolean()),
+  /**
+   * @deprecated The tracker always records sessions and no longer reads this option.
+   */
+  trackSessions: optional(boolean()),
+  /**
+   * @deprecated Scroll depth is part of `trackInteractions`.
+   */
+  trackScrollDepth: optional(boolean()),
+  /**
+   * @deprecated Engagement time is part of `trackInteractions`.
+   */
+  trackEngagement: optional(boolean()),
+  /**
+   * @deprecated The tracker no longer reads this option.
+   */
+  trackExitIntent: optional(boolean()),
+  /**
+   * @deprecated The tracker no longer reads this option.
+   */
+  trackBounceRate: optional(boolean()),
+  /**
+   * @deprecated The tracker no longer reads this option.
    */
   enableObservability: optional(boolean()),
   /**
-   * The service name for observability reporting.
+   * @deprecated The tracker no longer reads this option.
    */
   observabilityService: optional(string()),
   /**
-   * The environment name for observability (e.g., `'production'`, `'staging'`).
+   * @deprecated The tracker no longer reads this option.
    */
   observabilityEnvironment: optional(string()),
   /**
-   * The version string for observability reporting.
+   * @deprecated The tracker no longer reads this option.
    */
   observabilityVersion: optional(string()),
   /**
-   * Enable console logging for debugging.
+   * @deprecated The tracker no longer reads this option.
    */
   enableLogging: optional(boolean()),
   /**
-   * Enable request tracing.
+   * @deprecated The tracker no longer reads this option.
    */
   enableTracing: optional(boolean()),
   /**
-   * Enable error tracking via observability.
+   * @deprecated The tracker no longer reads this option. Use `trackErrors`.
    */
   enableErrorTracking: optional(boolean()),
 })
