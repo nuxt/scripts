@@ -97,6 +97,10 @@ export function databuddyTrackerConfig(options: DatabuddyAnalyticsInput): Record
     if (value !== undefined)
       config[trackerKey] = value
   }
+  // The pixel transport resolves `/px.jpg` against apiUrl, which throws for
+  // the relative first-party proxy path, so fetch stays the transport there.
+  if (config.usePixel && typeof config.apiUrl === 'string' && !/^https?:\/\//.test(config.apiUrl))
+    delete config.usePixel
   if (options.enableBatching === false) {
     config.batchSize = 1
     config.batchTimeout = 0
@@ -127,7 +131,12 @@ export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_op
       clientInit: import.meta.server
         ? undefined
         : () => {
-            ;(window as any).databuddyConfig = { ...(window as any).databuddyConfig, ...databuddyTrackerConfig(options) }
+            const existing = (window as any).databuddyConfig
+            const config = { ...existing, ...databuddyTrackerConfig(options) }
+            // A caller that disabled tracking in beforeInit keeps that decision.
+            if (existing?.disabled === true)
+              config.disabled = true
+            ;(window as any).databuddyConfig = config
           },
       scriptOptions: {
         use() {

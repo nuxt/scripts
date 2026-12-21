@@ -76,4 +76,26 @@ describe('databuddy analytics', () => {
       enableBatching: false,
     })).toEqual({ clientId: 'demo-client', batchSize: 1, batchTimeout: 0 })
   })
+
+  it('keeps a caller disable from beforeInit over a static disabled false', () => {
+    useScriptDatabuddyAnalytics({
+      clientId: 'demo-client',
+      disabled: false,
+      scriptOptions: {
+        beforeInit: () => {
+          (window as any).databuddyConfig = { disabled: true }
+        },
+      },
+    })
+    const options = vi.mocked(useScript).mock.calls.at(-1)?.[1] as any
+    options.beforeInit()
+    expect((window as any).databuddyConfig).toEqual({ disabled: true, clientId: 'demo-client' })
+  })
+
+  it('drops usePixel behind a relative proxy apiUrl and keeps it for an absolute one', () => {
+    expect(databuddyTrackerConfig({ clientId: 'c', apiUrl: '/_proxy/basket.databuddy.cc', usePixel: true }))
+      .toEqual({ clientId: 'c', apiUrl: '/_proxy/basket.databuddy.cc' })
+    expect(databuddyTrackerConfig({ clientId: 'c', apiUrl: 'https://basket.databuddy.cc', usePixel: true }))
+      .toEqual({ clientId: 'c', apiUrl: 'https://basket.databuddy.cc', usePixel: true })
+  })
 })

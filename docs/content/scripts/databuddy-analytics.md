@@ -18,7 +18,7 @@ links:
 
 ## What it records
 
-The tracker always records page views, sessions and engagement (time on page, scroll depth and interaction counts). Turn on the rest with options:
+The tracker always records page views, sessions, time on page and scroll depth. Interaction counts follow `trackInteractions`, which defaults to `true`. Turn on the rest with options:
 
 ```ts
 useScriptDatabuddyAnalytics({

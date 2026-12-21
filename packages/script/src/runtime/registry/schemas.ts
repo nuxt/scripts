@@ -180,7 +180,8 @@ export const DatabuddyAnalyticsOptions = object({
    */
   trackOutgoingLinks: optional(boolean()),
   /**
-   * Track engagement: time on page, scroll depth and interaction counts.
+   * Count visitor interactions such as clicks and form submissions. Time on
+   * page and scroll depth are recorded either way.
    * @default true
    */
   trackInteractions: optional(boolean()),
@@ -296,11 +297,11 @@ export const DatabuddyAnalyticsOptions = object({
    */
   trackSessions: optional(boolean()),
   /**
-   * @deprecated Scroll depth is part of `trackInteractions`.
+   * @deprecated The tracker always records scroll depth and no longer reads this option.
    */
   trackScrollDepth: optional(boolean()),
   /**
-   * @deprecated Engagement time is part of `trackInteractions`.
+   * @deprecated The tracker always records time on page and no longer reads this option.
    */
   trackEngagement: optional(boolean()),
   /**
