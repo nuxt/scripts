@@ -32,6 +32,7 @@ import type { MapLibreInput } from './registry/maplibre'
 import type { MatomoAnalyticsInput } from './registry/matomo-analytics'
 import type { MetaPixelInput } from './registry/meta-pixel'
 import type { MixpanelAnalyticsInput } from './registry/mixpanel-analytics'
+import type { NotraAnalyticsInput } from './registry/notra-analytics'
 import type { NpmInput } from './registry/npm'
 import type { PayPalInput } from './registry/paypal'
 import type { PlausibleAnalyticsInput } from './registry/plausible-analytics'
@@ -310,6 +311,7 @@ export interface ScriptRegistry {
   redditPixel?: RedditPixelInput
   segment?: SegmentInput
   statableAnalytics?: StatableAnalyticsInput
+  notraAnalytics?: NotraAnalyticsInput
   speedcurve?: SpeedCurveInput
   stripe?: StripeInput
   tawkTo?: TawkToInput
@@ -337,7 +339,7 @@ export type BuiltInRegistryScriptKey
     | 'plausibleAnalytics' | 'googleAdsense' | 'googleAnalytics' | 'googleMaps' | 'leaflet' | 'maplibre'
     | 'googleRecaptcha' | 'googleSignIn' | 'lemonSqueezy' | 'googleTagManager'
     | 'hotjar' | 'intercom' | 'linkedinInsight' | 'paypal' | 'posthog' | 'pulseAnalytics' | 'matomoAnalytics'
-    | 'mixpanelAnalytics' | 'rybbitAnalytics' | 'redditPixel' | 'segment' | 'statableAnalytics' | 'stripe' | 'tawkTo' | 'tiktokPixel'
+    | 'mixpanelAnalytics' | 'notraAnalytics' | 'rybbitAnalytics' | 'redditPixel' | 'segment' | 'statableAnalytics' | 'stripe' | 'tawkTo' | 'tiktokPixel'
     | 'xEmbed' | 'xPixel' | 'snapchatPixel' | 'speedcurve' | 'youtubePlayer' | 'vercelAnalytics'
     | 'vimeoPlayer' | 'umamiAnalytics' | 'usercentrics' | 'gravatar' | 'npm'
 
