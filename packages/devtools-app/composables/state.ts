@@ -93,7 +93,7 @@ export async function initRegistry() {
 }
 
 const WORD_SEPARATOR_RE = /([\s_-])+/g
-const SPACE_RE = / /g
+const CAMEL_BOUNDARY_RE = /([a-z0-9])([A-Z])/g
 const FUNC_PARAMS_RE = /\(([^)]*)\)/
 
 function titleToCamelCase(s: string) {
@@ -102,6 +102,17 @@ function titleToCamelCase(s: string) {
       return w.toLowerCase()
     return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
   }).join('')
+}
+
+/**
+ * Docs URL for a registry script. Derived from the registry key, not the
+ * label: a label is display text (`measuremy.site`, `Ahrefs Web Analytics`)
+ * and does not always match the docs page slug.
+ */
+export function registryDocsUrl(registryKey: string | undefined) {
+  if (!registryKey)
+    return undefined
+  return `https://scripts.nuxt.com/scripts/${registryKey.replace(CAMEL_BOUNDARY_RE, '$1-$2').toLowerCase()}`
 }
 
 export function syncScripts(_scripts: any[]) {
@@ -121,11 +132,10 @@ export function syncScripts(_scripts: any[]) {
   scripts.value = Object.fromEntries(
     Object.entries({ ..._scripts })
       .map(([key, script]: [string, any]) => {
-        script.registry = scriptRegistry.value.find(s => titleToCamelCase(s.label) === script.registryKey)
-        if (script.registry) {
-          const kebabCaseLabel = script.registry.label.toLowerCase().replace(SPACE_RE, '-')
-          script.docs = `https://scripts.nuxt.com/scripts/${kebabCaseLabel}`
-        }
+        script.registry = scriptRegistry.value.find(s => s.registryKey === script.registryKey)
+          || scriptRegistry.value.find(s => titleToCamelCase(s.label) === script.registryKey)
+        if (script.registry)
+          script.docs = registryDocsUrl(script.registryKey)
         const loadingAt = script.events?.find((e: any) => e.status === 'loading')?.at || 0
         const loadedAt = script.events?.find((e: any) => e.status === 'loaded')?.at || 0
         if (loadingAt && loadedAt)
