@@ -222,37 +222,37 @@ For triggers, proxying, and other script options, see [Registry Scripts](/docs/g
 
 ## Example
 
-Loading the YouTube Player SDK and interacting with it programmatically.
+`onLoaded` runs when the iframe API is available. Enable Play only after the player fires [`onReady`](https://developers.google.com/youtube/iframe_api_reference#onReady).
 
 ```vue
 <script setup lang="ts">
-const video = ref()
+const video = useTemplateRef('video')
 const { onLoaded } = useScriptYouTubePlayer({})
+const ready = ref(false)
+let player: YT.Player | undefined
 
-const player = ref(null)
-onLoaded(async ({ YT }) => {
-  // we need to wait for the internal YouTube APIs to be ready
-  const YouTube = await YT
-  await new Promise<void>((resolve) => {
-    if (typeof YouTube.Player === 'undefined')
-      YouTube.ready(resolve)
-    else
-      resolve()
-  })
-  // load the API
-  player.value = new YouTube.Player(video.value, {
-    videoId: 'd_IFKP1Ofq0'
+onMounted(() => {
+  onLoaded(() => {
+    if (!video.value)
+      return
+    player = new YT.Player(video.value, {
+      videoId: 'd_IFKP1Ofq0',
+      events: {
+        onReady() {
+          ready.value = true
+        },
+      },
+    })
   })
 })
-function play() {
-  player.value?.playVideo()
-}
+
+onBeforeUnmount(() => player?.destroy())
 </script>
 
 <template>
   <div>
     <div ref="video" />
-    <button @click="play">
+    <button :disabled="!ready" @click="player?.playVideo()">
       Play
     </button>
   </div>
