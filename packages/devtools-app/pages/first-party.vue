@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
 import { firstPartyData } from '~/composables/state'
+import { resolveLogo } from '~/utils/logo'
 
 const privacyFlags = ['ip', 'userAgent', 'language', 'screen', 'timezone', 'hardware'] as const
 const privacyFlagLabels: Record<string, string> = {
@@ -150,7 +151,7 @@ function mechanismLabel(m: string) {
                   <div
                     v-if="s.logo"
                     class="w-5 h-5 flex items-center justify-center [&>svg]:max-w-5 [&>svg]:max-h-5"
-                    v-html="s.logo"
+                    v-html="resolveLogo(s.logo)"
                   />
                   <UIcon v-else name="i-carbon-script" class="text-sm text-(--color-text-subtle)" />
                 </div>

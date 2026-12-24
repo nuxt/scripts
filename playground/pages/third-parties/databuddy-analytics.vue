@@ -8,17 +8,11 @@ useHead({
 // Databuddy Analytics with comprehensive tracking configuration
 const { proxy, status } = useScriptDatabuddyAnalytics({
   clientId: 'demo-client-123',
-  // Core tracking features
-  trackScreenViews: true,
-  trackPerformance: true,
-  trackSessions: true,
-  // Optional tracking features
+  // Page views, sessions and engagement are always on
   trackWebVitals: true,
   trackErrors: true,
   trackOutgoingLinks: true,
-  trackScrollDepth: true,
-  trackEngagement: true,
-  trackInteractions: true,
+  skipPaths: ['/admin/**'],
   // Performance optimizations
   enableBatching: true,
   batchSize: 10,
@@ -273,16 +267,11 @@ function clearSession() {
           </h3>
           <pre class="bg-gray-100 dark:bg-gray-800 p-3 rounded text-xs overflow-x-auto"><code>const { proxy, status } = useScriptDatabuddyAnalytics({
   clientId: 'your-client-id',
-  // Core tracking
-  trackScreenViews: true,
-  trackPerformance: true,
-  trackSessions: true,
-  // Optional features
+  // Page views, sessions and engagement are always on
   trackWebVitals: true,
   trackErrors: true,
   trackOutgoingLinks: true,
-  trackScrollDepth: true,
-  trackEngagement: true,
+  skipPaths: ['/admin/**'],
   // Performance
   enableBatching: true,
   batchSize: 10,
