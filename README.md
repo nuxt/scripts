@@ -44,7 +44,7 @@ See the [installation guide](https://scripts.nuxt.com/docs/getting-started/insta
 In your Nuxt project, run:
 
 ```bash
-npx nuxt@latest module add @nuxt/scripts@beta
+npx nuxt@latest module add @nuxt/scripts
 ```
 
 > [!TIP]
