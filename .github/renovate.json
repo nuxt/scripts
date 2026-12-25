@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>nuxt/renovate-config-nuxt"
+  ],
+  "packageRules": [
+    {
+      "description": "Keep the versions that users have. The shared config raises every minimum.",
+      "matchDepTypes": ["peerDependencies"],
+      "rangeStrategy": "widen"
+    }
   ]
 }
