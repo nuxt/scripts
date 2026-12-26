@@ -35,26 +35,26 @@ allowBuilds:
 catalog:
   '@antfu/eslint-config': ^9.5.1
   '@googlemaps/markerclusterer': ^2.6.2
-  '@nuxt/devtools-kit': ^4.3.0
+  '@nuxt/devtools-kit': ^4.4.0
   '@nuxt/fonts': ^1.2.2
   '@nuxt/kit': ^4.7.1
   '@nuxt/module-builder': 2.0.0-alpha.2
-  '@nuxt/test-utils': ^4.4.0
-  '@nuxt/ui': ^4.13.1
+  '@nuxt/test-utils': ^4.5.0
+  '@nuxt/ui': ^4.13.3
   '@nuxtjs/partytown': ^2.0.0
-  '@oxc-project/types': ^0.162.0
-  '@paypal/paypal-js': ^11.3.0
-  '@shikijs/langs': ^4.6.1
-  '@shikijs/themes': ^4.6.1
+  '@oxc-project/types': ^0.164.0
+  '@paypal/paypal-js': ^11.3.1
+  '@shikijs/langs': ^4.8.2
+  '@shikijs/themes': ^4.8.2
   '@speedcurve/lux': ^4.5.2
   '@types/geojson': ^7946.0.16
   '@types/google.maps': ^3.67.1
   '@types/jest-image-snapshot': ^6.4.2
   '@types/leaflet': ^1.9.23
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/semver': ^7.8.0
   '@types/youtube': ^0.3.0
-  '@typescript/native': npm:typescript@7.0.2
+  '@typescript/native': npm:typescript@7.1.2
   '@unhead/vue': ^3.5.5
   '@vimeo/player': ^2.30.4
   '@vue/test-utils': ^2.6.0
@@ -63,40 +63,40 @@ catalog:
   bumpp: ^12.3.0
   consola: ^3.4.2
   defu: ^6.1.7
-  eslint: ^10.16.0
+  eslint: ^10.17.0
   eslint-plugin-harlanzw: ^0.24.0
-  h3: ^2.0.8
-  h3-next: npm:h3@^2.0.8
-  happy-dom: ^21.0.0
+  h3: ^2.1.2
+  h3-next: npm:h3@^2.1.2
+  happy-dom: ^21.0.4
   jest-image-snapshot: ^6.5.2
-  lru-cache: ^11.6.0
-  magic-string: ^1.4.5
-  magicast: ^0.5.5
-  maplibre-gl: ^6.21.0
+  lru-cache: ^11.6.6
+  magic-string: ^1.5.3
+  magicast: ^0.6.0
+  maplibre-gl: ^6.23.1
   miniflare: ^4.20260730.0
   nuxt: ^4.7.1
   ofetch: ^1.5.1
   ohash: ^2.0.12
   oxc-walker: ^1.1.1
   pathe: ^2.0.3
-  playwright-core: ^1.65.2
-  posthog-js: ^1.458.3
-  rollup: ^4.70.2
+  playwright-core: ^1.66.1
+  posthog-js: ^1.467.13
+  rollup: ^4.71.1
   semver: ^7.8.6
-  shiki: ^4.6.1
+  shiki: ^4.8.2
   sirv: ^3.0.2
   std-env: ^4.3.0
-  tsdown: ^0.23.9
+  tsdown: ^0.23.12
   typescript: npm:@typescript/typescript6@6.0.2
   ufo: ^1.6.4
   ultrahtml: ^1.7.0
   unbuild: ^3.6.1
   unhead: ^3.5.5
-  unimport: ^7.0.3
-  unplugin: ^3.7.0
+  unimport: ^7.2.2
+  unplugin: ^3.8.0
   unstorage: ^1.17.6
   valibot: ^1.6.0
-  vite: ^8.4.2
+  vite: ^8.4.6
   vitest: ^5.1.2
-  vue: ^3.5.47
-  vue-tsc: ^3.4.1
+  vue: ^3.5.48
+  vue-tsc: ^3.4.4
