@@ -22,7 +22,7 @@ export default defineNuxtConfig({
   scripts: {
     registry: {
       fathomAnalytics: {
-        site: 'YOUR_TOKEN_ID'
+        site: 'YOUR_SITE_ID'
       }
     }
   }
@@ -57,8 +57,8 @@ export default defineNuxtConfig({
       scripts: {
         fathomAnalytics: {
           // .env
-          // NUXT_PUBLIC_SCRIPTS_FATHOM_ANALYTICS_SITE=<your-token>
-          token: '',
+          // NUXT_PUBLIC_SCRIPTS_FATHOM_ANALYTICS_SITE=<your-site-id>
+          site: '',
         },
       },
     },
