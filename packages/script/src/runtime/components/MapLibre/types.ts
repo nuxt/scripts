@@ -324,7 +324,8 @@ export interface ScriptMapLibreAttributionControlProps {
   position?: MapLibre.ControlPosition
   /**
    * Options passed to `new maplibregl.AttributionControl()`.
-   * Source attribution from the style and tiles always shows. `customAttribution` only adds text.
+   * Set `customAttribution` to replace the custom credits inherited from the map.
+   * Credits from style and tile sources stay visible.
    */
   options?: MapLibre.AttributionControlOptions
 }
