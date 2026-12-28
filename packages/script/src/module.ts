@@ -37,7 +37,6 @@ import type {
   ResolvedProxyAutoInject,
 } from './runtime/types'
 import { existsSync, readFileSync } from 'node:fs'
-import { findPackageJSON } from 'node:module'
 import { relative, resolve } from 'node:path'
 import {
   addBuildPlugin,
@@ -58,6 +57,7 @@ import { installNuxtModule } from './kit.ts'
 import { logger } from './logger.ts'
 import { setupNitroRuntimeCompatibility } from './nitro-compatibility.ts'
 import { extractRequiredFields, normalizeRegistryConfig } from './normalize.ts'
+import { findPackageJson } from './package-json.ts'
 import { NuxtScriptsCheckScripts } from './plugins/check-scripts.ts'
 import { generateInterceptPluginContents } from './plugins/intercept.ts'
 import { NuxtScriptBundleTransformer } from './plugins/transform.ts'
@@ -99,7 +99,7 @@ const UNHEAD_VERSION_RANGE = '^3.5.3'
 function readInstalledPackageVersion(name: string): string | undefined {
   let packagePath: string | undefined
   try {
-    packagePath = findPackageJSON(name, import.meta.url)
+    packagePath = findPackageJson(name, import.meta.url)
   }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND')
