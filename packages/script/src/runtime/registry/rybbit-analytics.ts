@@ -22,8 +22,15 @@ export interface RybbitAnalyticsApi {
   /**
    * Sets a custom user ID for tracking logged-in users
    * @param userId The user ID to set (will be stored in localStorage)
+   * @param traits Optional user metadata like email, username, or any custom fields (stored in Rybbit)
    */
-  identify: (userId: string) => void
+  identify: (userId: string, traits?: Record<string, any>) => void
+
+  /**
+   * Sets traits
+   * @param traits
+   */
+  setTraits: (traits?: Record<string, any>) => void
 
   /**
    * Clears the stored user ID
@@ -124,7 +131,8 @@ export function useScriptRybbitAnalytics<T extends RybbitAnalyticsApi>(_options?
           return {
             pageview: () => callOrQueue('pageview'),
             event: (name: string, properties?: Record<string, any>) => callOrQueue('event', name, properties),
-            identify: (userId: string) => callOrQueue('identify', userId),
+            identify: (userId: string, traits?: Record<string, any>) => callOrQueue('identify', userId, traits),
+            setTraits: (traits?: Record<string, any>) => callOrQueue('setTraits', traits),
             clearUserId: () => callOrQueue('clearUserId'),
             getUserId: () => window.rybbit?.getUserId?.() ?? null,
           } as RybbitAnalyticsApi
