@@ -1407,3 +1407,34 @@ export const StatableAnalyticsOptions = object({
    */
   props: optional(record(string(), string())),
 })
+
+export const NotraAnalyticsOptions = object({
+  /**
+   * Public web key of your Notra project, from Analytics, Install, Script tag.
+   * It is not a secret: it only records page views on the project's tracked domains.
+   * @see https://www.usenotra.com/docs/analytics/install/script-tag
+   */
+  webKey: pipe(string(), regex(/^nwk\..+$/)),
+  /**
+   * Beacon endpoint, rendered as `data-api`.
+   * @default 'https://ingest.usenotra.com/api/collect'
+   */
+  apiUrl: optional(string()),
+  /**
+   * Count `#/route` hash changes as page views, for hash-routed apps.
+   * Rendered as `data-hash`.
+   * @default false
+   */
+  hash: optional(boolean()),
+  /**
+   * Load `notra.plus.js`, which also reports JavaScript errors.
+   * @default false
+   */
+  errors: optional(boolean()),
+  /**
+   * Load a different script URL instead of the pinned build. Nuxt Scripts
+   * drops the pinned `integrity` hash when you set this.
+   * @see https://www.usenotra.com/docs/analytics/install/script-tag#pinned-builds-and-subresource-integrity
+   */
+  scriptUrl: optional(string()),
+})

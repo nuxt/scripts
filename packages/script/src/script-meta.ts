@@ -56,6 +56,10 @@ export const scriptMeta = {
     urls: ['https://statable.com/js/3078194/s.js'],
     trackedData: ['page-views', 'events', 'conversions', 'scrolls'],
   },
+  notraAnalytics: {
+    urls: ['https://static.usenotra.com/notra.e3f3063df4fc.js'],
+    trackedData: ['page-views', 'performance-timings', 'scrolls', 'clicks'],
+  },
   databuddyAnalytics: {
     urls: ['https://cdn.databuddy.cc/databuddy.js'],
     trackedData: ['page-views', 'events'],

@@ -39,6 +39,7 @@ import {
   MatomoAnalyticsOptions,
   MetaPixelOptions,
   MixpanelAnalyticsOptions,
+  NotraAnalyticsOptions,
   NpmOptions,
   PostHogOptions,
   PulseAnalyticsOptions,
@@ -151,6 +152,10 @@ export const registryMeta: RegistryScriptMeta[] = [
   // visitor identity, so proxied beacons would collapse every visitor into
   // one. Same family as Fathom (#720) and Pulse.
   m('statableAnalytics', 'Statable Analytics', 'analytics', 'useScriptStatableAnalytics', { bundle: true }, null),
+  // No bundle and no proxy: Notra hashes the connecting IP and user agent with
+  // a daily salt to count visitors, so proxied beacons would merge everyone into
+  // one visitor, and the composable pins an immutable build with SRI.
+  m('notraAnalytics', 'Notra Analytics', 'analytics', 'useScriptNotraAnalytics', {}, null),
   // ad
   m('bingUet', 'Bing UET', 'ad', 'useScriptBingUet', { bundle: true, partytown: true }, null),
   m('metaPixel', 'Meta Pixel', 'ad', 'useScriptMetaPixel', { bundle: true, proxy: true, partytown: true }, PRIVACY_FULL),
@@ -502,6 +507,12 @@ export async function registry(resolve?: (path: string) => Promise<string>): Pro
           return `${host}/js/${options.siteId}/s.js`
         },
       },
+    }),
+    def('notraAnalytics', {
+      schema: NotraAnalyticsOptions,
+      label: 'Notra Analytics',
+      category: 'analytics',
+      envDefaults: { webKey: '' },
     }),
     // ad
     def('bingUet', {
