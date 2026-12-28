@@ -59,7 +59,7 @@
   },
   "peerDependencies": {
     "@googlemaps/markerclusterer": "^2.6.2",
-    "@paypal/paypal-js": "^11.2.1",
+    "@paypal/paypal-js": "^12.0.0",
     "@speedcurve/lux": "^4.5.2",
     "@stripe/stripe-js": "^10.0.0",
     "@types/geojson": "^7946.0.16",
