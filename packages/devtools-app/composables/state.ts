@@ -4,6 +4,7 @@ import { hasProtocol, withBase } from 'ufo'
 import { computed, reactive, ref } from 'vue'
 import { fetchScript } from '~/utils/fetch'
 import { msToHumanReadable } from '~/utils/formatting'
+import { resolveLogo } from '~/utils/logo'
 
 export const refreshTime = ref(Date.now())
 
@@ -212,10 +213,7 @@ export function setActiveTab(scriptSrc: string, tab: string) {
 
 // Script logo helper
 export function scriptLogo(script: any) {
-  const logo = script.registry?.logo
-  if (!logo)
-    return null
-  return typeof logo === 'object' ? (logo.dark || logo.light) : logo
+  return resolveLogo(script.registry?.logo)
 }
 
 // Interface formatting

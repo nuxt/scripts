@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useHead } from '#imports'
+import { useColorMode, useHead } from '#imports'
 import { registry } from '../../packages/script/src/registry'
 
 useHead({
@@ -298,6 +298,14 @@ const benchmark = [
     path: '/third-parties/snapchat/default',
   },
 ]
+
+const colorMode = useColorMode()
+
+function logoFor(logo: string | { light: string, dark: string }) {
+  if (typeof logo !== 'object')
+    return logo
+  return colorMode.value === 'dark' ? logo.dark : logo.light
+}
 </script>
 
 <template>
@@ -327,8 +335,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:analytics" class="text-gray-400" />
@@ -354,8 +362,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:pixel" class="text-gray-400" />
@@ -381,8 +389,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:chart-line" class="text-gray-400" />
@@ -408,8 +416,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:chat" class="text-gray-400" />
@@ -435,8 +443,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:wallet" class="text-gray-400" />
@@ -462,8 +470,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:video" class="text-gray-400" />
@@ -489,8 +497,8 @@ const benchmark = [
             class="flex items-center gap-3 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
           >
             <div v-if="s.logo" class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
-              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="typeof s.logo === 'object' ? s.logo.dark || s.logo.light || s.logo : s.logo" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
-              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="typeof s.logo === 'object' ? (s.logo.dark || s.logo.light || s.logo) : s.logo" />
+              <img v-if="s.logo?.startsWith && s.logo.startsWith('http')" :src="logoFor(s.logo)" :alt="s.name" class="w-8 h-8 object-contain flex-shrink-0">
+              <div v-else-if="s.logo" class="w-8 h-8 flex-shrink-0 flex items-center justify-center" v-html="logoFor(s.logo)" />
             </div>
             <div v-else class="flex-shrink-0 w-8 h-8 flex items-center justify-center">
               <Icon name="carbon:logo-npm" class="text-gray-400" />

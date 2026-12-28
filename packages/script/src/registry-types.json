@@ -240,12 +240,12 @@
       {
         "name": "DatabuddyAnalyticsOptions",
         "kind": "const",
-        "code": "export const DatabuddyAnalyticsOptions = object({\n  /**\n   * Your Databuddy client ID.\n   */\n  clientId: string(),\n\n  /**\n   * Custom script URL for the Databuddy SDK.\n   * @default 'https://cdn.databuddy.cc/databuddy.js'\n   */\n  scriptUrl: optional(string()),\n  /**\n   * Custom API URL for sending analytics data.\n   * @default 'https://basket.databuddy.cc'\n   */\n  apiUrl: optional(string()),\n  /**\n   * Disable all tracking when set to `true`.\n   */\n  disabled: optional(boolean()),\n\n  /**\n   * Track screen/page views automatically.\n   * @default true\n   * @see https://www.databuddy.cc/docs/sdk#track-screen-views\n   */\n  trackScreenViews: optional(boolean()),\n  /**\n   * Track page performance metrics.\n   * @default true\n   * @see https://www.databuddy.cc/docs/sdk#track-performance\n   */\n  trackPerformance: optional(boolean()),\n  /**\n   * Track user sessions.\n   * @default true\n   * @see https://www.databuddy.cc/docs/sdk#track-sessions\n   */\n  trackSessions: optional(boolean()),\n\n  /**\n   * Track Web Vitals (LCP, FID, CLS, etc.).\n   */\n  trackWebVitals: optional(boolean()),\n  /**\n   * Track JavaScript errors.\n   */\n  trackErrors: optional(boolean()),\n  /**\n   * Track outgoing link clicks.\n   */\n  trackOutgoingLinks: optional(boolean()),\n  /**\n   * Track scroll depth.\n   */\n  trackScrollDepth: optional(boolean()),\n  /**\n   * Track user engagement time.\n   */\n  trackEngagement: optional(boolean()),\n  /**\n   * Track user interactions (clicks, form submissions, etc.).\n   */\n  trackInteractions: optional(boolean()),\n  /**\n   * Track element attributes for detailed interaction context.\n   */\n  trackAttributes: optional(boolean()),\n  /**\n   * Track hash changes in the URL.\n   */\n  trackHashChanges: optional(boolean()),\n  /**\n   * Track exit intent behavior.\n   */\n  trackExitIntent: optional(boolean()),\n  /**\n   * Track bounce rate metrics.\n   */\n  trackBounceRate: optional(boolean()),\n\n  /**\n   * Enable event batching for better performance.\n   */\n  enableBatching: optional(boolean()),\n  /**\n   * Maximum number of events per batch.\n   */\n  batchSize: optional(number()),\n  /**\n   * Timeout (in ms) before flushing a batch.\n   */\n  batchTimeout: optional(number()),\n  /**\n   * Enable automatic retries for failed requests.\n   */\n  enableRetries: optional(boolean()),\n  /**\n   * Maximum number of retry attempts.\n   */\n  maxRetries: optional(number()),\n  /**\n   * Initial delay (in ms) before the first retry.\n   */\n  initialRetryDelay: optional(number()),\n  /**\n   * Sampling rate (0 to 1). Set to `0.5` to track ~50% of sessions.\n   */\n  samplingRate: optional(number()),\n\n  /**\n   * Custom SDK identifier.\n   */\n  sdk: optional(string()),\n  /**\n   * Custom SDK version string.\n   */\n  sdkVersion: optional(string()),\n\n  /**\n   * Enable observability/monitoring features.\n   */\n  enableObservability: optional(boolean()),\n  /**\n   * The service name for observability reporting.\n   */\n  observabilityService: optional(string()),\n  /**\n   * The environment name for observability (e.g., `'production'`, `'staging'`).\n   */\n  observabilityEnvironment: optional(string()),\n  /**\n   * The version string for observability reporting.\n   */\n  observabilityVersion: optional(string()),\n  /**\n   * Enable console logging for debugging.\n   */\n  enableLogging: optional(boolean()),\n  /**\n   * Enable request tracing.\n   */\n  enableTracing: optional(boolean()),\n  /**\n   * Enable error tracking via observability.\n   */\n  enableErrorTracking: optional(boolean()),\n})"
+        "code": "export const DatabuddyAnalyticsOptions = object({\n  /**\n   * Your Databuddy client ID.\n   */\n  clientId: string(),\n\n  /**\n   * Custom script URL for the Databuddy tracker.\n   * @default 'https://cdn.databuddy.cc/databuddy.js'\n   */\n  scriptUrl: optional(string()),\n  /**\n   * Event ingestion endpoint.\n   * @default 'https://basket.databuddy.cc'\n   */\n  apiUrl: optional(string()),\n  /**\n   * Disable all tracking when set to `true`.\n   */\n  disabled: optional(boolean()),\n\n  /**\n   * Track Core Web Vitals (LCP, FCP, TTFB, CLS and INP).\n   * @default false\n   */\n  trackWebVitals: optional(boolean()),\n  /**\n   * Track uncaught errors and unhandled promise rejections.\n   * @default false\n   */\n  trackErrors: optional(boolean()),\n  /**\n   * Track clicks on links to other websites.\n   * @default false\n   */\n  trackOutgoingLinks: optional(boolean()),\n  /**\n   * Count visitor interactions such as clicks and form submissions. Time on\n   * page and scroll depth are recorded either way.\n   * @default true\n   */\n  trackInteractions: optional(boolean()),\n  /**\n   * Track clicks on elements with a `data-track` attribute.\n   * @default false\n   */\n  trackAttributes: optional(boolean()),\n  /**\n   * Count hash changes as page views.\n   * @default false\n   */\n  trackHashChanges: optional(boolean()),\n  /**\n   * Track request timings.\n   * @default false\n   */\n  trackNetwork: optional(boolean()),\n\n  /**\n   * Glob patterns for paths that are never tracked, e.g. `['/admin/**']`.\n   */\n  skipPaths: optional(array(string())),\n  /**\n   * Glob patterns for paths recorded with their dynamic segments masked, e.g. `['/users/*']`.\n   */\n  maskPaths: optional(array(string())),\n  /**\n   * Query parameters removed from attribution and every event.\n   */\n  stripParams: optional(array(string())),\n  /**\n   * Domains you control that receive the visitor and session IDs on links and forms,\n   * so a visit across them counts as one session.\n   */\n  linkDomains: optional(array(string())),\n  /**\n   * Remove adopted cross-domain IDs from the address bar.\n   * @default true\n   */\n  cleanUrl: optional(boolean()),\n  /**\n   * Whether Databuddy anonymizes visitor IDs before storage.\n   * @default true\n   */\n  anonymizeVisitorIds: optional(union([boolean(), literal('auto')])),\n  /**\n   * Track visitors that look like bots.\n   * @default false\n   */\n  ignoreBotDetection: optional(boolean()),\n  /**\n   * Send events with an image request instead of `fetch`.\n   * @default false\n   */\n  usePixel: optional(boolean()),\n\n  /**\n   * Group events into fewer requests. `false` sends each event as it happens.\n   * @default true\n   */\n  enableBatching: optional(boolean()),\n  /**\n   * Maximum number of events per batch.\n   * @default 10\n   */\n  batchSize: optional(number()),\n  /**\n   * Timeout (in ms) before flushing a batch.\n   * @default 5000\n   */\n  batchTimeout: optional(number()),\n  /**\n   * Retry failed requests.\n   * @default true\n   */\n  enableRetries: optional(boolean()),\n  /**\n   * Maximum number of retry attempts.\n   * @default 3\n   */\n  maxRetries: optional(number()),\n  /**\n   * Initial delay (in ms) before the first retry.\n   * @default 500\n   */\n  initialRetryDelay: optional(number()),\n  /**\n   * Fraction of sessions to track, from 0 to 1. Custom events and outgoing links bypass sampling.\n   * @default 1\n   */\n  samplingRate: optional(pipe(number(), minValue(0), maxValue(1))),\n\n  /**\n   * Custom SDK identifier, only for custom tracker builds.\n   */\n  sdk: optional(string()),\n  /**\n   * Custom SDK version string, only for custom tracker builds.\n   */\n  sdkVersion: optional(string()),\n\n  /**\n   * @deprecated The tracker always records page views and no longer reads this option.\n   */\n  trackScreenViews: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option. Use `trackWebVitals`.\n   */\n  trackPerformance: optional(boolean()),\n  /**\n   * @deprecated The tracker always records sessions and no longer reads this option.\n   */\n  trackSessions: optional(boolean()),\n  /**\n   * @deprecated The tracker always records scroll depth and no longer reads this option.\n   */\n  trackScrollDepth: optional(boolean()),\n  /**\n   * @deprecated The tracker always records time on page and no longer reads this option.\n   */\n  trackEngagement: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  trackExitIntent: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  trackBounceRate: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  enableObservability: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  observabilityService: optional(string()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  observabilityEnvironment: optional(string()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  observabilityVersion: optional(string()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  enableLogging: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option.\n   */\n  enableTracing: optional(boolean()),\n  /**\n   * @deprecated The tracker no longer reads this option. Use `trackErrors`.\n   */\n  enableErrorTracking: optional(boolean()),\n})"
       },
       {
         "name": "DatabuddyAnalyticsApi",
         "kind": "interface",
-        "code": "export interface DatabuddyAnalyticsApi {\n  /**\n   * Track a custom event.\n   * @param eventName Name of the event (use snake_case)\n   * @param properties Optional event properties\n   */\n  track: (eventName: string, properties?: Record<string, any>) => Promise<any> | any | void\n\n  /**\n   * Manually record a page / screen view. Useful for SPA route changes.\n   * @param path Optional path to record (defaults to current location)\n   * @param properties Optional additional properties for the screen view\n   */\n  screenView: (path?: string, properties?: Record<string, any>) => void\n\n  /**\n   * Set properties that will be attached to all future events (e.g. user_id).\n   * @param properties Key/value map of properties to attach globally\n   */\n  setGlobalProperties: (properties: Record<string, any>) => void\n\n  /**\n   * Track a custom event alias (compatibility helper present on the global)\n   * @param eventName Name of the event\n   * @param properties Optional event properties\n   */\n  trackCustomEvent: (eventName: string, properties?: Record<string, any>) => void\n\n  /**\n   * Clears session and anonymous identifiers (useful on logout).\n   */\n  clear: () => void\n\n  /**\n   * Force immediate sending of any queued/batched events.\n   */\n  flush: () => void\n}"
+        "code": "export interface DatabuddyAnalyticsApi {\n  /**\n   * Track a custom event.\n   * @param eventName Name of the event (use snake_case)\n   * @param properties Optional event properties\n   */\n  track: (eventName: string, properties?: Record<string, any>) => Promise<any> | any | void\n\n  /**\n   * Manually record a page / screen view. Useful for SPA route changes.\n   * @param path Optional path to record (defaults to current location)\n   * @param properties Optional additional properties for the screen view\n   */\n  screenView: (path?: string, properties?: Record<string, any>) => void\n\n  /**\n   * Set properties that will be attached to all future events (e.g. user_id).\n   * @param properties Key/value map of properties to attach globally\n   */\n  setGlobalProperties: (properties: Record<string, any>) => void\n\n  /**\n   * @deprecated Removed from the current tracker. Use `track`.\n   */\n  trackCustomEvent: (eventName: string, properties?: Record<string, any>) => void\n\n  /**\n   * Clears session and anonymous identifiers (useful on logout).\n   */\n  clear: () => void\n\n  /**\n   * Force immediate sending of any queued/batched events.\n   */\n  flush: () => void\n}"
       }
     ],
     "deskcrew": [
@@ -1736,14 +1736,14 @@
         "name": "scriptUrl",
         "type": "string",
         "required": false,
-        "description": "Custom script URL for the Databuddy SDK.",
+        "description": "Custom script URL for the Databuddy tracker.",
         "defaultValue": "'https://cdn.databuddy.cc/databuddy.js'"
       },
       {
         "name": "apiUrl",
         "type": "string",
         "required": false,
-        "description": "Custom API URL for sending analytics data.",
+        "description": "Event ingestion endpoint.",
         "defaultValue": "'https://basket.databuddy.cc'"
       },
       {
@@ -1753,181 +1753,236 @@
         "description": "Disable all tracking when set to `true`."
       },
       {
-        "name": "trackScreenViews",
-        "type": "boolean",
-        "required": false,
-        "description": "Track screen/page views automatically.",
-        "defaultValue": "true"
-      },
-      {
-        "name": "trackPerformance",
-        "type": "boolean",
-        "required": false,
-        "description": "Track page performance metrics.",
-        "defaultValue": "true"
-      },
-      {
-        "name": "trackSessions",
-        "type": "boolean",
-        "required": false,
-        "description": "Track user sessions.",
-        "defaultValue": "true"
-      },
-      {
         "name": "trackWebVitals",
         "type": "boolean",
         "required": false,
-        "description": "Track Web Vitals (LCP, FID, CLS, etc.)."
+        "description": "Track Core Web Vitals (LCP, FCP, TTFB, CLS and INP).",
+        "defaultValue": "false"
       },
       {
         "name": "trackErrors",
         "type": "boolean",
         "required": false,
-        "description": "Track JavaScript errors."
+        "description": "Track uncaught errors and unhandled promise rejections.",
+        "defaultValue": "false"
       },
       {
         "name": "trackOutgoingLinks",
         "type": "boolean",
         "required": false,
-        "description": "Track outgoing link clicks."
-      },
-      {
-        "name": "trackScrollDepth",
-        "type": "boolean",
-        "required": false,
-        "description": "Track scroll depth."
-      },
-      {
-        "name": "trackEngagement",
-        "type": "boolean",
-        "required": false,
-        "description": "Track user engagement time."
+        "description": "Track clicks on links to other websites.",
+        "defaultValue": "false"
       },
       {
         "name": "trackInteractions",
         "type": "boolean",
         "required": false,
-        "description": "Track user interactions (clicks, form submissions, etc.)."
+        "description": "Count visitor interactions such as clicks and form submissions. Time on page and scroll depth are recorded either way.",
+        "defaultValue": "true"
       },
       {
         "name": "trackAttributes",
         "type": "boolean",
         "required": false,
-        "description": "Track element attributes for detailed interaction context."
+        "description": "Track clicks on elements with a `data-track` attribute.",
+        "defaultValue": "false"
       },
       {
         "name": "trackHashChanges",
         "type": "boolean",
         "required": false,
-        "description": "Track hash changes in the URL."
+        "description": "Count hash changes as page views.",
+        "defaultValue": "false"
       },
       {
-        "name": "trackExitIntent",
+        "name": "trackNetwork",
         "type": "boolean",
         "required": false,
-        "description": "Track exit intent behavior."
+        "description": "Track request timings.",
+        "defaultValue": "false"
       },
       {
-        "name": "trackBounceRate",
+        "name": "skipPaths",
+        "type": "string[]",
+        "required": false,
+        "description": "Glob patterns for paths that are never tracked, e.g. `['/admin/**']`."
+      },
+      {
+        "name": "maskPaths",
+        "type": "string[]",
+        "required": false,
+        "description": "Glob patterns for paths recorded with their dynamic segments masked, e.g. `['/users/*']`."
+      },
+      {
+        "name": "stripParams",
+        "type": "string[]",
+        "required": false,
+        "description": "Query parameters removed from attribution and every event."
+      },
+      {
+        "name": "linkDomains",
+        "type": "string[]",
+        "required": false,
+        "description": "Domains you control that receive the visitor and session IDs on links and forms, so a visit across them counts as one session."
+      },
+      {
+        "name": "cleanUrl",
         "type": "boolean",
         "required": false,
-        "description": "Track bounce rate metrics."
+        "description": "Remove adopted cross-domain IDs from the address bar.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "anonymizeVisitorIds",
+        "type": "boolean | 'auto'",
+        "required": false,
+        "description": "Whether Databuddy anonymizes visitor IDs before storage.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "ignoreBotDetection",
+        "type": "boolean",
+        "required": false,
+        "description": "Track visitors that look like bots.",
+        "defaultValue": "false"
+      },
+      {
+        "name": "usePixel",
+        "type": "boolean",
+        "required": false,
+        "description": "Send events with an image request instead of `fetch`.",
+        "defaultValue": "false"
       },
       {
         "name": "enableBatching",
         "type": "boolean",
         "required": false,
-        "description": "Enable event batching for better performance."
+        "description": "Group events into fewer requests. `false` sends each event as it happens.",
+        "defaultValue": "true"
       },
       {
         "name": "batchSize",
         "type": "number",
         "required": false,
-        "description": "Maximum number of events per batch."
+        "description": "Maximum number of events per batch.",
+        "defaultValue": "10"
       },
       {
         "name": "batchTimeout",
         "type": "number",
         "required": false,
-        "description": "Timeout (in ms) before flushing a batch."
+        "description": "Timeout (in ms) before flushing a batch.",
+        "defaultValue": "5000"
       },
       {
         "name": "enableRetries",
         "type": "boolean",
         "required": false,
-        "description": "Enable automatic retries for failed requests."
+        "description": "Retry failed requests.",
+        "defaultValue": "true"
       },
       {
         "name": "maxRetries",
         "type": "number",
         "required": false,
-        "description": "Maximum number of retry attempts."
+        "description": "Maximum number of retry attempts.",
+        "defaultValue": "3"
       },
       {
         "name": "initialRetryDelay",
         "type": "number",
         "required": false,
-        "description": "Initial delay (in ms) before the first retry."
+        "description": "Initial delay (in ms) before the first retry.",
+        "defaultValue": "500"
       },
       {
         "name": "samplingRate",
         "type": "number",
         "required": false,
-        "description": "Sampling rate (0 to 1). Set to `0.5` to track ~50% of sessions."
+        "description": "Fraction of sessions to track, from 0 to 1. Custom events and outgoing links bypass sampling.",
+        "defaultValue": "1"
       },
       {
         "name": "sdk",
         "type": "string",
         "required": false,
-        "description": "Custom SDK identifier."
+        "description": "Custom SDK identifier, only for custom tracker builds."
       },
       {
         "name": "sdkVersion",
         "type": "string",
         "required": false,
-        "description": "Custom SDK version string."
+        "description": "Custom SDK version string, only for custom tracker builds."
+      },
+      {
+        "name": "trackScreenViews",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackPerformance",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackSessions",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackScrollDepth",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackEngagement",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackExitIntent",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackBounceRate",
+        "type": "boolean",
+        "required": false
       },
       {
         "name": "enableObservability",
         "type": "boolean",
-        "required": false,
-        "description": "Enable observability/monitoring features."
+        "required": false
       },
       {
         "name": "observabilityService",
         "type": "string",
-        "required": false,
-        "description": "The service name for observability reporting."
+        "required": false
       },
       {
         "name": "observabilityEnvironment",
         "type": "string",
-        "required": false,
-        "description": "The environment name for observability (e.g., `'production'`, `'staging'`)."
+        "required": false
       },
       {
         "name": "observabilityVersion",
         "type": "string",
-        "required": false,
-        "description": "The version string for observability reporting."
+        "required": false
       },
       {
         "name": "enableLogging",
         "type": "boolean",
-        "required": false,
-        "description": "Enable console logging for debugging."
+        "required": false
       },
       {
         "name": "enableTracing",
         "type": "boolean",
-        "required": false,
-        "description": "Enable request tracing."
+        "required": false
       },
       {
         "name": "enableErrorTracking",
         "type": "boolean",
-        "required": false,
-        "description": "Enable error tracking via observability."
+        "required": false
       }
     ],
     "DeskCrewOptions": [

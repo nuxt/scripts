@@ -203,7 +203,7 @@ export function setupStandaloneApi(nuxt: Nuxt) {
 export interface ProxyDevtoolsScript {
   registryKey: string
   label: string
-  logo: string
+  logo: string | { light: string, dark: string }
   category: string
   configKey: string
   mechanism: 'bundle-rewrite-intercept' | 'config-injection-proxy'
@@ -249,13 +249,11 @@ export function buildDevtoolsEntry(
     timezone: !!privacy.timezone,
     hardware: !!privacy.hardware,
   }
-  const logo = script.logo
-  const logoStr = typeof logo === 'object' ? (logo.dark || logo.light) : (logo || '')
 
   return {
     registryKey: key,
     label: script.label || key,
-    logo: logoStr,
+    logo: script.logo || '',
     category: script.category || 'unknown',
     configKey,
     mechanism: script.src === false ? 'config-injection-proxy' : 'bundle-rewrite-intercept',

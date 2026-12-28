@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { scriptRegistry } from '~/composables/state'
+import { resolveLogo } from '~/utils/logo'
 
 const capabilityDefs = [
   { key: 'bundle', label: 'Bundle', icon: 'i-carbon-archive', desc: 'Downloaded at build time, served from your domain' },
@@ -69,13 +70,13 @@ function capStateLabel(state: CapState): string {
               <img
                 v-if="script.logo && typeof script.logo === 'string' && script.logo.startsWith('http')"
                 class="w-5 h-5 object-contain"
-                :src="typeof script.logo === 'object' ? script.logo.dark || script.logo.light : script.logo"
+                :src="resolveLogo(script.logo)"
                 alt=""
               >
               <div
                 v-else-if="script.logo"
                 class="w-5 h-5 flex items-center [&>svg]:max-h-5 [&>svg]:max-w-5"
-                v-html="typeof script.logo === 'object' ? (script.logo.dark || script.logo.light) : script.logo"
+                v-html="resolveLogo(script.logo)"
               />
               <UIcon v-else name="i-carbon-script" class="text-sm text-(--color-text-subtle)" />
             </div>
@@ -169,13 +170,13 @@ function capStateLabel(state: CapState): string {
                     <img
                       v-if="script.logo && typeof script.logo === 'string' && script.logo.startsWith('http')"
                       class="w-4 h-4 object-contain"
-                      :src="typeof script.logo === 'object' ? script.logo.dark || script.logo.light : script.logo"
+                      :src="resolveLogo(script.logo)"
                       alt=""
                     >
                     <div
                       v-else-if="script.logo"
                       class="w-4 h-4 flex items-center [&>svg]:max-h-4 [&>svg]:max-w-4"
-                      v-html="typeof script.logo === 'object' ? (script.logo.dark || script.logo.light) : script.logo"
+                      v-html="resolveLogo(script.logo)"
                     />
                     <UIcon v-else name="i-carbon-script" class="text-xs text-(--color-text-subtle)" />
                     {{ script.label }}
