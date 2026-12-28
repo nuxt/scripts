@@ -73,7 +73,7 @@ catalog:
   magic-string: ^1.4.5
   magicast: ^0.5.5
   maplibre-gl: ^6.21.0
-  miniflare: ^4.20260730.0
+  miniflare: ^5.20261217.1
   nuxt: ^4.7.1
   ofetch: ^1.5.1
   ohash: ^2.0.12
