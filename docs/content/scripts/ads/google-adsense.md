@@ -38,12 +38,12 @@ export default defineNuxtConfig({
 
 ## Where to Find `<your-id>` (Publisher ID)
 
-Your **Google AdSense Publisher ID** (also known as `ca-pub-XXXXXXX`) can be found in your **Google AdSense Account**:
+Your **Google AdSense Publisher ID** looks like `pub-0000000000000000`.
 
 1. Log in to your **Google AdSense** account.
 2. Navigate to **Account > Settings** (click on your profile icon > "Account information").
 3. Locate the **Publisher ID** under **Account Information**.
-4. Replace `<your-id>` in the config above with your actual ID.
+4. Replace `<your-id>` with only the digits of your publisher ID. Keep the `ca-pub-` prefix in the config.
 
 ::callout{icon="i-heroicons-light-bulb" to="https://adsense.google.com/start/" target="_blank"}
 You can also manage **Auto Ads settings** from your **Google AdSense Dashboard** to control *ad types, placements, and revenue optimization*.
@@ -95,7 +95,7 @@ Google recommends adding an `ads.txt` file for **ad revenue eligibility**.
    ```plaintext
    google.com, pub-<your-id>, DIRECT, f08c47fec0942fa0
    ```
-3. Replace `<your-id>` with your **AdSense Publisher ID**.
+3. Replace `<your-id>` with only the digits of your publisher ID. Keep the `pub-` prefix in `ads.txt`.
 
 ::callout{icon="i-heroicons-light-bulb"}
 **Why use `ads.txt`?** It helps **prevent ad fraud** and ensures that **only your site** can display your ads.
@@ -158,7 +158,7 @@ It provides a simple way to **embed ads** in your Nuxt app.
 
 | Prop                         | Description                                                           |
 | ---------------------------- | --------------------------------------------------------------------- |
-| `data-ad-client`             | Your **Google Adsense Publisher ID**(`ca-pub-XXXXXXXXXX`).            |
+| `data-ad-client`             | Your client ID, including the `ca-pub-` prefix.                      |
 | `data-ad-slot`               | Your **Ad Slot ID** (available in AdSense dashboard).                 |
 | `data-ad-format`             | Ad format type (`auto`, `rectangle`, `horizontal`, `vertical`, `fluid`, `autorelaxed`). |
 | `data-ad-layout`             | Layout (`in-article`, `in-feed`, `fixed`).                            |
