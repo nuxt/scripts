@@ -27,10 +27,11 @@ export interface RybbitAnalyticsApi {
   identify: (userId: string, traits?: Record<string, any>) => void
 
   /**
-   * Sets traits
-   * @param traits
+   * Updates traits for the identified user without identifying them again. Call identify first, Rybbit
+   * ignores traits for an unknown user
+   * @param traits User metadata merged into the user's existing traits. Set a trait to null to remove it
    */
-  setTraits: (traits?: Record<string, any>) => void
+  setTraits: (traits: Record<string, any>) => void
 
   /**
    * Clears the stored user ID
@@ -132,7 +133,7 @@ export function useScriptRybbitAnalytics<T extends RybbitAnalyticsApi>(_options?
             pageview: () => callOrQueue('pageview'),
             event: (name: string, properties?: Record<string, any>) => callOrQueue('event', name, properties),
             identify: (userId: string, traits?: Record<string, any>) => callOrQueue('identify', userId, traits),
-            setTraits: (traits?: Record<string, any>) => callOrQueue('setTraits', traits),
+            setTraits: (traits: Record<string, any>) => callOrQueue('setTraits', traits),
             clearUserId: () => callOrQueue('clearUserId'),
             getUserId: () => window.rybbit?.getUserId?.() ?? null,
           } as RybbitAnalyticsApi
