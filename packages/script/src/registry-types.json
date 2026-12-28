@@ -842,7 +842,7 @@
       {
         "name": "ScriptMapLibreAttributionControlProps",
         "kind": "interface",
-        "code": "interface ScriptMapLibreAttributionControlProps {\n  /** Position of the attribution control. MapLibre places it bottom-right by default. */\n  position?: MapLibre.ControlPosition\n  /**\n   * Options passed to `new maplibregl.AttributionControl()`.\n   * Source attribution from the style and tiles always shows. `customAttribution` only adds text.\n   */\n  options?: MapLibre.AttributionControlOptions\n}"
+        "code": "interface ScriptMapLibreAttributionControlProps {\n  /** Position of the attribution control. MapLibre places it bottom-right by default. */\n  position?: MapLibre.ControlPosition\n  /**\n   * Options passed to `new maplibregl.AttributionControl()`.\n   * Set `customAttribution` to replace the custom credits inherited from the map.\n   * Credits from style and tile sources stay visible.\n   */\n  options?: MapLibre.AttributionControlOptions\n}"
       },
       {
         "name": "ScriptMapLibreFullscreenControlProps",
@@ -4282,7 +4282,7 @@
         "name": "options",
         "type": "MapLibre.AttributionControlOptions",
         "required": false,
-        "description": "Options passed to `new maplibregl.AttributionControl()`. Source attribution from the style and tiles always shows. `customAttribution` only adds text."
+        "description": "Options passed to `new maplibregl.AttributionControl()`. Set `customAttribution` to replace the custom credits inherited from the map. Credits from style and tile sources stay visible."
       }
     ],
     "ScriptMapLibreFullscreenControlProps": [
