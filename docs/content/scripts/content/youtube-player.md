@@ -178,7 +178,7 @@ The default slot is used to display content that will always be visible.
 
 **awaitingLoad**
 
-The slot is used to display content while the video is loading.
+Use this slot to show a prompt while the player waits for its load trigger.
 
 ```vue
 <template>
@@ -194,7 +194,7 @@ The slot is used to display content while the video is loading.
 
 **loading**
 
-The slot is used to display content while the video is loading.
+Use this slot to show progress while the YouTube IFrame API script loads.
 
 ```vue
 <template>
