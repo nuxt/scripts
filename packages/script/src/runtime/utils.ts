@@ -208,7 +208,6 @@ function registerExternalScript<T extends ScriptApi, O>(context: RegistryContext
     const stack = error.stack?.split('\n')
     const callerLine = stack?.find(line =>
       line.includes('.vue')
-      && !line.includes('RegistryScript')
       && !line.includes('node_modules'),
     )
 
