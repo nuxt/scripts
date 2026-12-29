@@ -11,7 +11,7 @@ export function humanFriendlyTimestamp(timestamp: number) {
 }
 
 export function urlToOrigin(url: string) {
-  if (!isRelative(url, { acceptRelative: true }))
+  if (!isRelative(url))
     return new URL(url).origin
   return url
 }

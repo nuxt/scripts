@@ -22,7 +22,7 @@ export interface GravatarApi {
 }
 
 export function useScriptGravatar<T extends GravatarApi>(_options?: GravatarInput) {
-  return useExternalRegistryScript<T, typeof GravatarOptions>(_options?.key || 'gravatar', (options) => {
+  return useExternalRegistryScript<T, typeof GravatarOptions>('gravatar', (options) => {
     const size = options?.size ?? 80
     const defaultImg = options?.default ?? 'mp'
     const rating = options?.rating ?? 'g'
@@ -52,5 +52,5 @@ export function useScriptGravatar<T extends GravatarApi>(_options?: GravatarInpu
         },
       },
     }
-  }, _options)
+  }, _options, _options?.key)
 }

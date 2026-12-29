@@ -8,7 +8,6 @@ import {
   getScriptStatus,
   isFirstPartyScript,
   scriptErrors,
-  scriptLogo,
   scripts,
   scriptSizes,
   setActiveTab,
@@ -101,17 +100,7 @@ function statusBadgeClass(status: string) {
           <div class="px-4 py-3 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-7 h-7 rounded-lg bg-(--color-surface-sunken) border border-(--color-border-subtle) flex items-center justify-center flex-shrink-0 overflow-hidden">
-                <img
-                  v-if="scriptLogo(script) && typeof scriptLogo(script) === 'string' && scriptLogo(script).startsWith('http')"
-                  class="w-5 h-5 object-contain"
-                  :src="scriptLogo(script)"
-                  alt=""
-                >
-                <div
-                  v-else-if="scriptLogo(script)"
-                  class="w-5 h-5 flex items-center [&>svg]:max-w-5 [&>svg]:max-h-5"
-                  v-html="scriptLogo(script)"
-                />
+                <DevtoolsScriptLogo v-if="script.registry?.logo" :logo="script.registry.logo" class="size-5" />
                 <img
                   v-else-if="script.src && !script.src.startsWith('/')"
                   :src="`https://www.google.com/s2/favicons?domain=${urlToOrigin(script.src)}`"
@@ -131,8 +120,8 @@ function statusBadgeClass(status: string) {
                     {{ script.registry?.label || script.key || script.src }}
                   </a>
                   <a
-                    v-if="script.docs"
-                    :href="script.docs"
+                    v-if="script.registry?.docs"
+                    :href="script.registry.docs"
                     target="_blank"
                     class="text-[10px] font-medium text-(--color-text-subtle) hover:text-(--color-text-muted) transition-colors"
                   >
@@ -194,6 +183,8 @@ function statusBadgeClass(status: string) {
               {{ k }}: {{ script.registryMeta[k] }}
             </span>
           </div>
+
+          <DevtoolsScriptResources v-if="script.registry" :key="script.registry.registryKey" :script="script.registry" />
 
           <!-- Sub-tabs -->
           <div class="border-t border-(--color-border-subtle)">

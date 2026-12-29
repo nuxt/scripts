@@ -106,7 +106,7 @@ export function useScriptGoogleTagManager<T extends GoogleTagManagerApi>(
   },
 ): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>, GcmConsentApi> {
   return useGoogleRegistryScript<T, typeof GoogleTagManagerOptions>(
-    options?.key || 'googleTagManager',
+    'googleTagManager',
     (opts) => {
       // gtm.js reads a renamed data layer only from `l`; it ignores `gtm_data_layer`.
       const customDataLayerName = opts?.l ?? opts?.dataLayer
@@ -186,5 +186,6 @@ export function useScriptGoogleTagManager<T extends GoogleTagManagerApi>(
       }
     },
     options,
+    options?.key,
   ) as UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>, GcmConsentApi>
 }

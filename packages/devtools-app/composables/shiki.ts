@@ -1,5 +1,5 @@
 import type { HighlighterCore, LanguageRegistration } from 'shiki'
-import type { ComputedRef, MaybeRef, Ref } from 'vue'
+import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue'
 import { createHighlighterCore } from 'shiki/core'
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 import { computed, ref, toValue } from 'vue'
@@ -35,7 +35,7 @@ export async function loadShiki(options: LoadShikiOptions = {}): Promise<Highlig
   return shiki.value!
 }
 
-export function useRenderCodeHighlight(code: MaybeRef<string>, lang: string): ComputedRef<string> {
+export function useRenderCodeHighlight(code: MaybeRefOrGetter<string>, lang: string): ComputedRef<string> {
   return computed(() => {
     if (!shiki.value)
       return ''

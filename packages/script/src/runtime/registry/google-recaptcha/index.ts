@@ -27,7 +27,7 @@ declare global {
 }
 
 export function useScriptGoogleRecaptcha<T extends GoogleRecaptchaApi>(_options?: GoogleRecaptchaInput) {
-  return useExternalRegistryScript<T, typeof GoogleRecaptchaOptions>(_options?.key || 'googleRecaptcha', (options) => {
+  return useExternalRegistryScript<T, typeof GoogleRecaptchaOptions>('googleRecaptcha', (options) => {
     const baseUrl = options?.recaptchaNet
       ? 'https://www.recaptcha.net/recaptcha'
       : 'https://www.google.com/recaptcha'
@@ -64,5 +64,5 @@ export function useScriptGoogleRecaptcha<T extends GoogleRecaptchaApi>(_options?
             }
           },
     }
-  }, _options)
+  }, _options, _options?.key)
 }

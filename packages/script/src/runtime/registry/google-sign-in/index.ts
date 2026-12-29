@@ -134,7 +134,7 @@ export interface GoogleSignInHelpers {
 }
 
 export function useScriptGoogleSignIn<T extends GoogleSignInApi>(_options?: GoogleSignInInput): UseScriptContext<T> & GoogleSignInHelpers {
-  const instance = useExternalRegistryScript<T, typeof GoogleSignInOptions>(_options?.key || 'googleSignIn', (options) => {
+  const instance = useExternalRegistryScript<T, typeof GoogleSignInOptions>('googleSignIn', (options) => {
     return {
       scriptInput: {
         src: 'https://accounts.google.com/gsi/client',
@@ -169,7 +169,7 @@ export function useScriptGoogleSignIn<T extends GoogleSignInApi>(_options?: Goog
             cached.runtimeConfig ||= {}
           },
     }
-  }, _options) as UseScriptContext<T> & GoogleSignInHelpers
+  }, _options, _options?.key) as UseScriptContext<T> & GoogleSignInHelpers
 
   // Helpers must be attached on both server and client — destructuring in
   // <script setup> runs during SSR, so the methods need to exist even though

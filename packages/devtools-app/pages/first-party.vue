@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { firstPartyData } from '~/composables/state'
+import { firstPartyData, scriptsByKey } from '~/composables/state'
 
 const privacyFlags = ['ip', 'userAgent', 'language', 'screen', 'timezone', 'hardware'] as const
 const privacyFlagLabels: Record<string, string> = {
@@ -147,12 +147,7 @@ function mechanismLabel(m: string) {
             <div class="flex items-start justify-between gap-4">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-7 h-7 rounded-lg bg-(--color-surface-sunken) border border-(--color-border-subtle) flex items-center justify-center flex-shrink-0 overflow-hidden">
-                  <div
-                    v-if="s.logo"
-                    class="w-5 h-5 flex items-center justify-center [&>svg]:max-w-5 [&>svg]:max-h-5"
-                    v-html="s.logo"
-                  />
-                  <UIcon v-else name="i-carbon-script" class="text-sm text-(--color-text-subtle)" />
+                  <DevtoolsScriptLogo :logo="scriptsByKey.get(s.registryKey)?.logo || s.logo" class="size-5" />
                 </div>
                 <div>
                   <span class="text-sm font-semibold tracking-tight">{{ s.label }}</span>

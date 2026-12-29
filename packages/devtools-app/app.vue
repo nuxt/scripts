@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { initRegistry, version } from './composables/state'
+import { version } from './composables/state'
 import './composables/rpc'
 
 await loadShiki()
-await initRegistry()
 
 const route = useRoute()
 const currentTab = computed(() => {
@@ -25,7 +24,7 @@ const navItems = [
   { value: 'docs', to: '/docs', icon: 'carbon:book', label: 'Docs', devOnly: false },
 ]
 
-const runtimeVersion = computed(() => version.value)
+const runtimeVersion = computed(() => version.value ?? undefined)
 </script>
 
 <template>

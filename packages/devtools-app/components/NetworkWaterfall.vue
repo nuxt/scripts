@@ -44,7 +44,7 @@ const sorted = computed(() => [...requests].sort((a, b) => a.startTime - b.start
 const timeRange = computed(() => {
   if (!sorted.value.length)
     return { min: 0, max: 1 }
-  const min = sorted.value[0].startTime
+  const min = sorted.value[0]!.startTime
   const max = Math.max(...sorted.value.map(r => r.startTime + r.duration))
   return { min, max: max || min + 1 }
 })

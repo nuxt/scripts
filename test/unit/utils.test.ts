@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useRegistryScript } from '../../packages/script/src/runtime/utils'
+import { useExternalRegistryScript, useRegistryScript } from '../../packages/script/src/runtime/utils'
 
 const runtimeConfig = vi.hoisted(() => ({
   public: {
@@ -25,6 +25,11 @@ afterEach(() => {
 })
 
 describe('useRegistryScript scriptOptions', () => {
+  it('keeps a named instance separate from the registry key', () => {
+    useExternalRegistryScript('googleAnalytics', () => ({ scriptInput: { src: '/gtag.js' } }), {}, 'checkout')
+    expect(useScriptMock.mock.calls[0]?.[0]).toMatchObject({ key: 'checkout', src: '/gtag.js' })
+  })
+
   it('should not mutate user-provided scriptOptions', () => {
     const mockOptionsFunction = vi.fn((_opts, _ctx) => ({
       scriptInput: { src: 'https://example.com/script.js' },

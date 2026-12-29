@@ -10,7 +10,7 @@ type Provider = 'jsdelivr' | 'cdnjs' | 'unpkg'
 export type NpmInput = RegistryScriptInput<typeof NpmOptions, true, true>
 
 export function useScriptNpm<T extends Record<string | symbol, any>>(_options: NpmInput) {
-  return useExternalRegistryScript<T, typeof NpmOptions>(`${_options.packageName}-npm`, (options) => {
+  return useExternalRegistryScript<T, typeof NpmOptions>('npm', (options) => {
     const baseUrl = getProviderBaseUrl(options.provider, options.packageName, options.version)
     return {
       scriptInput: {
@@ -18,7 +18,7 @@ export function useScriptNpm<T extends Record<string | symbol, any>>(_options: N
       },
       schema: import.meta.dev ? NpmOptions : undefined,
     }
-  }, _options)
+  }, _options, `${_options.packageName}-npm`)
 }
 
 function getProviderBaseUrl(provider: Provider = 'unpkg', packageName: string, version: string = 'latest'): string {

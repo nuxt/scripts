@@ -8,7 +8,7 @@ export async function fetchScript(url: string, signal?: AbortSignal) {
       error: err,
     }
   })
-  if (compressedResponse?.error) {
+  if ('error' in compressedResponse) {
     return compressedResponse as { size: null, error: Error }
   }
   if (!compressedResponse.ok) {

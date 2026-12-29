@@ -93,7 +93,7 @@ export function requireRegistryEndpoint(componentName: string, registryKey: stri
 
 type ScriptApi = Record<string | symbol, any>
 type RegistryResult<T extends ScriptApi> = UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>>
-type RegistryArgs<O> = [registryKey: keyof ScriptRegistry | string, optionsFn: OptionsFn<O>, userOptions?: RegistryScriptInput<O>]
+type RegistryArgs<O> = [registryKey: keyof ScriptRegistry | string, optionsFn: OptionsFn<O>, userOptions?: RegistryScriptInput<O>, instanceKey?: string]
 type RegistryContext<T extends ScriptApi, O> = ReturnType<typeof prepareRegistryScript<T, O>>
 
 // Community integrations can select a loader at runtime. Built-ins import their
@@ -117,8 +117,11 @@ export function useGoogleRegistryScript<T extends ScriptApi, O = EmptyOptionsSch
   return registerWithGoogleConsent(prepareRegistryScript<T, O>(...args))
 }
 
-function prepareRegistryScript<T extends ScriptApi, O>(...[registryKey, optionsFn, _userOptions]: RegistryArgs<O>) {
-  const scriptConfig = scriptRuntimeConfig(registryKey as RegistryScriptKey)
+function prepareRegistryScript<T extends ScriptApi, O>(...[registryKey, optionsFn, _userOptions, instanceKey]: RegistryArgs<O>) {
+  // A named instance can have its own config and script ID. DevTools always
+  // looks up the integration using the original registry key.
+  const scriptKey = instanceKey || registryKey
+  const scriptConfig = scriptRuntimeConfig(scriptKey as RegistryScriptKey)
   const userOptions = defu(_userOptions || {}, typeof scriptConfig === 'object' ? scriptConfig : {})
   const options = optionsFn(userOptions as InferIfSchema<O>, { scriptInput: userOptions.scriptInput as UseScriptInput & { src?: string } })
 
@@ -127,21 +130,69 @@ function prepareRegistryScript<T extends ScriptApi, O>(...[registryKey, optionsF
     // Registry defaults also stay passive when a caller reuses an existing resource.
     if (_userOptions?.scriptOptions?.trigger === undefined && useNuxtApp().$scripts?.[key])
       scriptOptions = { ...scriptOptions, trigger: 'manual' }
+    if (import.meta.dev) {
+      // Capture where the component was loaded from
+      const error = new Error('Stack trace for component location')
+      const stack = error.stack?.split('\n')
+      const callerLine = stack?.find(line =>
+        line.includes('.vue')
+        && !line.includes('node_modules'),
+      )
+
+      let loadedFrom = 'unknown'
+      if (callerLine) {
+        // Extract URL pattern like "https://localhost:3000/_nuxt/pages/features/custom-registry.vue?t=1758609859248:14:31"
+        // Handle both with and without query parameters
+        const urlMatch = callerLine.match(URL_MATCH_RE)
+          || callerLine.match(URL_PAREN_MATCH_RE)
+
+        if (urlMatch) {
+          const [, filePath, line, column] = urlMatch
+          loadedFrom = `./${filePath}:${line}:${column}`
+        }
+        else {
+          // Try to extract any .vue file path with line:column
+          const vueMatch = callerLine.match(VUE_MATCH_RE)
+          if (vueMatch) {
+            const [, fileName, line, column] = vueMatch
+            loadedFrom = `./${fileName}:${line}:${column}`
+          }
+          else {
+            // Fallback to original cleaning
+            loadedFrom = callerLine.trim().replace(CLEAN_CALLER_RE, '')
+          }
+        }
+      }
+
+      // Extract known domains for this script from devtools runtime config
+      const devtoolsConfig = useRuntimeConfig().public['nuxt-scripts-devtools'] as any
+      const registryDomains = devtoolsConfig?.scripts?.find((s: any) => s.registryKey === registryKey)?.domains as string[] | undefined
+      scriptOptions.devtools = defu(scriptOptions.devtools, { registryKey, loadedFrom, domains: registryDomains }) as NonNullable<NuxtUseScriptOptions['devtools']>
+      if (options.schema && 'entries' in options.schema) {
+        const registryMeta: Record<string, string> = {}
+        for (const k in options.schema.entries) {
+          if (options.schema.entries[k]?.type !== 'optional') {
+            registryMeta[k] = String(userOptions[k as any as keyof typeof userOptions])
+          }
+        }
+        scriptOptions.devtools!.registryMeta = registryMeta
+      }
+    }
     return useScript<T>(input, scriptOptions)
   }
 
-  return { registryKey, scriptConfig, userOptions, options, registerScript }
+  return { scriptKey, scriptConfig, userOptions, options, registerScript }
 }
 
 function registerWithGoogleConsent<T extends ScriptApi, O>(context: RegistryContext<T, O>): RegistryResult<T> {
   const instance = registerExternalScript(context)
   if (import.meta.client && context.options.gcmConsent)
-    attachGcmConsent(instance as any, context.options.gcmConsent, String(context.registryKey))
+    attachGcmConsent(instance as any, context.options.gcmConsent, String(context.scriptKey))
   return instance
 }
 
 function registerNpmScript<T extends ScriptApi, O>(context: RegistryContext<T, O>): RegistryResult<T> {
-  const { registryKey, userOptions, options, registerScript } = context
+  const { scriptKey, userOptions, options, registerScript } = context
   const scriptOptions = { ...userOptions.scriptOptions, ...options.scriptOptions } as NuxtUseScriptOptions<T>
   const resolveApi = scriptOptions.use
   const clientUse = resolveClientUse(resolveApi)
@@ -151,11 +202,11 @@ function registerNpmScript<T extends ScriptApi, O>(context: RegistryContext<T, O
 
   const apiState = createNpmScriptApiState(clientUse as (() => T | undefined) | undefined)
   const instance = registerScript({
-    key: String(registryKey),
+    key: String(scriptKey),
     async loader({ signal }: { signal: AbortSignal }) {
       const initialized = await options.clientInit?.({ signal })
       if (signal.aborted)
-        throw signal.reason || new Error(`Loading ${String(registryKey)} was aborted`)
+        throw signal.reason || new Error(`Loading ${String(scriptKey)} was aborted`)
       return apiState.load(resolveApi as (() => T | Promise<T> | undefined) | undefined, initialized as T | undefined)
     },
   } as any, scriptOptions) as RegistryResult<T>
@@ -171,7 +222,7 @@ function registerNpmScript<T extends ScriptApi, O>(context: RegistryContext<T, O
 }
 
 function registerExternalScript<T extends ScriptApi, O>(context: RegistryContext<T, O>): RegistryResult<T> {
-  const { registryKey, scriptConfig, userOptions, options, registerScript } = context
+  const { scriptKey, scriptConfig, userOptions, options, registerScript } = context
   let finalScriptInput = options.scriptInput
 
   // If user provided a custom src and the options function returned a src with query params,
@@ -197,58 +248,10 @@ function registerExternalScript<T extends ScriptApi, O>(context: RegistryContext
     }
   }
 
-  const scriptInput = defu(finalScriptInput as any, userOptions.scriptInput as any, { key: registryKey }) as any as UseScriptInput
+  const scriptInput = defu(finalScriptInput as any, userOptions.scriptInput as any, { key: scriptKey }) as any as UseScriptInput
   const scriptOptions = { ...userOptions?.scriptOptions, ...options.scriptOptions }
   if (scriptOptions.use) {
     scriptOptions.use = resolveClientUse(scriptOptions.use as NuxtUseScriptOptions['use']) as typeof scriptOptions.use
-  }
-  if (import.meta.dev) {
-    // Capture where the component was loaded from
-    const error = new Error('Stack trace for component location')
-    const stack = error.stack?.split('\n')
-    const callerLine = stack?.find(line =>
-      line.includes('.vue')
-      && !line.includes('node_modules'),
-    )
-
-    let loadedFrom = 'unknown'
-    if (callerLine) {
-      // Extract URL pattern like "https://localhost:3000/_nuxt/pages/features/custom-registry.vue?t=1758609859248:14:31"
-      // Handle both with and without query parameters
-      const urlMatch = callerLine.match(URL_MATCH_RE)
-        || callerLine.match(URL_PAREN_MATCH_RE)
-
-      if (urlMatch) {
-        const [, filePath, line, column] = urlMatch
-        loadedFrom = `./${filePath}:${line}:${column}`
-      }
-      else {
-        // Try to extract any .vue file path with line:column
-        const vueMatch = callerLine.match(VUE_MATCH_RE)
-        if (vueMatch) {
-          const [, fileName, line, column] = vueMatch
-          loadedFrom = `./${fileName}:${line}:${column}`
-        }
-        else {
-          // Fallback to original cleaning
-          loadedFrom = callerLine.trim().replace(CLEAN_CALLER_RE, '')
-        }
-      }
-    }
-
-    // Extract known domains for this script from devtools runtime config
-    const devtoolsConfig = useRuntimeConfig().public['nuxt-scripts-devtools'] as any
-    const registryDomains = devtoolsConfig?.scripts?.find((s: any) => s.registryKey === registryKey)?.domains as string[] | undefined
-    scriptOptions.devtools = defu(scriptOptions.devtools, { registryKey, loadedFrom, domains: registryDomains }) as NonNullable<NuxtUseScriptOptions['devtools']>
-    if (options.schema && 'entries' in options.schema) {
-      const registryMeta: Record<string, string> = {}
-      for (const k in options.schema.entries) {
-        if (options.schema.entries[k]?.type !== 'optional') {
-          registryMeta[k] = String(userOptions[k as any as keyof typeof userOptions])
-        }
-      }
-      scriptOptions.devtools!.registryMeta = registryMeta
-    }
   }
   const init = scriptOptions.beforeInit
 
