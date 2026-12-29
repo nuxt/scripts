@@ -1,6 +1,6 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useScriptEventPage } from '../../composables/useScriptEventPage'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { LinkedInInsightOptions } from './schema'
 
 export { LinkedInInsightOptions }
@@ -51,7 +51,7 @@ export function useScriptLinkedInInsight<T extends LinkedInInsightApi>(
 ): UseScriptContext<T> {
   let enableAutoSpaTracking = false
 
-  const instance = useRegistryScript<T, typeof LinkedInInsightOptions>('linkedinInsight', (options) => {
+  const instance = useExternalRegistryScript<T, typeof LinkedInInsightOptions>('linkedinInsight', (options) => {
     enableAutoSpaTracking = !!options.enableAutoSpaTracking
     return {
       scriptInput: {

@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { UmamiAnalyticsOptions } from './schema'
 
 export { UmamiAnalyticsOptions }
@@ -18,7 +18,7 @@ declare global {
 }
 
 export function useScriptUmamiAnalytics<T extends UmamiAnalyticsApi>(_options?: UmamiAnalyticsInput) {
-  return useRegistryScript<T, typeof UmamiAnalyticsOptions>('umamiAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof UmamiAnalyticsOptions>('umamiAnalytics', (options) => {
     const domains = Array.isArray(options?.domains) ? options.domains.join(',') : options?.domains
 
     let beforeSendFunctionName: string | undefined

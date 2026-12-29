@@ -1,5 +1,5 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { ClarityOptions } from './schema'
 
 export { ClarityOptions }
@@ -52,7 +52,7 @@ function sendConsent(api: ClarityApi, value: boolean | Record<string, string>) {
 export function useScriptClarity<T extends ClarityApi>(
   _options?: ClarityInput,
 ): UseScriptContext<T, ClarityConsent> {
-  const instance = useRegistryScript<T, typeof ClarityOptions>('clarity', options => ({
+  const instance = useExternalRegistryScript<T, typeof ClarityOptions>('clarity', options => ({
     scriptInput: {
       src: `https://www.clarity.ms/tag/${options.id}`,
     },

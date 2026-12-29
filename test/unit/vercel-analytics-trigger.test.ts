@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { useScriptVercelAnalytics } from '../../packages/script/src/runtime/registry/vercel-analytics'
 
 const mocks = vi.hoisted(() => ({
-  useRegistryScript: vi.fn((_key: string, factory: (o: any) => any, options: any) => factory(options || {})),
+  useExternalRegistryScript: vi.fn((_key: string, factory: (o: any) => any, options: any) => factory(options || {})),
 }))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: mocks.useRegistryScript,
+  useExternalRegistryScript: mocks.useExternalRegistryScript,
 }))
 
 function trigger(options?: Record<string, unknown>) {

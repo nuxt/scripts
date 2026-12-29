@@ -1,7 +1,7 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead } from '@unhead/vue'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { CalendlyOptions } from './schema'
 
 export { CalendlyOptions }
@@ -116,7 +116,7 @@ export function useScriptCalendly<T extends CalendlyApi>(
 ): UseScriptContext<T> {
   ensureCalendlyStylesheet()
 
-  return useRegistryScript<T, typeof CalendlyOptions>('calendly', () => ({
+  return useExternalRegistryScript<T, typeof CalendlyOptions>('calendly', () => ({
     scriptInput: {
       src: 'https://assets.calendly.com/assets/external/widget.js',
       crossorigin: false,

@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { DeskCrewOptions } from './schema'
 
 export { DeskCrewOptions }
@@ -60,7 +60,7 @@ declare global {
 }
 
 export function useScriptDeskCrew<T extends DeskCrewApi>(_options?: DeskCrewInput) {
-  return useRegistryScript<T, typeof DeskCrewOptions>('deskcrew', options => ({
+  return useExternalRegistryScript<T, typeof DeskCrewOptions>('deskcrew', options => ({
     scriptInput: {
       'src': 'https://deskcrew.io/desk.js',
       'data-key': options.widgetKey,

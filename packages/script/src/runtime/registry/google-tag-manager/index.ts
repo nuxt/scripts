@@ -2,7 +2,7 @@ import type { ConsentState, NuxtUseScriptOptions, RegistryScriptInput, UseFuncti
 import type { GcmConsentApi } from '../_gcm-consent'
 import type { GTag } from '../google-analytics'
 import { withQuery } from 'ufo'
-import { useRegistryScript } from '#nuxt-scripts/utils'
+import { useGoogleRegistryScript } from '#nuxt-scripts/utils'
 import { GoogleTagManagerOptions } from './schema'
 
 /**
@@ -105,7 +105,7 @@ export function useScriptGoogleTagManager<T extends GoogleTagManagerApi>(
     onBeforeGtmStart?: (gtag: DataLayerPush) => void
   },
 ): UseScriptContext<UseFunctionType<NuxtUseScriptOptions<T>, T>, GcmConsentApi> {
-  return useRegistryScript<T, typeof GoogleTagManagerOptions>(
+  return useGoogleRegistryScript<T, typeof GoogleTagManagerOptions>(
     options?.key || 'googleTagManager',
     (opts) => {
       // gtm.js reads a renamed data layer only from `l`; it ignores `gtm_data_layer`.

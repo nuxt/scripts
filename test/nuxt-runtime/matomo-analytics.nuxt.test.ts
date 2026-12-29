@@ -3,7 +3,7 @@ import { useScriptMatomoAnalytics } from '../../packages/script/src/runtime/regi
 
 const mocks = vi.hoisted(() => ({ definition: undefined as any }))
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: (_key: string, factory: (options: any) => any, options: any) => {
+  useExternalRegistryScript: (_key: string, factory: (options: any) => any, options: any) => {
     mocks.definition = factory(options)
     return { proxy: { _paq: [] } }
   },

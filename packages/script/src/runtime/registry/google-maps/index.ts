@@ -1,7 +1,7 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 /// <reference types="google.maps" />
 import { withQuery } from 'ufo'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { GoogleMapsOptions } from './schema'
 
 export { GoogleMapsOptions }
@@ -19,7 +19,7 @@ export interface GoogleMapsApi {
 }
 
 export function useScriptGoogleMaps<T extends GoogleMapsApi>(_options?: GoogleMapsInput) {
-  return useRegistryScript<T, typeof GoogleMapsOptions>('googleMaps', (options) => {
+  return useExternalRegistryScript<T, typeof GoogleMapsOptions>('googleMaps', (options) => {
     const libraries = options?.libraries || ['places']
     const language = options?.language ? { language: options.language } : undefined
     const region = options?.region ? { region: options.region } : undefined

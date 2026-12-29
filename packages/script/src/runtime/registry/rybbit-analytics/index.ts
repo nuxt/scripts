@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { RybbitAnalyticsOptions } from './schema'
 
 export { RybbitAnalyticsOptions }
@@ -98,7 +98,7 @@ export function useScriptRybbitAnalytics<T extends RybbitAnalyticsApi>(_options?
     }
   }
 
-  return useRegistryScript<T, typeof RybbitAnalyticsOptions>('rybbitAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof RybbitAnalyticsOptions>('rybbitAnalytics', (options) => {
     return {
       scriptInput: {
         'src': options?.analyticsHost ? `${options.analyticsHost}/script.js` : 'https://app.rybbit.io/api/script.js',

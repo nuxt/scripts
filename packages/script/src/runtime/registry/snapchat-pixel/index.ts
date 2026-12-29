@@ -1,6 +1,6 @@
 import type { InferInput } from 'valibot'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { InitObjectPropertiesSchema, SnapTrPixelOptions } from './schema'
 
 export { InitObjectPropertiesSchema, SnapTrPixelOptions }
@@ -58,7 +58,7 @@ declare global {
 export type SnapTrPixelInput = RegistryScriptInput<typeof SnapTrPixelOptions, true, false>
 
 export function useScriptSnapchatPixel<T extends SnapPixelApi>(_options?: SnapTrPixelInput) {
-  return useRegistryScript<T, typeof SnapTrPixelOptions>('snapchatPixel', options => ({
+  return useExternalRegistryScript<T, typeof SnapTrPixelOptions>('snapchatPixel', options => ({
     scriptInput: {
       src: 'https://sc-static.net/scevent.min.js',
       crossorigin: false,

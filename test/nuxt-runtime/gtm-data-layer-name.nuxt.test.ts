@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('#nuxt-scripts/utils', () => ({
-  useRegistryScript: (_key: string, factory: (o: any) => any, options: any) => {
+  useGoogleRegistryScript: (_key: string, factory: (o: any) => any, options: any) => {
     mocks.definition = factory(options)
     return {}
   },

@@ -1,6 +1,6 @@
 import type { UseScriptInput } from '@unhead/vue'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { RedditPixelOptions } from './schema'
 
 type StandardEvents = 'PageVisit' | 'ViewContent' | 'Search' | 'AddToCart' | 'AddToWishlist' | 'Purchase' | 'Lead' | 'SignUp'
@@ -28,7 +28,7 @@ export { RedditPixelOptions }
 export type RedditPixelInput = RegistryScriptInput<typeof RedditPixelOptions, true, false>
 
 export function useScriptRedditPixel<T extends RedditPixelApi>(_options?: RedditPixelInput) {
-  return useRegistryScript<T, typeof RedditPixelOptions>('redditPixel', (options) => {
+  return useExternalRegistryScript<T, typeof RedditPixelOptions>('redditPixel', (options) => {
     return ({
       scriptInput: {
         src: 'https://www.redditstatic.com/ads/pixel.js',

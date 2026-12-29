@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { CrispOptions } from './schema'
 
 export { CrispOptions }
@@ -42,7 +42,7 @@ declare global {
 }
 
 export function useScriptCrisp<T extends CrispApi>(_options?: CrispInput) {
-  return useRegistryScript<T, typeof CrispOptions>('crisp', options => ({
+  return useExternalRegistryScript<T, typeof CrispOptions>('crisp', options => ({
     scriptInput: {
       src: 'https://client.crisp.chat/l.js', // can't be bundled
     },

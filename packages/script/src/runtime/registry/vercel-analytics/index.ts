@@ -1,6 +1,6 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { VercelAnalyticsOptions } from './schema'
 
 export { VercelAnalyticsOptions }
@@ -61,7 +61,7 @@ function parseProperties(
 
 export function useScriptVercelAnalytics<T extends VercelAnalyticsApi>(_options?: VercelAnalyticsInput) {
   const beforeSend = _options?.beforeSend
-  return useRegistryScript<T, typeof VercelAnalyticsOptions>('vercelAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof VercelAnalyticsOptions>('vercelAnalytics', (options) => {
     // import.meta.dev is evaluated at build time, so it determines which script file
     // is bundled (script.debug.js vs script.js). The runtime `mode` option (window.vam)
     // controls runtime behavior but does not change which script is loaded.

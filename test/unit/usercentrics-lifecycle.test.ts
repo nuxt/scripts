@@ -6,7 +6,7 @@ import { attachUsercentricsConsent } from '../../packages/script/src/runtime/uti
 
 vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
 vi.mock('nuxt/app', () => ({ useNuxtApp: vi.fn() }))
-vi.mock('../../packages/script/src/runtime/utils', () => ({ useRegistryScript: vi.fn() }))
+vi.mock('../../packages/script/src/runtime/utils', () => ({ useExternalRegistryScript: vi.fn() }))
 
 const mocks = vi.hoisted(() => {
   const remove = vi.fn(() => true)

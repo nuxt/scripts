@@ -1,6 +1,6 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { joinURL } from 'ufo'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { SegmentOptions } from './schema'
 
 export { SegmentOptions }
@@ -46,7 +46,7 @@ declare global {
 const methods = ['track', 'page', 'identify', 'group', 'alias', 'reset']
 
 export function useScriptSegment<T extends SegmentApi>(_options?: SegmentInput) {
-  return useRegistryScript<T, typeof SegmentOptions>('segment', (options) => {
+  return useExternalRegistryScript<T, typeof SegmentOptions>('segment', (options) => {
     const k = (options?.analyticsKey ?? 'analytics') as keyof Window
     return {
       scriptInput: {

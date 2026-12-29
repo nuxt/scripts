@@ -2570,6 +2570,48 @@
         "defaultValue": "'unpkg'"
       }
     ],
+    "PlausibleAnalyticsOptionsSchema": [
+      {
+        "name": "scriptId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "customProperties",
+        "type": "Record<string, any>",
+        "required": false
+      },
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "fileDownloads",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "hashBasedRouting",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "autoCapturePageviews",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "captureOnLocalhost",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackForms",
+        "type": "boolean",
+        "required": false
+      }
+    ],
     "PostHogOptions": [
       {
         "name": "apiKey",

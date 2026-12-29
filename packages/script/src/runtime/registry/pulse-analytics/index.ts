@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { PulseAnalyticsOptions } from './schema'
 
 export { PulseAnalyticsOptions }
@@ -110,7 +110,7 @@ export function useScriptPulseAnalytics<T extends PulseAnalyticsApi>(_options?: 
       state.queue.push([name, props, revenue])
   }
 
-  return useRegistryScript<T, typeof PulseAnalyticsOptions>('pulseAnalytics', options => ({
+  return useExternalRegistryScript<T, typeof PulseAnalyticsOptions>('pulseAnalytics', options => ({
     scriptInput: {
       'src': 'https://js.ciphera.net/script.js',
       'data-domain': options.domain,

@@ -1,7 +1,7 @@
 import type { PostHog, PostHogConfig } from 'posthog-js'
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useNpmRegistryScript } from '../../utils'
 import { PostHogOptions } from './schema'
 
 export { PostHogOptions }
@@ -34,9 +34,8 @@ export interface PostHogConsent {
 }
 
 export function useScriptPostHog<T extends PostHogApi>(_options?: PostHogInput): UseScriptContext<T, PostHogConsent> {
-  const instance = useRegistryScript<T, typeof PostHogOptions>('posthog', (options) => {
+  const instance = useNpmRegistryScript<T, typeof PostHogOptions>('posthog', (options) => {
     return {
-      scriptMode: 'npm', // Use NPM mode - no external script tag
       schema: import.meta.dev ? PostHogOptions : undefined,
       scriptOptions: {
         use() {

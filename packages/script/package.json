@@ -135,6 +135,7 @@
     "@nuxt/module-builder": "catalog:",
     "@speedcurve/lux": "catalog:",
     "@unhead/vue": "catalog:",
+    "rolldown": "catalog:",
     "rollup": "catalog:",
     "tsdown": "catalog:",
     "unhead": "catalog:",

@@ -2,7 +2,7 @@ import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead } from '@unhead/vue'
 /// <reference types="youtube" />
 import { watch } from 'vue'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 
 export interface YouTubePlayerApi {
   YT: {
@@ -39,7 +39,7 @@ declare global {
 export type YouTubePlayerInput = RegistryScriptInput
 
 export function useScriptYouTubePlayer<T extends YouTubePlayerApi>(_options: YouTubePlayerInput): UseScriptContext<T> {
-  const instance = useRegistryScript<T>('youtubePlayer', () => ({
+  const instance = useExternalRegistryScript<T>('youtubePlayer', () => ({
     scriptInput: {
       src: 'https://www.youtube.com/iframe_api',
       crossorigin: false, // crossorigin can't be set or it breaks

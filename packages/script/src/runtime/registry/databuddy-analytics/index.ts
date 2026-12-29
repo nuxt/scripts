@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { DatabuddyAnalyticsOptions } from './schema'
 
 export { DatabuddyAnalyticsOptions }
@@ -53,7 +53,7 @@ declare global {
 }
 
 export function useScriptDatabuddyAnalytics<T extends DatabuddyAnalyticsApi>(_options?: DatabuddyAnalyticsInput) {
-  return useRegistryScript<T, typeof DatabuddyAnalyticsOptions>('databuddyAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof DatabuddyAnalyticsOptions>('databuddyAnalytics', (options) => {
     return {
       scriptInput: {
         // Default CDN script, can be overridden via scriptUrl

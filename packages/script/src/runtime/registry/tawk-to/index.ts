@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { joinURL } from 'ufo'
 import { ref } from 'vue'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { TawkToOptions } from './schema'
 
 export { TawkToOptions }
@@ -203,7 +203,7 @@ const visibilityCommands = new Set(['hideWidget', 'showWidget', 'toggleVisibilit
 const TAWK_PROXY_DECORATED = Symbol('nuxt-scripts.tawk-proxy-decorated')
 
 export function useScriptTawkTo<T extends TawkToProxyApi>(_options?: TawkToInput): UseScriptContext<T> & TawkToEvents {
-  const instance = useRegistryScript<T, typeof TawkToOptions>('tawkTo', options => ({
+  const instance = useExternalRegistryScript<T, typeof TawkToOptions>('tawkTo', options => ({
     scriptInput: {
       src: joinURL('https://embed.tawk.to', options.propertyId, options.widgetId),
       async: true,

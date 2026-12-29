@@ -1,5 +1,5 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { MixpanelAnalyticsOptions } from './schema'
 
 export { MixpanelAnalyticsOptions }
@@ -40,7 +40,7 @@ export interface MixpanelConsent {
 }
 
 export function useScriptMixpanelAnalytics<T extends MixpanelAnalyticsApi>(_options?: MixpanelAnalyticsInput): UseScriptContext<T, MixpanelConsent> {
-  const instance = useRegistryScript<T, typeof MixpanelAnalyticsOptions>('mixpanelAnalytics', (options) => {
+  const instance = useExternalRegistryScript<T, typeof MixpanelAnalyticsOptions>('mixpanelAnalytics', (options) => {
     return {
       scriptInput: {
         src: 'https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js',

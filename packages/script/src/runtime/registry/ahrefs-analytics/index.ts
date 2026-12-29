@@ -1,5 +1,5 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { AhrefsAnalyticsOptions } from './schema'
 
 export { AhrefsAnalyticsOptions }
@@ -48,7 +48,7 @@ declare global {
 export function useScriptAhrefsAnalytics<T extends AhrefsAnalyticsApi>(
   _options?: AhrefsAnalyticsInput,
 ): UseScriptContext<T> {
-  return useRegistryScript<T, typeof AhrefsAnalyticsOptions>('ahrefsAnalytics', options => ({
+  return useExternalRegistryScript<T, typeof AhrefsAnalyticsOptions>('ahrefsAnalytics', options => ({
     scriptInput: {
       'src': 'https://analytics.ahrefs.com/analytics.js',
       'data-key': options.key,

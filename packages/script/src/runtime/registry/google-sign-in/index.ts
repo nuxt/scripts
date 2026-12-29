@@ -1,5 +1,5 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
-import { useRegistryScript } from '#nuxt-scripts/utils'
+import { useExternalRegistryScript } from '../../utils'
 import { GoogleSignInOptions } from './schema'
 
 // Credential response from One Tap or button flow
@@ -134,7 +134,7 @@ export interface GoogleSignInHelpers {
 }
 
 export function useScriptGoogleSignIn<T extends GoogleSignInApi>(_options?: GoogleSignInInput): UseScriptContext<T> & GoogleSignInHelpers {
-  const instance = useRegistryScript<T, typeof GoogleSignInOptions>(_options?.key || 'googleSignIn', (options) => {
+  const instance = useExternalRegistryScript<T, typeof GoogleSignInOptions>(_options?.key || 'googleSignIn', (options) => {
     return {
       scriptInput: {
         src: 'https://accounts.google.com/gsi/client',

@@ -1,6 +1,6 @@
 import type { PayPalV6Namespace } from '@paypal/paypal-js/sdk-v6'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { PayPalOptions } from './schema'
 
 export { PayPalOptions }
@@ -20,7 +20,7 @@ declare global {
 export type PayPalInput = RegistryScriptInput<typeof PayPalOptions>
 
 export function useScriptPayPal<T extends PayPalApi>(_options?: PayPalInput) {
-  return useRegistryScript<T, typeof PayPalOptions>('paypal', (options) => {
+  return useExternalRegistryScript<T, typeof PayPalOptions>('paypal', (options) => {
     if (options?.sandbox === undefined) {
       options.sandbox = import.meta.dev
     }

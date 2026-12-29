@@ -1,7 +1,7 @@
 import type { InferInput } from 'valibot'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { joinURL } from 'ufo'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { IntercomOptions } from './schema'
 
 export { IntercomOptions }
@@ -43,7 +43,7 @@ declare global {
 }
 
 export function useScriptIntercom<T extends IntercomApi>(_options?: IntercomInput) {
-  return useRegistryScript<T, typeof IntercomOptions>('intercom', options => ({
+  return useExternalRegistryScript<T, typeof IntercomOptions>('intercom', options => ({
     scriptInput: {
       src: joinURL(`https://widget.intercom.io/widget`, options?.app_id || ''),
     },

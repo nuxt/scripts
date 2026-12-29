@@ -1,6 +1,6 @@
 import type { UseScriptInput } from '@unhead/vue'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { XPixelOptions } from './schema'
 
 interface ContentProperties {
@@ -47,7 +47,7 @@ export { XPixelOptions }
 export type XPixelInput = RegistryScriptInput<typeof XPixelOptions, true, false>
 
 export function useScriptXPixel<T extends XPixelApi>(_options?: XPixelInput) {
-  return useRegistryScript<T, typeof XPixelOptions>('xPixel', (options) => {
+  return useExternalRegistryScript<T, typeof XPixelOptions>('xPixel', (options) => {
     return ({
       scriptInput: {
         src: 'https://static.ads-twitter.com/uwt.js',

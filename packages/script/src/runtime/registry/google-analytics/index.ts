@@ -1,7 +1,7 @@
 import type { ConsentState, RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import type { GcmConsentApi } from '../_gcm-consent'
 import { withQuery } from 'ufo'
-import { scriptProxyEndpoint, useRegistryScript } from '#nuxt-scripts/utils'
+import { scriptProxyEndpoint, useGoogleRegistryScript } from '#nuxt-scripts/utils'
 import { GoogleAnalyticsOptions } from './schema'
 
 export type GtagCustomParams = Record<string, any>
@@ -113,7 +113,7 @@ export { GoogleAnalyticsOptions }
 export type GoogleAnalyticsInput = RegistryScriptInput<typeof GoogleAnalyticsOptions>
 
 export function useScriptGoogleAnalytics<T extends GoogleAnalyticsApi>(_options?: GoogleAnalyticsInput & { onBeforeGtagStart?: (gtag: GTag) => void }): UseScriptContext<T, GcmConsentApi> {
-  return useRegistryScript<T, typeof GoogleAnalyticsOptions>(_options?.key || 'googleAnalytics', (options) => {
+  return useGoogleRegistryScript<T, typeof GoogleAnalyticsOptions>(_options?.key || 'googleAnalytics', (options) => {
     const dataLayerName = options?.l ?? 'dataLayer'
     const collectionEndpoint = import.meta.client
       ? scriptProxyEndpoint('googleAnalytics', (options as GoogleAnalyticsInput)?.scriptOptions)

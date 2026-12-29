@@ -7,13 +7,13 @@ import { useScriptYouTubePlayer } from '../../packages/script/src/runtime/regist
 
 const mocks = vi.hoisted(() => ({
   definition: undefined as any,
-  useRegistryScript: vi.fn(),
+  useExternalRegistryScript: vi.fn(),
 }))
 
 vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: mocks.useRegistryScript,
+  useExternalRegistryScript: mocks.useExternalRegistryScript,
 }))
 
 function createResolverWait() {
@@ -32,7 +32,7 @@ describe('youtube player lifecycle', () => {
     vi.clearAllMocks()
     delete window.onYouTubeIframeAPIReady
     delete (window as any).YT
-    mocks.useRegistryScript.mockImplementation((_key, factory) => {
+    mocks.useExternalRegistryScript.mockImplementation((_key, factory) => {
       mocks.definition = factory({})
       return {
         status: ref('awaitingLoad'),

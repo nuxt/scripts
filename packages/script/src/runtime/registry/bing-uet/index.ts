@@ -1,5 +1,5 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { BingUetOptions } from './schema'
 
 export { BingUetOptions }
@@ -250,7 +250,7 @@ export interface BingUetConsent {
 }
 
 export function useScriptBingUet<T extends BingUetApi>(_options?: BingUetInput & { onBeforeUetStart?: (uetq: BingUetQueue) => void }): UseScriptContext<T, BingUetConsent> {
-  const instance = useRegistryScript<T, typeof BingUetOptions>('bingUet', options => ({
+  const instance = useExternalRegistryScript<T, typeof BingUetOptions>('bingUet', options => ({
     scriptInput: {
       src: 'https://bat.bing.com/bat.js',
       crossorigin: false,

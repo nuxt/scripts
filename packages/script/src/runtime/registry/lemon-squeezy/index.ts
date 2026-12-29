@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 
 export type LemonSqueezyInput = RegistryScriptInput
 
@@ -69,7 +69,7 @@ declare global {
 }
 
 export function useScriptLemonSqueezy<T extends LemonSqueezyApi>(_options?: LemonSqueezyInput) {
-  return useRegistryScript<T>('lemonSqueezy', () => ({
+  return useExternalRegistryScript<T>('lemonSqueezy', () => ({
     scriptInput: {
       src: 'https://assets.lemonsqueezy.com/lemon.js',
       crossorigin: false,

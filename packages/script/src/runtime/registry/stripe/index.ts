@@ -1,7 +1,7 @@
 import type { StripeConstructor } from '@stripe/stripe-js'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { withQuery } from 'ufo'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { StripeOptions } from './schema'
 
 export { StripeOptions }
@@ -13,7 +13,7 @@ export interface StripeApi {
 }
 
 export function useScriptStripe<T extends StripeApi>(_options?: StripeInput) {
-  return useRegistryScript<T, typeof StripeOptions>('stripe', options => ({
+  return useExternalRegistryScript<T, typeof StripeOptions>('stripe', options => ({
     scriptInput: {
       src: withQuery(
         `https://js.stripe.com/${options?.version || 'basil'}/stripe.js`,

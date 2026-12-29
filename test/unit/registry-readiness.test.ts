@@ -10,7 +10,7 @@ import { useScriptUsercentrics } from '../../packages/script/src/runtime/registr
 
 const mocks = vi.hoisted(() => ({
   definitions: new Map<string, any>(),
-  useRegistryScript: vi.fn(),
+  useExternalRegistryScript: vi.fn(),
   useScript: vi.fn(),
   resolveScriptKey: (input: any) => input.key || input.src || (typeof input.innerHTML === 'string' ? input.innerHTML : ''),
   createError: vi.fn(),
@@ -32,7 +32,7 @@ vi.mock('nuxt/app', () => ({
 }))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: mocks.useRegistryScript,
+  useExternalRegistryScript: mocks.useExternalRegistryScript,
 }))
 
 vi.mock('../../packages/script/src/runtime/composables/useScript', () => ({
@@ -68,7 +68,7 @@ describe('registry script readiness resolvers', () => {
     delete window.CRISP_READY_TRIGGER
     delete window.__ucCmp
     delete window.Tawk_API
-    mocks.useRegistryScript.mockImplementation((key, factory) => {
+    mocks.useExternalRegistryScript.mockImplementation((key, factory) => {
       const options = {
         crisp: { id: 'website-id' },
         googleMaps: { apiKey: 'maps-key' },
@@ -194,7 +194,7 @@ describe('registry script readiness resolvers', () => {
   // path becomes unreachable (every call warns and silently drops the data).
   // It stays open until the embed script is actually requested (status leaves
   // `awaitingLoad`), which happens at the trigger (default: onMounted), not at
-  // composable-call time. This exercises the real useRegistryScript wiring by
+  // composable-call time. This exercises the real useExternalRegistryScript wiring by
   // only mocking the `useScript` composable.
   it('keeps setVisitor working after the composable call until the embed script is actually requested', async () => {
     vi.resetModules()
@@ -274,7 +274,7 @@ describe('registry script readiness resolvers', () => {
   it('resyncs isHidden for every caller, not only the first', () => {
     window.Tawk_API = { isChatHidden: vi.fn(() => false) } as any
     const sharedScript: any = { proxy: new Proxy({}, { get: () => () => {} }) }
-    mocks.useRegistryScript.mockImplementation((key: string, factory: (o: any) => any) => {
+    mocks.useExternalRegistryScript.mockImplementation((key: string, factory: (o: any) => any) => {
       mocks.definitions.set(key, factory({ propertyId: 'test-property', widgetId: 'test-widget' }))
       const scope = Object.create(sharedScript)
       scope.status = ref('awaitingLoad')

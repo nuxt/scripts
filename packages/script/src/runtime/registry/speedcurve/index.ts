@@ -5,7 +5,7 @@ import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead, useNuxtApp, useRouter } from 'nuxt/app'
 import { speedcurveLuxSnippet } from '#build/nuxt-scripts-snippets'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { afterNextPaint } from '../../utils/after-next-paint'
 import { SpeedCurveOptions } from './schema'
 
@@ -65,7 +65,7 @@ let luxWired = false
 let teardownAutoTracker = () => {}
 
 export function useScriptSpeedCurve<T extends SpeedCurveApi>(_options?: SpeedCurveInput): UseScriptContext<T> {
-  return useRegistryScript<T, typeof SpeedCurveOptions>('speedcurve', options => ({
+  return useExternalRegistryScript<T, typeof SpeedCurveOptions>('speedcurve', options => ({
     scriptInput: {
       src: `https://cdn.speedcurve.com/js/lux.js?id=${options.id}`,
       crossorigin: 'anonymous',

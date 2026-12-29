@@ -7,13 +7,13 @@ import { useScriptPulseAnalytics } from '../../packages/script/src/runtime/regis
 
 const mocks = vi.hoisted(() => ({
   definition: undefined as any,
-  useRegistryScript: vi.fn(),
+  useExternalRegistryScript: vi.fn(),
 }))
 
 vi.mock('@unhead/vue', () => ({ useHead: vi.fn() }))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: mocks.useRegistryScript,
+  useExternalRegistryScript: mocks.useExternalRegistryScript,
 }))
 
 const QUEUE_KEY = Symbol.for('nuxt-scripts.pulse-queue')
@@ -23,7 +23,7 @@ function queue(): unknown[] {
 }
 
 function setup(options: Record<string, unknown> = { domain: 'example.com' }) {
-  mocks.useRegistryScript.mockImplementation((_key: string, factory: (o: any) => any) => {
+  mocks.useExternalRegistryScript.mockImplementation((_key: string, factory: (o: any) => any) => {
     mocks.definition = factory(options)
     return { status: ref('awaitingLoad'), signal: new AbortController().signal, load: vi.fn() }
   })

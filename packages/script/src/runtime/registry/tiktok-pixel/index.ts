@@ -1,7 +1,7 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { withQuery } from 'ufo'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { TikTokPixelOptions } from './schema'
 
 type StandardEvents
@@ -177,7 +177,7 @@ export interface TikTokPixelConsent {
 }
 
 export function useScriptTikTokPixel<T extends TikTokPixelApi>(_options?: TikTokPixelInput): UseScriptContext<T, TikTokPixelConsent> {
-  const instance = useRegistryScript<T, typeof TikTokPixelOptions>('tiktokPixel', options => ({
+  const instance = useExternalRegistryScript<T, typeof TikTokPixelOptions>('tiktokPixel', options => ({
     scriptInput: {
       src: withQuery(tiktokPixelSrc(options?.region), {
         sdkid: options?.id,

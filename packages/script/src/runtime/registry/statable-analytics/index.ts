@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { StatableAnalyticsOptions } from './schema'
 
 export { StatableAnalyticsOptions }
@@ -26,7 +26,7 @@ declare global {
 const DEFAULT_HOST = 'https://statable.com'
 
 export function useScriptStatableAnalytics<T extends StatableAnalyticsApi>(_options?: StatableAnalyticsInput) {
-  return useRegistryScript<T, typeof StatableAnalyticsOptions>('statableAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof StatableAnalyticsOptions>('statableAnalytics', (options) => {
     const host = (options.host || DEFAULT_HOST).replace(/\/+$/, '')
     return {
       scriptInput: {

@@ -81,6 +81,7 @@ catalog:
   pathe: ^2.0.3
   playwright-core: ^1.65.2
   posthog-js: ^1.458.3
+  rolldown: ~1.4.0
   rollup: ^4.70.2
   semver: ^7.8.6
   shiki: ^4.6.1

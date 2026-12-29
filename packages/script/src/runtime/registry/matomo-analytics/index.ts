@@ -2,7 +2,7 @@ import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { withBase, withHttps, withoutProtocol, withoutTrailingSlash } from 'ufo'
 import { useScriptEventPage } from '../../composables/useScriptEventPage'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { MatomoAnalyticsOptions } from './schema'
 
 export { MatomoAnalyticsOptions }
@@ -29,7 +29,7 @@ export interface MatomoConsent {
 }
 
 export function useScriptMatomoAnalytics<T extends MatomoAnalyticsApi>(_options?: MatomoAnalyticsInput): UseScriptContext<T, MatomoConsent> {
-  const instance = useRegistryScript<T, typeof MatomoAnalyticsOptions>('matomoAnalytics', (options) => {
+  const instance = useExternalRegistryScript<T, typeof MatomoAnalyticsOptions>('matomoAnalytics', (options) => {
     const normalizedCloudId = options?.cloudId ? withoutTrailingSlash(withoutProtocol(options.cloudId)) : undefined
     const origin = options?.matomoUrl ? options.matomoUrl : `https://cdn.matomo.cloud/${normalizedCloudId}/`
     const _paq = import.meta.client ? (window._paq = window._paq || []) : []

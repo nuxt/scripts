@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { FathomAnalyticsOptions } from './schema'
 
 export { FathomAnalyticsOptions }
@@ -26,7 +26,7 @@ declare global {
 }
 
 export function useScriptFathomAnalytics<T extends FathomAnalyticsApi>(_options?: FathomAnalyticsInput) {
-  return useRegistryScript<T, typeof FathomAnalyticsOptions>('fathomAnalytics', options => ({
+  return useExternalRegistryScript<T, typeof FathomAnalyticsOptions>('fathomAnalytics', options => ({
     scriptInput: {
       src: 'https://cdn.usefathom.com/script.js',
       // append the data attr's

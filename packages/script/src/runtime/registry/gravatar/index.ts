@@ -1,6 +1,6 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { scriptsPrefix, useRegistryScript } from '#nuxt-scripts/utils'
 import { useScriptProxyUrl } from '../../composables/useScriptProxyUrl'
+import { scriptsPrefix, useExternalRegistryScript } from '../../utils'
 import { GravatarOptions } from './schema'
 
 export { GravatarOptions } from './schema'
@@ -22,7 +22,7 @@ export interface GravatarApi {
 }
 
 export function useScriptGravatar<T extends GravatarApi>(_options?: GravatarInput) {
-  return useRegistryScript<T, typeof GravatarOptions>(_options?.key || 'gravatar', (options) => {
+  return useExternalRegistryScript<T, typeof GravatarOptions>(_options?.key || 'gravatar', (options) => {
     const size = options?.size ?? 80
     const defaultImg = options?.default ?? 'mp'
     const rating = options?.rating ?? 'g'

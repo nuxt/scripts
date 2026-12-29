@@ -1,7 +1,7 @@
 import type * as MapLibre from 'maplibre-gl'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { configureMapLibreWorker, ensureMapLibreStyles } from '../../maplibre-styles'
-import { useRegistryScript } from '../../utils'
+import { useNpmRegistryScript } from '../../utils'
 import { MapLibreOptions } from './schema'
 
 export { MapLibreOptions }
@@ -24,12 +24,11 @@ declare global {
  * `maplibre-gl` package instead of a CDN script tag.
  */
 export function useScriptMapLibre<T extends MapLibreApi>(_options?: MapLibreInput) {
-  return useRegistryScript<T, typeof MapLibreOptions>('maplibre', (options) => {
+  return useNpmRegistryScript<T, typeof MapLibreOptions>('maplibre', (options) => {
     const injectStyles = options?.injectStyles !== false
     const stylesheetUrl = options?.stylesheetUrl
 
     return {
-      scriptMode: 'npm',
       schema: import.meta.dev ? MapLibreOptions : undefined,
       scriptOptions: {
         use() {

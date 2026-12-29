@@ -1,19 +1,6 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { any, array, boolean, object, optional, record, string } from 'valibot'
-import { useRegistryScript } from '../../utils'
-
-const PlausibleAnalyticsOptionsSchema = object({
-  scriptId: string(),
-  customProperties: optional(record(string(), any())),
-  endpoint: optional(string()),
-  fileDownloads: optional(object({
-    fileExtensions: optional(array(string())),
-  })),
-  hashBasedRouting: optional(boolean()),
-  autoCapturePageviews: optional(boolean()),
-  captureOnLocalhost: optional(boolean()),
-  trackForms: optional(boolean()),
-})
+import { useExternalRegistryScript } from '../../utils'
+import { PlausibleAnalyticsOptionsSchema } from './schema'
 
 /**
  * Plausible Analytics options
@@ -88,7 +75,7 @@ declare global {
 }
 
 export function useScriptPlausibleAnalytics<T extends PlausibleAnalyticsApi>(_options?: PlausibleAnalyticsInput) {
-  return useRegistryScript<T, typeof PlausibleAnalyticsOptionsSchema>('plausibleAnalytics', (options) => {
+  return useExternalRegistryScript<T, typeof PlausibleAnalyticsOptionsSchema>('plausibleAnalytics', (options) => {
     const initOptions: PlausibleInitOptions = {}
     if (options?.customProperties)
       initOptions.customProperties = options.customProperties

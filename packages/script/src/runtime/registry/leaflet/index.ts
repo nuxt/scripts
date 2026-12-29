@@ -1,7 +1,7 @@
 import type * as Leaflet from 'leaflet'
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
 import { configureLeafletDefaultIcons, ensureLeafletStyles } from '../../leaflet-styles'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { LeafletOptions } from './schema'
 
 export { LeafletOptions }
@@ -21,7 +21,7 @@ declare global {
 }
 
 export function useScriptLeaflet<T extends LeafletApi>(_options?: LeafletInput) {
-  return useRegistryScript<T, typeof LeafletOptions>('leaflet', (options, context) => {
+  return useExternalRegistryScript<T, typeof LeafletOptions>('leaflet', (options, context) => {
     const injectStyles = options?.injectStyles !== false
     const usesDefaultSource = !context.scriptInput?.src
     return {

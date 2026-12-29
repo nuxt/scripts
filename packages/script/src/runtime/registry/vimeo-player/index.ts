@@ -2,7 +2,7 @@ import type Vimeo from '@vimeo/player'
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead } from '@unhead/vue'
 import { watch } from 'vue'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 
 type Constructor<T extends new (...args: any) => any> = T extends new (...args: infer A) => infer R ? new (...args: A) => R : never
 
@@ -23,7 +23,7 @@ declare global {
 }
 
 export function useScriptVimeoPlayer<T extends VimeoPlayerApi>(_options?: VimeoPlayerInput): UseScriptContext<T> {
-  const instance = useRegistryScript<T>('vimeoPlayer', () => ({
+  const instance = useExternalRegistryScript<T>('vimeoPlayer', () => ({
     scriptInput: {
       src: 'https://player.vimeo.com/api/player.js',
     },

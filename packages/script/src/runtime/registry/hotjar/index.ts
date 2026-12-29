@@ -1,5 +1,5 @@
 import type { RegistryScriptInput } from '#nuxt-scripts/types'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { HotjarOptions } from './schema'
 
 export { HotjarOptions }
@@ -22,7 +22,7 @@ declare global {
 export type HotjarInput = RegistryScriptInput<typeof HotjarOptions, true, false>
 
 export function useScriptHotjar<T extends HotjarApi>(_options?: HotjarInput) {
-  return useRegistryScript<T, typeof HotjarOptions>('hotjar', options => ({
+  return useExternalRegistryScript<T, typeof HotjarOptions>('hotjar', options => ({
     scriptInput: {
       src: `https://static.hotjar.com/c/hotjar-${options?.id}.js?sv=${options?.sv || 6}`,
     },

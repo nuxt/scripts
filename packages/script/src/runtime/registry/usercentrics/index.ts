@@ -1,7 +1,7 @@
 import type { RegistryScriptInput, UseScriptContext } from '#nuxt-scripts/types'
 import { useHead } from '@unhead/vue'
 import { logger } from '../../logger'
-import { useRegistryScript } from '../../utils'
+import { useExternalRegistryScript } from '../../utils'
 import { UsercentricsOptions } from './schema'
 
 export { UsercentricsOptions }
@@ -90,7 +90,7 @@ export interface UsercentricsConsent {
 export function useScriptUsercentrics<T extends UsercentricsApi>(
   _options?: UsercentricsInput,
 ): UseScriptContext<T, UsercentricsConsent> {
-  const instance = useRegistryScript<T, typeof UsercentricsOptions>('usercentrics', (options) => {
+  const instance = useExternalRegistryScript<T, typeof UsercentricsOptions>('usercentrics', (options) => {
     if (import.meta.client && options.autoblocker) {
       useHead({
         script: [{
