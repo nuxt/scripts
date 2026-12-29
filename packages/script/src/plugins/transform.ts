@@ -64,7 +64,7 @@ export interface RenderedScriptMeta {
 export interface AssetBundlerTransformerOptions {
   moduleDetected?: (module: string) => void
   assetsBaseURL?: string
-  scripts?: Required<RegistryScript>[]
+  scripts?: RegistryScript[]
   /**
    * Merged configuration from both scripts.registry and runtimeConfig.public.scripts
    * Used to provide default options to script bundling functions when no arguments are provided
@@ -301,6 +301,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
             // we're either dealing with useScript or an integration such as useScriptHotjar, we need to handle
             // both cases
               const fnName = (_node as any).callee?.name
+              const script = options.scripts?.find(entry => entry.import?.name === fnName)
               const node = _node as any
               let scriptSrcNode: { start: number, end: number, value: any } | undefined
               let src: false | string | undefined
@@ -320,9 +321,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 }
               }
               else {
-              // find the registry node
-                const registryNode = options.scripts?.find(i => i.import.name === fnName)
-                if (!registryNode || !registryNode.bundle) {
+                if (!script?.bundle) {
                 // Registry capabilities are a ceiling, including explicit bundle overrides.
                   return
                 }
@@ -331,10 +330,10 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 // canonical registry key for config and proxy lookups. Entries
                 // without a registryKey (hook-registered custom scripts) fall
                 // back to the key derived from the composable name.
-                registryKey = registryNode.registryKey ?? deriveRegistryKey(fnName)
+                registryKey = script.registryKey ?? deriveRegistryKey(fnName)
                 // this is only needed when we have a dynamic src that we need to compute
-                const bundleResolve = getBundleResolve(registryNode as RegistryScript)
-                if (!bundleResolve && !registryNode.src)
+                const bundleResolve = getBundleResolve(script)
+                if (!bundleResolve && !script.src)
                   return
 
                 // integration case
@@ -376,8 +375,8 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                   // not supported
                   if (src === false)
                     return
-                  if (!src && registryNode.src)
-                    src = registryNode.src
+                  if (!src && script.src)
+                    src = script.src
                 }
 
                 // Options passed as a variable, member or spread are runtime values. The
@@ -393,7 +392,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     return
                   // An active proxy depends on the rewritten script. Loading the original
                   // script would send collection requests directly to the vendor.
-                  const proxyConfigKey = registryNode.proxy ? (typeof registryNode.proxy === 'string' ? registryNode.proxy : registryKey) : undefined
+                  const proxyConfigKey = script.proxy ? (typeof script.proxy === 'string' ? script.proxy : registryKey) : undefined
                   if (callOption('proxy') !== false && proxyConfigKey && options.proxyConfiguredKeys?.has(registryKey) && options.proxyConfigs?.[proxyConfigKey])
                     throw new Error(`[Nuxt Scripts: Bundle Transformer] \`${fnName}()\` options are not an inline object. The \`${registryKey}\` proxy rewrites the script at build time, so it needs inline options. Pass the options as an inline object.`)
                   if (nuxt.options.dev && !warnedNonLiteralOptions.has(fnName)) {
@@ -434,10 +433,7 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                 if (src) {
                   // Registry composables: bundle when the script declares bundle capability.
                   // Plain useScript() calls require explicit bundle: true opt-in.
-                  const registryScript = fnName !== 'useScript'
-                    ? options.scripts?.find(s => s.import.name === fnName)
-                    : undefined
-                  let canBundle = !!registryScript?.bundle
+                  let canBundle = fnName !== 'useScript' && !!script?.bundle
                   let forceDownload = false
                   let explicitBundleInCall = false
                   // useScript
@@ -524,7 +520,6 @@ export function NuxtScriptBundleTransformer(options: AssetBundlerTransformerOpti
                     const { url: _url, filename } = normalizeScriptData(src, assetsBaseURL)
                     // Get proxy rewrites if first-party is enabled, not opted out, and script supports it
                     // Use script's proxy alias if defined, otherwise fall back to registry key
-                    const script = options.scripts?.find(s => s.import.name === fnName)
                     const hasReverseProxy = !!script?.proxy
                     const proxyConfigKey = hasReverseProxy ? (typeof script?.proxy === 'string' ? script.proxy : registryKey) : undefined
                     const proxyConfig = !firstPartyOptOut && registryKey && options.proxyConfiguredKeys?.has(registryKey) && proxyConfigKey
