@@ -7,8 +7,16 @@ const src = computed(() => {
   const image = typeof logo === 'object' ? logo[colorMode.value] : logo
   if (!image?.startsWith('<svg'))
     return image
-  // SVG images cannot inherit the panel's text colour through an <img>.
-  const svg = image.replaceAll('currentColor', colorMode.value === 'dark' ? '#fff' : '#000')
+  // An <img> cannot inherit the panel's colour. Supply a default on the
+  // SVG root so a custom logo can still override it on individual shapes.
+  let svg = image
+  if (image.includes('currentColor')) {
+    const root = new DOMParser().parseFromString(image, 'image/svg+xml').documentElement
+    if (root.localName === 'svg' && !root.hasAttribute('color')) {
+      root.setAttribute('color', colorMode.value === 'dark' ? '#fff' : '#000')
+      svg = root.outerHTML
+    }
+  }
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 })
 </script>
