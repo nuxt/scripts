@@ -4,7 +4,7 @@ description: Show Google AdSense ads in your Nuxt app.
 links:
   - label: useScriptGoogleAdsense
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-adsense.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-adsense/index.ts
     size: xs
   - label: "<ScriptGoogleAdsense>"
     icon: i-simple-icons-github
@@ -212,3 +212,5 @@ See the official **Google AdSense guide**.
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/google-adsense/.docs/index.md -->

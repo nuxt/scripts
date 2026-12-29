@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -21,7 +21,7 @@ const REGISTRY_DIR = join(import.meta.dirname, '../../packages/script/src/runtim
  * like any other dependency-vs-dependency disagreement.
  */
 describe('registry global `Window` augmentations', () => {
-  const entries = readdirSync(REGISTRY_DIR).filter(f => f.endsWith('.ts'))
+  const entries = globSync('*/index.ts', { cwd: REGISTRY_DIR })
 
   it('finds registry sources to check', () => {
     expect(entries.length).toBeGreaterThan(0)

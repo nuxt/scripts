@@ -4,7 +4,7 @@ description: Add a lazy-loaded DeskCrew support widget to your Nuxt app.
 links:
   - label: useScriptDeskCrew
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/deskcrew.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/deskcrew/index.ts
     size: xs
   - label: "<ScriptDeskCrew>"
     icon: i-simple-icons-github
@@ -108,3 +108,5 @@ DeskCrew serves its widget from its own origin and derives its API endpoint from
 `src`, so this script does not support [bundling](/docs/guides/bundling) or
 [first-party mode](/docs/guides/first-party). It loads directly from `deskcrew.io`.
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/deskcrew/.docs/index.md -->

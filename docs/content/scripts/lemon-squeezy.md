@@ -4,7 +4,7 @@ description: Load Lemon.js or turn checkout links into lazy overlay triggers.
 links:
   - label: useScriptLemonSqueezy
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/lemon-squeezy.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/lemon-squeezy/index.ts
     size: xs
   - label: "<ScriptLemonSqueezy>"
     icon: i-simple-icons-github
@@ -132,3 +132,5 @@ proxy.Setup({
   <a href="https://harlantest.lemonsqueezy.com/buy/52a40427-36d2-4450-a514-ae80d9e1a333?embed=1" class="lemonsqueezy-button">Buy now</a>
 </template>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/lemon-squeezy/.docs/index.md -->

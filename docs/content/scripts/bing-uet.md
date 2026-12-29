@@ -4,7 +4,7 @@ description: Load Microsoft Advertising UET, send conversion events, and update 
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/bing-uet.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/bing-uet/index.ts
   size: xs
 ---
 
@@ -75,3 +75,5 @@ function grantConsent() {
 Microsoft requires sites using consent mode to send either `granted` or `denied` on each page. Its current enforcement covers the EEA, United Kingdom, and Switzerland.
 
 `onBeforeUetStart` remains available for any other pre-load setup.
+
+<!-- Generated from packages/script/src/runtime/registry/bing-uet/.docs/index.md -->

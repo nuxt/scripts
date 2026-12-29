@@ -4,7 +4,7 @@ description: Load PayPal's JavaScript SDK v6 and create checkout or messaging se
 links:
   - label: useScriptPayPal
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/paypal.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/paypal/index.ts
     size: xs
   - label: "<ScriptPayPalButtons>"
     icon: i-simple-icons-github
@@ -136,3 +136,5 @@ For triggers, proxying, and other script options, see [Registry Scripts](/docs/g
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/paypal/.docs/index.md -->

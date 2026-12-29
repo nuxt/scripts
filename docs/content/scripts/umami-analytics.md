@@ -6,7 +6,7 @@ seoDescription: Add Umami Analytics to a Nuxt app with one composable. Works wit
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/umami-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/umami-analytics/index.ts
     size: xs
 ---
 
@@ -93,3 +93,5 @@ useScriptUmamiAnalytics({
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/umami-analytics/.docs/index.md -->

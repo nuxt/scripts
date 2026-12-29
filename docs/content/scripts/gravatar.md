@@ -4,7 +4,7 @@ description: Render server-hashed, proxied Gravatar images from an email or hash
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/gravatar.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/gravatar/index.ts
   size: xs
 - label: "<ScriptGravatar>"
   icon: i-simple-icons-github
@@ -91,3 +91,5 @@ onLoaded((api) => {
   <img v-if="avatarUrl" :src="avatarUrl" alt="User avatar">
 </template>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/gravatar/.docs/index.md -->

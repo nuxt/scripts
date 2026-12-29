@@ -4,7 +4,7 @@ description: Load Stripe.js programmatically or embed a deferred Stripe Pricing 
 links:
   - label: useScriptStripe
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/stripe.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/stripe/index.ts
     size: xs
   - label: "<ScriptStripePricingTable>"
     icon: i-simple-icons-github
@@ -135,3 +135,5 @@ onMounted(() => {
   <div ref="paymentEl" />
 </template>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/stripe/.docs/index.md -->

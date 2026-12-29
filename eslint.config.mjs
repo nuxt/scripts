@@ -11,6 +11,9 @@ export default antfu(
       'playground/**',
       'client/**',
       'examples/**',
+      'packages/script/src/runtime/registry/*/.docs/**',
+      'packages/script/src/runtime/registry.generated.ts',
+      'scripts/scratchpad/**',
     ],
     rules: {
       'no-use-before-define': 'off',
@@ -57,7 +60,7 @@ export default antfu(
     },
   },
   {
-    files: ['**/registry/google-*.ts'],
+    files: ['**/registry/google-*/index.ts'],
     rules: {
       'unused-imports/no-unused-vars': 'off',
     },

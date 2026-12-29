@@ -126,3 +126,5 @@ The rendered embed loads no Instagram JavaScript, forwards no Meta `Set-Cookie` 
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/instagram-embed/.docs/index.md -->

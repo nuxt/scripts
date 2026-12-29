@@ -6,7 +6,7 @@ seoDescription: Load the Google Analytics gtag.js script in Nuxt. Send page view
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-analytics/index.ts
     size: xs
 ---
 
@@ -245,3 +245,5 @@ For consent mode setup, see the [Consent Guide](/docs/guides/consent).
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/google-analytics/.docs/index.md -->

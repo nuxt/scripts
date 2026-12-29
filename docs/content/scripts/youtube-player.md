@@ -6,7 +6,7 @@ seoDescription: Embed YouTube videos in Nuxt with a lazy thumbnail. The iframe p
 links:
   - label: useScriptYouTubePlayer
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/youtube-player.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/youtube-player/index.ts
     size: xs
   - label: "<ScriptYouTubePlayer>"
     icon: i-simple-icons-github
@@ -258,3 +258,5 @@ function play() {
   </div>
 </template>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/youtube-player/.docs/index.md -->

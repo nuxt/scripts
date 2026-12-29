@@ -4,7 +4,7 @@ import { useScriptGoogleAnalytics } from '../../packages/script/src/runtime/regi
 const mocks = vi.hoisted(() => ({ endpoint: undefined as string | undefined, definition: undefined as any }))
 vi.mock('#nuxt-scripts/utils', () => ({
   scriptProxyEndpoint: (_key: string, options: any) => options?.proxy === false ? undefined : mocks.endpoint,
-  useRegistryScript: (_key: string, factory: (options: any) => any, options: any) => {
+  useGoogleRegistryScript: (_key: string, factory: (options: any) => any, options: any) => {
     mocks.definition = factory(options)
     return {}
   },

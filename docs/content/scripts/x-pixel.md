@@ -4,7 +4,7 @@ description: Send X Ads conversions with browser and server event deduplication.
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/x-pixel.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/x-pixel/index.ts
   size: xs
 ---
 
@@ -25,6 +25,8 @@ When you send the same conversion from the browser and a server integration, giv
 ```ts
 const { proxy } = useScriptXPixel({ id: 'YOUR_PIXEL_ID' })
 
+const order = { id: 'ORDER-123', total: 20, items: [{ id: 'SKU-1', quantity: 2 }] }
+
 proxy.twq('event', 'YOUR_EVENT_ID', {
   conversion_id: order.id,
   value: order.total,
@@ -40,3 +42,5 @@ The current Nuxt Scripts type requires `contents` for every event. X lists it as
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/x-pixel/.docs/index.md -->

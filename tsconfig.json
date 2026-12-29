@@ -5,6 +5,7 @@
   },
   "exclude": [
     "docs",
+    "packages/script/src/runtime/registry/*/.docs/**",
     "playground",
     "packages/devtools-app",
     "scripts",

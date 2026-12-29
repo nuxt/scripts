@@ -54,7 +54,7 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "nuxt-module-build prepare && tsdown",
+    "build": "node ../../scripts/generate-registry-types.ts && nuxt-module-build prepare && tsdown",
     "dev:prepare": "pnpm run build"
   },
   "peerDependencies": {
@@ -135,6 +135,7 @@
     "@nuxt/module-builder": "catalog:",
     "@speedcurve/lux": "catalog:",
     "@unhead/vue": "catalog:",
+    "rolldown": "catalog:",
     "rollup": "catalog:",
     "tsdown": "catalog:",
     "unhead": "catalog:",

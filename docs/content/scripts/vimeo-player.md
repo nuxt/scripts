@@ -6,7 +6,7 @@ seoDescription: Embed Vimeo videos in Nuxt with a lazy placeholder. The Vimeo pl
 links:
   - label: useScriptVimeoPlayer
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/vimeo-player.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/vimeo-player/index.ts
     size: xs
   - label: "<ScriptVimeoPlayer>"
     icon: i-simple-icons-github
@@ -258,3 +258,5 @@ function play() {
   </div>
 </template>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/vimeo-player/.docs/index.md -->

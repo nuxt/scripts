@@ -4,13 +4,7 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.sha }}
@@ -20,7 +14,27 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-26.04-arm
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':!*.md' ':!docs/**' ':!packages/script/src/runtime/registry/*/.docs/**'; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
+    needs: changes
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
@@ -40,18 +54,23 @@ jobs:
       - name: Install dependencies
         run: pnpm i
 
-      - name: Check generated registry types
+      - name: Check generated registry, skill and docs
         run: |
           pnpm generate:types
-          if ! git diff --exit-code -- packages/script/src/registry-types.json; then
-            echo "::error file=packages/script/src/registry-types.json::The generated registry types are out of date. Run \`pnpm generate:types\` and commit the result."
+          changes=$(git status --short -- packages/script/src/runtime/registry.generated.ts packages/script/src/registry-types.json packages/script/skills/nuxt-scripts/references/registry.md docs/content/scripts)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::Run pnpm generate:types and commit the generated files."
             exit 1
           fi
 
       - name: Lint
+        if: needs.changes.outputs.code == 'true'
         run: pnpm lint
 
   typecheck:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
@@ -81,6 +100,8 @@ jobs:
         run: pnpm run --if-present test:attw
 
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout
@@ -107,6 +128,8 @@ jobs:
         run: pnpm build
 
   test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04-arm
 
     steps:
@@ -153,6 +176,8 @@ jobs:
           done
 
   nuxt-5:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04-arm
     name: Nuxt 5 compatibility
     env:
@@ -209,6 +234,8 @@ jobs:
           done
 
   nitro-3:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04-arm
     name: Nitro 3 compatibility
     steps:

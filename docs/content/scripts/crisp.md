@@ -4,7 +4,7 @@ description: Add a lazy-loaded Crisp chat launcher to your Nuxt app.
 links:
   - label: useScriptCrisp
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/crisp.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/crisp/index.ts
     size: xs
   - label: "<ScriptCrisp>"
     icon: i-simple-icons-github
@@ -212,3 +212,5 @@ proxy.set('user:nickname', 'Harlan')
 proxy.do('chat:open')
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/crisp/.docs/index.md -->

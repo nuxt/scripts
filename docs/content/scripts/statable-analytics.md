@@ -4,7 +4,7 @@ description: Load the Statable tracker and record custom events.
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/statable-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/statable-analytics/index.ts
     size: xs
 ---
 
@@ -89,3 +89,5 @@ useScriptStatableAnalytics({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/statable-analytics/.docs/index.md -->

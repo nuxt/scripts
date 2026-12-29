@@ -3,7 +3,9 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { walk } from 'oxc-walker'
 import { parseSync } from 'vite'
+import { discoverScripts, renderRegistry } from './registry-discovery.ts'
 import { parseSchemaComments } from './registry-doc-comments.ts'
+import { generateRegistryDocs } from './registry-docs.ts'
 
 const registryDir = join(import.meta.dirname, '..', 'packages', 'script', 'src', 'runtime', 'registry')
 const componentsDir = join(import.meta.dirname, '..', 'packages', 'script', 'src', 'runtime', 'components')
@@ -122,12 +124,13 @@ function extractSchemaFields(node: any, source: string, code: string): SchemaFie
 
 // --- Registry type extraction ---
 
-// Pre-parse schemas.ts to look up re-exported schema declarations
-const schemasSource = readFileSync(join(registryDir, 'schemas.ts'), 'utf-8')
+const scripts = discoverScripts(registryDir)
+const slugs = scripts.map(script => script.slug)
 const schemaDeclarations = new Map<string, string>()
 const schemaFields: Record<string, SchemaFieldMeta[]> = {}
-{
-  const { program } = parseSync('schemas.ts', schemasSource)
+function readSchema(file: string) {
+  const schemasSource = readFileSync(file, 'utf8')
+  const { program } = parseSync(file, schemasSource)
   for (const node of program.body) {
     if (node.type === 'ExportNamedDeclaration' && node.declaration?.type === 'VariableDeclaration') {
       const declarator = node.declaration.declarations[0]
@@ -172,7 +175,7 @@ function extractDeclarations(source: string, fileName: string): ExtractedDeclara
         code: source.slice(node.start, node.end),
       })
     }
-    // Handle re-exports like `export { XxxOptions } from './schemas'`
+    // Handle re-exports like `export { XxxOptions } from './schema'`
     else if (node.type === 'ExportNamedDeclaration' && !node.declaration && node.specifiers?.length) {
       for (const spec of node.specifiers) {
         const name = spec.exported?.name || spec.local?.name
@@ -663,15 +666,21 @@ function extractComponentMeta(scriptSource: string, fileName: string, namedTypes
 
 // --- Main ---
 
-// 1. Generate registry-types.json
-const registryFiles = readdirSync(registryDir).filter(f => f.endsWith('.ts') && f !== 'schemas.ts')
-const types: Record<string, ExtractedDeclaration[]> = {}
+writeFileSync(join(registryDir, '../registry.generated.ts'), renderRegistry(scripts))
+generateRegistryDocs(registryDir, slugs, join(import.meta.dirname, '../docs/content/scripts'))
 
-for (const file of registryFiles) {
-  const source = readFileSync(join(registryDir, file), 'utf-8')
-  const declarations = extractDeclarations(source, file)
-  if (declarations.length)
-    types[file.replace('.ts', '')] = declarations
+const types: Record<string, ExtractedDeclaration[]> = {}
+readSchema(join(registryDir, '_consent-schema.ts'))
+for (const { slug, input } of scripts) {
+  const schema = join(registryDir, slug, 'schema.ts')
+  if (existsSync(schema))
+    readSchema(schema)
+  if (input) {
+    const file = join(registryDir, slug, 'index.ts')
+    const declarations = extractDeclarations(readFileSync(file, 'utf8'), file)
+    if (declarations.length)
+      types[slug] = declarations
+  }
 }
 
 // 2. Extract component props and add to registry types
@@ -720,53 +729,20 @@ for (const filePath of componentFiles) {
   }
 }
 
-// Map component names to doc slugs
-// Components that share a doc page with a registry script
-const componentToSlug: Record<string, string> = {
-  ScriptYouTubePlayer: 'youtube-player',
-  ScriptVimeoPlayer: 'vimeo-player',
-  ScriptGoogleMaps: 'google-maps',
-  ScriptGoogleMapsMarker: 'google-maps',
-  ScriptGoogleMapsCircle: 'google-maps',
-  ScriptGoogleMapsInfoWindow: 'google-maps',
-  ScriptGoogleMapsMarkerClusterer: 'google-maps',
-  ScriptGoogleMapsPolygon: 'google-maps',
-  ScriptGoogleMapsPolyline: 'google-maps',
-  ScriptGoogleMapsRectangle: 'google-maps',
-  ScriptGoogleMapsOverlayView: 'google-maps',
-  ScriptGoogleMapsGeoJson: 'google-maps',
-  ScriptLeafletMap: 'leaflet',
-  ScriptLeafletTileLayer: 'leaflet',
-  ScriptLeafletMarker: 'leaflet',
-  ScriptLeafletPopup: 'leaflet',
-  ScriptLeafletGeoJson: 'leaflet',
-  ScriptMapLibreMap: 'maplibre',
-  ScriptMapLibreMarker: 'maplibre',
-  ScriptMapLibrePopup: 'maplibre',
-  ScriptMapLibreGeoJson: 'maplibre',
-  ScriptMapLibreNavigationControl: 'maplibre',
-  ScriptMapLibreScaleControl: 'maplibre',
-  ScriptMapLibreGeolocateControl: 'maplibre',
-  ScriptMapLibreFullscreenControl: 'maplibre',
-  ScriptMapLibreAttributionControl: 'maplibre',
-  ScriptCarbonAds: 'carbon-ads',
-  ScriptCrisp: 'crisp',
-  ScriptIntercom: 'intercom',
-  ScriptGoogleAdsense: 'google-adsense',
-  ScriptBlueskyEmbed: 'bluesky-embed',
-  ScriptInstagramEmbed: 'instagram-embed',
-  ScriptXEmbed: 'x-embed',
-  ScriptLemonSqueezy: 'lemon-squeezy',
-  ScriptStripePricingTable: 'stripe',
-  ScriptPayPalButtons: 'paypal',
-  ScriptPayPalMessages: 'paypal',
-}
-
-// Add component props/events as declarations and schema fields
+// ScriptPayPalButtons and ScriptMapLibreMap use the script name as a prefix.
+// Match the longest name first when one integration prefixes another.
+const prefixes = slugs.map(slug => ({ slug, prefix: slug.replaceAll('-', '') }))
+  .sort((a, b) => b.prefix.length - a.prefix.length)
+const components = new Map<string, string[]>()
 for (const [componentName, meta] of Object.entries(componentMetas)) {
-  const slug = componentToSlug[componentName]
+  const name = componentName.slice('Script'.length)
+  const slug = prefixes.find(({ prefix }) => name.toLowerCase().startsWith(prefix))?.slug
   if (!slug)
     continue
+
+  const names = components.get(slug) ?? []
+  names.push(componentName)
+  components.set(slug, names)
 
   if (!types[slug])
     types[slug] = []
@@ -825,3 +801,25 @@ const output = {
 
 writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`)
 console.log(`Generated registry types for ${Object.keys(types).length} scripts (${Object.keys(componentMetas).length} with component meta, ${Object.keys(schemaFields).length} schema fields)`)
+
+const reference = [
+  '# Registry scripts',
+  '',
+  '<!-- Generated by pnpm generate:types. Edit the script folders in runtime/registry. -->',
+  '',
+  'Use the key in `scripts.registry`. Nuxt auto-imports the listed composables and components.',
+  '',
+  '| Key | Composable | Components | Examples |',
+  '| --- | --- | --- | --- |',
+  ...scripts.map(({ key, slug, composable }) => {
+    const docs = join(registryDir, slug, '.docs')
+    const label = existsSync(join(docs, 'index.md')) ? `[\`${key}\`](https://scripts.nuxt.com/scripts/${slug})` : `\`${key}\``
+    const examples = existsSync(join(docs, 'examples'))
+      ? `[Examples](https://github.com/nuxt/scripts/tree/main/packages/script/src/runtime/registry/${slug}/.docs/examples)`
+      : ''
+    const names = components.get(slug)?.map(name => `\`${name}\``).join(', ')
+    return `| ${label} | ${composable ? `\`${composable}\`` : ''} | ${names ?? ''} | ${examples} |`
+  }),
+  '',
+]
+writeFileSync(join(registryDir, '../../../skills/nuxt-scripts/references/registry.md'), reference.join('\n'))

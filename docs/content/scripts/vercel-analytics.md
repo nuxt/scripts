@@ -4,7 +4,7 @@ description: Load Vercel Web Analytics and send page views or custom events.
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/vercel-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/vercel-analytics/index.ts
     size: xs
 ---
 
@@ -116,3 +116,5 @@ const { proxy } = useScriptVercelAnalytics({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/vercel-analytics/.docs/index.md -->

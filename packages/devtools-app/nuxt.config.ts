@@ -1,9 +1,18 @@
+import { addTemplate } from '@nuxt/kit'
 import { resolve } from 'pathe'
+import { getDevtoolsRegistry } from '../../scripts/devtools-registry'
 
 export default defineNuxtConfig({
   ssr: false,
 
   modules: [
+    function scriptRegistry() {
+      addTemplate({
+        filename: 'scripts-registry.json',
+        write: true,
+        getContents: async () => JSON.stringify(await getDevtoolsRegistry()),
+      })
+    },
     '@nuxt/fonts',
     '@nuxt/ui',
   ],
@@ -54,7 +63,6 @@ export default defineNuxtConfig({
         '@shikijs/langs/js',
         '@shikijs/themes/vitesse-light',
         '@shikijs/themes/vitesse-dark',
-        'valibot',
       ],
       exclude: ['jiti'],
     },

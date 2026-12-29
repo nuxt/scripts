@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { LOGOS } from '../../packages/script/src/registry-logos'
+import { registry } from '../../packages/script/src/registry'
+
+const LOGOS = Object.fromEntries((await registry()).map(script => [script.registryKey!, script.logo!]))
 
 describe('registry logos', () => {
   it('googleRecaptcha uses same logo as googleSignIn', () => {

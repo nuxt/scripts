@@ -4,7 +4,7 @@ description: Load the Usercentrics CMP v3 and drive useScript consent triggers f
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/usercentrics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/usercentrics/index.ts
     size: xs
 ---
 
@@ -138,3 +138,5 @@ Usercentrics requires the autoblocker to run before other service scripts; see i
 ## Partytown
 
 Do not run Usercentrics under Partytown. Its CMP renders DOM overlays and its `__ucCmp` methods are not configured for worker forwarding.
+
+<!-- Generated from packages/script/src/runtime/registry/usercentrics/.docs/index.md -->

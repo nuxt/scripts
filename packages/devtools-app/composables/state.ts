@@ -1,7 +1,7 @@
-import { registry } from '@nuxt/scripts/registry'
 import { useDebounceFn, useLocalStorage } from '@vueuse/core'
 import { hasProtocol, withBase } from 'ufo'
 import { computed, reactive, ref } from 'vue'
+import registry from '#build/scripts-registry.json'
 import { fetchScript } from '~/utils/fetch'
 import { msToHumanReadable } from '~/utils/formatting'
 
@@ -73,9 +73,9 @@ export interface FirstPartyDevtoolsData {
   totalDomains: number
 }
 
-const _registryPromise = registry()
+export const scriptRegistry = registry
+export const scriptsByKey = new Map(registry.map(script => [script.registryKey, script]))
 
-export const scriptRegistry = ref<Awaited<ReturnType<typeof registry>>>([])
 export const scripts = ref<Record<string, any>>({})
 export const scriptSizes = reactive<Record<string, string>>({})
 export const scriptErrors = reactive<Record<string, string>>({})
@@ -83,35 +83,16 @@ export const scriptTabs = reactive<Record<string, string>>({})
 export const version = ref<string | null>(null)
 export const firstPartyData = ref<FirstPartyDevtoolsData | null>(null)
 
-let _lastSyncedScripts: any[] | null = null
 const scriptFetches = new Map<string, AbortController>()
 
-export async function initRegistry() {
-  scriptRegistry.value = await _registryPromise
-  if (_lastSyncedScripts)
-    syncScripts(_lastSyncedScripts)
-}
-
-const WORD_SEPARATOR_RE = /([\s_-])+/g
-const SPACE_RE = / /g
 const FUNC_PARAMS_RE = /\(([^)]*)\)/
-
-function titleToCamelCase(s: string) {
-  return s.replace(WORD_SEPARATOR_RE, ' ').split(' ').map((w, i) => {
-    if (i === 0)
-      return w.toLowerCase()
-    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
-  }).join('')
-}
 
 export function syncScripts(_scripts: any[]) {
   if (!_scripts || typeof _scripts !== 'object') {
-    _lastSyncedScripts = null
     scripts.value = {}
     pruneScriptState(new Set())
     return
   }
-  _lastSyncedScripts = _scripts
   const activeSources = new Set(
     Object.values(_scripts)
       .map((script: any) => script?.src)
@@ -120,12 +101,8 @@ export function syncScripts(_scripts: any[]) {
   pruneScriptState(activeSources)
   scripts.value = Object.fromEntries(
     Object.entries({ ..._scripts })
-      .map(([key, script]: [string, any]) => {
-        script.registry = scriptRegistry.value.find(s => titleToCamelCase(s.label) === script.registryKey)
-        if (script.registry) {
-          const kebabCaseLabel = script.registry.label.toLowerCase().replace(SPACE_RE, '-')
-          script.docs = `https://scripts.nuxt.com/scripts/${kebabCaseLabel}`
-        }
+      .map(([key, source]: [string, any]) => {
+        const script = { ...source, registry: scriptsByKey.get(source.registryKey) }
         const loadingAt = script.events?.find((e: any) => e.status === 'loading')?.at || 0
         const loadedAt = script.events?.find((e: any) => e.status === 'loaded')?.at || 0
         if (loadingAt && loadedAt)
@@ -143,7 +120,7 @@ export function syncScripts(_scripts: any[]) {
                 scriptSizes[scriptSizeKey] = res.size
                 script.size = res.size
               }
-              if (res.error) {
+              if ('error' in res && res.error) {
                 scriptErrors[scriptSizeKey] = res.error instanceof Error ? res.error.message : String(res.error)
                 script.error = scriptErrors[scriptSizeKey]
               }
@@ -210,14 +187,6 @@ export function setActiveTab(scriptSrc: string, tab: string) {
   scriptTabs[scriptSrc] = tab
 }
 
-// Script logo helper
-export function scriptLogo(script: any) {
-  const logo = script.registry?.logo
-  if (!logo)
-    return null
-  return typeof logo === 'object' ? (logo.dark || logo.light) : logo
-}
-
 // Interface formatting
 export function formatFunctionSignature(name: string, func: (...args: any[]) => any): string {
   const funcStr = func.toString()
@@ -250,7 +219,7 @@ export function formatFunctionSignature(name: string, func: (...args: any[]) => 
 }
 
 export function formatPropertySignature(name: string, value: any): string {
-  let type = typeof value
+  let type: string = typeof value
 
   if (value === null)
     type = 'null'

@@ -308,6 +308,9 @@ catalogs:
     posthog-js:
       specifier: ^1.458.3
       version: 1.458.3
+    rolldown:
+      specifier: ~1.4.0
+      version: 1.4.0
     rollup:
       specifier: ^4.70.2
       version: 4.70.2
@@ -680,6 +683,9 @@ importers:
       '@unhead/vue':
         specifier: 'catalog:'
         version: 3.5.5(@oxc-project/types@0.162.0)(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.4.0)(rollup@4.70.2)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(@typescript/typescript6@6.0.2))
+      rolldown:
+        specifier: 'catalog:'
+        version: 1.4.0
       rollup:
         specifier: 'catalog:'
         version: 4.70.2

@@ -4,7 +4,7 @@ description: Load Intercom through a typed command queue or a click-triggered cu
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/intercom.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/intercom/index.ts
     size: xs
   - label: "<ScriptIntercom>"
     icon: i-simple-icons-github
@@ -234,3 +234,5 @@ function showIntercom() {
 
 
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/intercom/.docs/index.md -->

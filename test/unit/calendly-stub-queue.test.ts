@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 //
 // We can't import `useScriptCalendly` directly here (it relies on Nuxt
 // runtime context); instead we re-implement the same stub shape and assert
-// its behaviour. Keep this in sync with `runtime/registry/calendly.ts`.
+// its behaviour. Keep this in sync with `runtime/registry/calendly/index.ts`.
 describe('calendly stub queue', () => {
   function createStub() {
     const queue: unknown[] = []

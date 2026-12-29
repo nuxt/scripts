@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('../../packages/script/src/runtime/utils', () => ({
-  useRegistryScript: (_key: string, factory: (o: any) => any, options: any) => {
+  useExternalRegistryScript: (_key: string, factory: (o: any) => any, options: any) => {
     mocks.definition = factory(options)
     return { proxy: { clarity: (...args: any[]) => window.clarity(...(args as [string])) } }
   },

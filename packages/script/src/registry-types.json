@@ -1,22 +1,5 @@
 {
   "types": {
-    "_gcm-consent": [
-      {
-        "name": "AssertNever",
-        "kind": "type",
-        "code": "type AssertNever<T extends never> = T"
-      },
-      {
-        "name": "_ConsentKeysChecked",
-        "kind": "type",
-        "code": "type _ConsentKeysChecked = AssertNever<Exclude<keyof ConsentState, typeof CONSENT_CATEGORIES[number] | 'wait_for_update' | 'region'>>"
-      },
-      {
-        "name": "GcmConsentContract",
-        "kind": "interface",
-        "code": "export interface GcmConsentContract {\n  /** Forward a `consent`,`<action>`, `<state>` call to the script's transport (dataLayer or gtag). */\n  push: (proxy: any, action: 'default' | 'update', state: ConsentState) => void\n}"
-      }
-    ],
     "ahrefs-analytics": [
       {
         "name": "AhrefsAnalyticsOptions",
@@ -173,6 +156,21 @@
         "name": "CalendlyApi",
         "kind": "interface",
         "code": "export interface CalendlyApi {\n  Calendly: {\n    initInlineWidget: (options: CalendlyInlineWidgetOptions) => void\n    initPopupWidget: (options: CalendlyPopupWidgetOptions) => void\n    initBadgeWidget: (options: CalendlyBadgeWidgetOptions) => void\n    showPopupWidget: (url: string) => void\n    closePopupWidget: () => void\n    initPopupWidgetWithText: (options: CalendlyPopupWidgetOptions) => void\n    q?: unknown[]\n  }\n}"
+      },
+      {
+        "name": "ScriptCalendlyInlineWidgetProps",
+        "kind": "interface",
+        "code": "interface ScriptCalendlyInlineWidgetProps {\n  url: string\n  trigger?: ElementScriptTrigger\n  prefill?: CalendlyPrefill\n  utm?: CalendlyUtm\n  pageSettings?: CalendlyPageSettings\n  rootAttrs?: HTMLAttributes\n  aboveTheFold?: boolean\n  minHeight?: string\n}"
+      },
+      {
+        "name": "ScriptCalendlyInlineWidgetEvents",
+        "kind": "interface",
+        "code": "interface ScriptCalendlyInlineWidgetEvents {\n  ready: { Calendly: typeof window.Calendly }\n  error: -\n}"
+      },
+      {
+        "name": "ScriptCalendlyInlineWidgetSlots",
+        "kind": "interface",
+        "code": "interface ScriptCalendlyInlineWidgetSlots {\n  default?: () => any\n  loading?: () => any\n  awaitingLoad?: () => any\n  error?: () => any\n}"
       }
     ],
     "clarity": [
@@ -278,6 +276,21 @@
         "name": "DeskCrewApi",
         "kind": "interface",
         "code": "export interface DeskCrewApi {\n  /** Open the support panel. */\n  open: () => void\n  /** Close the support panel. */\n  close: () => void\n  /** Attach a signed identity token to the current session. */\n  identify: (identity: DeskCrewIdentity) => void\n  /** Mount the embedded support portal into an element. May only be called once per page. */\n  embed: (options: DeskCrewEmbedOptions) => void\n  /** Mount the changelog widget. May only be called once per page. */\n  changelog: (options?: DeskCrewChangelogOptions) => void\n  /** Show an eligible survey. Opt in, may only be called once per page. */\n  surveys: (options?: DeskCrewSurveyOptions) => void\n  /** Report an error to Signals. No-op unless the workspace has error capture enabled. */\n  captureError: (error: unknown, context?: Record<string, any>) => void\n}"
+      },
+      {
+        "name": "ScriptDeskCrewProps",
+        "kind": "interface",
+        "code": "interface ScriptDeskCrewProps {\n  /**\n   * Defines the trigger event to load the script.\n   */\n  trigger?: ElementScriptTrigger\n  widgetKey: string\n  board?: string\n  color?: string\n  position?: 'left' | 'right'\n  greeting?: string\n  launcher?: 'logo'\n}"
+      },
+      {
+        "name": "ScriptDeskCrewEvents",
+        "kind": "interface",
+        "code": "interface ScriptDeskCrewEvents {\n  ready: ReturnType<typeof useScriptDeskCrew>\n  error: -\n}"
+      },
+      {
+        "name": "ScriptDeskCrewSlots",
+        "kind": "interface",
+        "code": "interface ScriptDeskCrewSlots {\n  default?: (props: { ready: boolean }) => any\n  awaitingLoad?: () => any\n  loading?: () => any\n  error?: () => any\n}"
       }
     ],
     "fathom-analytics": [
@@ -516,6 +529,16 @@
         "name": "ScriptGoogleMapsRectangleEvents",
         "kind": "interface",
         "code": "interface ScriptGoogleMapsRectangleEvents {\n  bounds_changed: -\n  click: google.maps.MapMouseEvent\n  contextmenu: google.maps.MapMouseEvent\n  dblclick: google.maps.MapMouseEvent\n  drag: google.maps.MapMouseEvent\n  dragend: google.maps.MapMouseEvent\n  dragstart: google.maps.MapMouseEvent\n  mousedown: google.maps.MapMouseEvent\n  mousemove: google.maps.MapMouseEvent\n  mouseout: google.maps.MapMouseEvent\n  mouseover: google.maps.MapMouseEvent\n  mouseup: google.maps.MapMouseEvent\n}"
+      },
+      {
+        "name": "ScriptGoogleMapsStaticMapProps",
+        "kind": "interface",
+        "code": "interface ScriptGoogleMapsStaticMapProps {\n  /**\n   * The center of the map. Accepts a \"lat,lng\" string or a LatLngLiteral object.\n   */\n  center?: string | { lat: number, lng: number }\n  /**\n   * Zoom level (0-21).\n   */\n  zoom?: number\n  /**\n   * Explicit pixel size for the Static Maps API request, e.g. \"640x400\".\n   * When omitted, the component measures its rendered dimensions on mount and uses those.\n   * Falls back to \"640x400\" during SSR or when dimensions can't be measured.\n   */\n  size?: `${number}x${number}`\n  /**\n   * Device pixel ratio for the static map image (1 or 2).\n   */\n  scale?: 1 | 2\n  /**\n   * Image format.\n   */\n  format?: StaticMapFormat\n  /**\n   * Map type.\n   */\n  maptype?: StaticMapType\n  /**\n   * Cloud-based map styling ID.\n   */\n  mapId?: string\n  /**\n   * Map markers. Supports multiple markers via string array.\n   * @see https://developers.google.com/maps/documentation/maps-static/start#Markers\n   */\n  markers?: string | string[]\n  /**\n   * Polyline paths. Supports multiple paths via string array.\n   * @see https://developers.google.com/maps/documentation/maps-static/start#Paths\n   */\n  path?: string | string[]\n  /**\n   * Locations that should be visible on the map.\n   */\n  visible?: string | string[]\n  /**\n   * Map styling. Accepts raw Static Maps API style strings or Google Maps JS API MapTypeStyle objects.\n   */\n  style?: string | string[] | google.maps.MapTypeStyle[]\n  /**\n   * Language code for map labels.\n   */\n  language?: string\n  /**\n   * Region bias.\n   */\n  region?: string\n  /**\n   * Google Maps digital signature for the complete request URL. Requires an API key.\n   */\n  signature?: string\n  /**\n   * Public API key override. Falls back to the Google Maps registry key.\n   */\n  apiKey?: string\n  /**\n   * CSS width for the container element.\n   */\n  width?: number | string\n  /**\n   * CSS height for the container element.\n   */\n  height?: number | string\n  /**\n   * Image loading strategy.\n   */\n  loading?: 'eager' | 'lazy'\n  /**\n   * Object-fit for the image within its container.\n   */\n  objectFit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down'\n  /**\n   * Additional attributes for the `<img>` element.\n   */\n  imgAttrs?: ImgHTMLAttributes & ReservedProps & Record<string, unknown>\n  /**\n   * Alt text for the map image. Override to provide a more descriptive label for screen readers.\n   */\n  alt?: string\n}"
+      },
+      {
+        "name": "ScriptGoogleMapsStaticMapSlots",
+        "kind": "interface",
+        "code": "interface ScriptGoogleMapsStaticMapSlots {\n  default?: (props: { src: string }) => any\n}"
       }
     ],
     "google-recaptcha": [
@@ -639,6 +662,11 @@
         "name": "GravatarApi",
         "kind": "interface",
         "code": "export interface GravatarApi {\n  /**\n   * Get a proxied avatar URL for a given SHA256 email hash.\n   * When proxy mode is enabled, this routes through your server.\n   */\n  getAvatarUrl: (hash: string, options?: { size?: number, default?: string, rating?: string }) => string\n  /**\n   * Get a proxied avatar URL using the server-side hashing endpoint.\n   * The email is sent to YOUR server (not Gravatar) for hashing.\n   * Only available when the gravatar proxy is enabled.\n   */\n  getAvatarUrlFromEmail: (email: string, options?: { size?: number, default?: string, rating?: string }) => string\n}"
+      },
+      {
+        "name": "ScriptGravatarProps",
+        "kind": "interface",
+        "code": "interface ScriptGravatarProps {\n  /** Email address — sent to your server proxy for hashing, not sent to Gravatar */\n  email?: string\n  /** Pre-computed SHA256 hash of the email */\n  hash?: string\n  /** Avatar size in pixels */\n  size?: number\n  /** Default avatar style when no Gravatar exists */\n  default?: string\n  /** Content rating filter */\n  rating?: string\n  /** Enable hovercards on hover */\n  hovercards?: boolean\n}"
       }
     ],
     "hotjar": [
@@ -1604,42 +1632,33 @@
         "required": false
       }
     ],
-    "LeafletOptions": [
-      {
-        "name": "injectStyles",
-        "type": "boolean",
-        "required": false,
-        "description": "Inject the Leaflet 1.9.4 styles and default marker images when the script begins loading. Disable this when supplying your own Leaflet stylesheet.",
-        "defaultValue": "true"
-      }
-    ],
-    "MapLibreOptions": [
-      {
-        "name": "injectStyles",
-        "type": "boolean",
-        "required": false,
-        "description": "Inject the MapLibre stylesheet when the script begins loading. Disable this when supplying the stylesheet through Nuxt.",
-        "defaultValue": "true"
-      },
-      {
-        "name": "stylesheetUrl",
-        "type": "string",
-        "required": false,
-        "description": "Stylesheet URL used when `injectStyles` is enabled. Defaults to the stylesheet shipped in the `maplibre-gl` package."
-      },
-      {
-        "name": "workerUrl",
-        "type": "string",
-        "required": false,
-        "description": "Worker URL passed to `maplibregl.setWorkerUrl()`. Set this when serving the MapLibre worker from your own origin."
-      }
-    ],
     "AhrefsAnalyticsOptions": [
       {
         "name": "key",
         "type": "string",
         "required": true,
         "description": "Your Ahrefs Web Analytics project key. Set as the `data-key` attribute on the loaded `analytics.js` script tag."
+      }
+    ],
+    "BingUetOptions": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": "Your Bing UET tag ID."
+      },
+      {
+        "name": "enableAutoSpaTracking",
+        "type": "boolean",
+        "required": false,
+        "description": "Enable automatic SPA page tracking.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "defaultConsent",
+        "type": "object",
+        "required": false,
+        "description": "Default consent state fired as `uetq.push('consent', 'default', ...)` before UET init."
       }
     ],
     "BlueskyEmbedOptions": [
@@ -1662,6 +1681,38 @@
         "required": false,
         "description": "Custom image proxy endpoint.",
         "defaultValue": "'/_scripts/embed/bluesky-image'"
+      }
+    ],
+    "CalendlyOptions": [
+      {
+        "name": "url",
+        "type": "string",
+        "required": false,
+        "description": "The Calendly event URL to embed. Required for inline, popup, and badge widgets when called via the composable."
+      },
+      {
+        "name": "prefill",
+        "type": "object",
+        "required": false,
+        "description": "Pre-fill invitee fields on the booking form."
+      },
+      {
+        "name": "utm",
+        "type": "object",
+        "required": false,
+        "description": "UTM parameters appended to the booking URL for marketing attribution."
+      },
+      {
+        "name": "pageSettings",
+        "type": "object",
+        "required": false,
+        "description": "Theme and layout overrides applied to the booking page."
+      },
+      {
+        "name": "parentElement",
+        "type": "string",
+        "required": false,
+        "description": "CSS selector for the element that hosts the inline widget. Required when the widget is initialised inline; the element should have a minimum height of around 700px so the booking iframe is fully visible."
       }
     ],
     "ClarityOptions": [
@@ -2233,6 +2284,36 @@
         "description": "Default GCMv2 consent state(s) fired as `['consent','default', state]` onto the dataLayer before the `gtm.js` event. Pass an array to fire multiple defaults — for example, different defaults per `region` (more specific regions override broader ones at runtime)."
       }
     ],
+    "GravatarOptions": [
+      {
+        "name": "cacheMaxAge",
+        "type": "number",
+        "required": false,
+        "description": "Cache duration for proxied avatar images in seconds.",
+        "defaultValue": "3600"
+      },
+      {
+        "name": "default",
+        "type": "string",
+        "required": false,
+        "description": "Default image to show when no Gravatar exists.",
+        "defaultValue": "'mp'"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "description": "Avatar size in pixels (1-2048).",
+        "defaultValue": "80"
+      },
+      {
+        "name": "rating",
+        "type": "string",
+        "required": false,
+        "description": "Content rating filter.",
+        "defaultValue": "'g'"
+      }
+    ],
     "HotjarOptions": [
       {
         "name": "id",
@@ -2323,6 +2404,57 @@
         "defaultValue": "20"
       }
     ],
+    "LeafletOptions": [
+      {
+        "name": "injectStyles",
+        "type": "boolean",
+        "required": false,
+        "description": "Inject the Leaflet 1.9.4 styles and default marker images when the script begins loading. Disable this when supplying your own Leaflet stylesheet.",
+        "defaultValue": "true"
+      }
+    ],
+    "LinkedInInsightOptions": [
+      {
+        "name": "id",
+        "type": "string | string[]",
+        "required": true,
+        "description": "Your LinkedIn Insight Tag Partner ID, or an array of Partner IDs to push onto window._linkedin_data_partner_ids. The first ID is used as the primary _linkedin_partner_id global."
+      },
+      {
+        "name": "eventId",
+        "type": "string",
+        "required": false,
+        "description": "Optional page-load event ID for Conversions API deduplication. Assigned to window._linkedin_event_id BEFORE the Insight Tag base code runs. Must match the eventId sent with the corresponding server-side Conversions API event. Per-event conversion deduplication uses the per-call event_id passed to lintrk('track', { conversion_id, event_id }) instead."
+      },
+      {
+        "name": "enableAutoSpaTracking",
+        "type": "boolean",
+        "required": false,
+        "description": "Auto-fire lintrk('track') on Vue Router route changes (SPA virtual page views). When true, suppresses the script's built-in auto-page-view via window._wait_for_lintrk and tracks every navigation including the initial page through Nuxt's page:finish hook. When false, the script fires its own page-view exactly once on load and SPA navigations are not tracked unless lintrk('track') is called manually.",
+        "defaultValue": "false"
+      }
+    ],
+    "MapLibreOptions": [
+      {
+        "name": "injectStyles",
+        "type": "boolean",
+        "required": false,
+        "description": "Inject the MapLibre stylesheet when the script begins loading. Disable this when supplying the stylesheet through Nuxt.",
+        "defaultValue": "true"
+      },
+      {
+        "name": "stylesheetUrl",
+        "type": "string",
+        "required": false,
+        "description": "Stylesheet URL used when `injectStyles` is enabled. Defaults to the stylesheet shipped in the `maplibre-gl` package."
+      },
+      {
+        "name": "workerUrl",
+        "type": "string",
+        "required": false,
+        "description": "Worker URL passed to `maplibregl.setWorkerUrl()`. Set this when serving the MapLibre worker from your own origin."
+      }
+    ],
     "MatomoAnalyticsOptions": [
       {
         "name": "matomoUrl",
@@ -2396,6 +2528,20 @@
         "defaultValue": "true"
       }
     ],
+    "MixpanelAnalyticsOptions": [
+      {
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "description": "Your Mixpanel project token."
+      },
+      {
+        "name": "defaultConsent",
+        "type": "'opt-in' | 'opt-out'",
+        "required": false,
+        "description": "Default tracking-consent state for Mixpanel. - `'opt-out'`: passed as `opt_out_tracking_by_default: true` to `mixpanel.init`, so tracking is suppressed from the first call. - `'opt-in'`: queued via `mixpanel.push(['opt_in_tracking'])` so the real SDK runs it immediately after load."
+      }
+    ],
     "NpmOptions": [
       {
         "name": "packageName",
@@ -2422,6 +2568,48 @@
         "required": false,
         "description": "The CDN provider to use for loading the package.",
         "defaultValue": "'unpkg'"
+      }
+    ],
+    "PlausibleAnalyticsOptionsSchema": [
+      {
+        "name": "scriptId",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "customProperties",
+        "type": "Record<string, any>",
+        "required": false
+      },
+      {
+        "name": "endpoint",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "fileDownloads",
+        "type": "object",
+        "required": false
+      },
+      {
+        "name": "hashBasedRouting",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "autoCapturePageviews",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "captureOnLocalhost",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "trackForms",
+        "type": "boolean",
+        "required": false
       }
     ],
     "PostHogOptions": [
@@ -2484,14 +2672,6 @@
         "description": "Default capture-consent state for PostHog. - `'opt-out'`: passed as `opt_out_capturing_by_default: true` to `posthog.init`, so capturing is suppressed from the first event. - `'opt-in'`: applied after `posthog.init` via `posthog.opt_in_capturing()` on the returned instance."
       }
     ],
-    "RedditPixelOptions": [
-      {
-        "name": "id",
-        "type": "string",
-        "required": true,
-        "description": "Your Reddit Pixel advertiser ID."
-      }
-    ],
     "PulseAnalyticsOptions": [
       {
         "name": "domain",
@@ -2526,6 +2706,14 @@
         "required": false,
         "description": "Record file download clicks as `file_download` events.",
         "defaultValue": "true"
+      }
+    ],
+    "RedditPixelOptions": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": "Your Reddit Pixel advertiser ID."
       }
     ],
     "RybbitAnalyticsOptions": [
@@ -2608,115 +2796,6 @@
         "type": "string",
         "required": false,
         "description": "Override the analytics host URL. When first-party mode is enabled, this is auto-injected to route through the proxy. The SDK derives its API endpoint from the script src, so this changes the script src to `${analyticsHost}/script.js`."
-      }
-    ],
-    "MixpanelAnalyticsOptions": [
-      {
-        "name": "token",
-        "type": "string",
-        "required": true,
-        "description": "Your Mixpanel project token."
-      },
-      {
-        "name": "defaultConsent",
-        "type": "'opt-in' | 'opt-out'",
-        "required": false,
-        "description": "Default tracking-consent state for Mixpanel. - `'opt-out'`: passed as `opt_out_tracking_by_default: true` to `mixpanel.init`, so tracking is suppressed from the first call. - `'opt-in'`: queued via `mixpanel.push(['opt_in_tracking'])` so the real SDK runs it immediately after load."
-      }
-    ],
-    "BingUetOptions": [
-      {
-        "name": "id",
-        "type": "string",
-        "required": true,
-        "description": "Your Bing UET tag ID."
-      },
-      {
-        "name": "enableAutoSpaTracking",
-        "type": "boolean",
-        "required": false,
-        "description": "Enable automatic SPA page tracking.",
-        "defaultValue": "true"
-      },
-      {
-        "name": "defaultConsent",
-        "type": "object",
-        "required": false,
-        "description": "Default consent state fired as `uetq.push('consent', 'default', ...)` before UET init."
-      }
-    ],
-    "LinkedInInsightOptions": [
-      {
-        "name": "id",
-        "type": "string | string[]",
-        "required": true,
-        "description": "Your LinkedIn Insight Tag Partner ID, or an array of Partner IDs to push onto window._linkedin_data_partner_ids. The first ID is used as the primary _linkedin_partner_id global."
-      },
-      {
-        "name": "eventId",
-        "type": "string",
-        "required": false,
-        "description": "Optional page-load event ID for Conversions API deduplication. Assigned to window._linkedin_event_id BEFORE the Insight Tag base code runs. Must match the eventId sent with the corresponding server-side Conversions API event. Per-event conversion deduplication uses the per-call event_id passed to lintrk('track', { conversion_id, event_id }) instead."
-      },
-      {
-        "name": "enableAutoSpaTracking",
-        "type": "boolean",
-        "required": false,
-        "description": "Auto-fire lintrk('track') on Vue Router route changes (SPA virtual page views). When true, suppresses the script's built-in auto-page-view via window._wait_for_lintrk and tracks every navigation including the initial page through Nuxt's page:finish hook. When false, the script fires its own page-view exactly once on load and SPA navigations are not tracked unless lintrk('track') is called manually.",
-        "defaultValue": "false"
-      }
-    ],
-    "UsercentricsOptions": [
-      {
-        "name": "rulesetId",
-        "type": "string",
-        "required": true,
-        "description": "Your Usercentrics CMP v3 ruleset ID. Find it in the admin under Implementation; the snippet's `data-ruleset-id` value."
-      },
-      {
-        "name": "autoblocker",
-        "type": "boolean",
-        "required": false,
-        "description": "Inject the Usercentrics autoblocker (`autoblocker.js`) ahead of the loader. Enable when your ruleset relies on Auto Blocking (vs. Manual Blocking) to gate third-party scripts before consent is granted.",
-        "defaultValue": "false"
-      },
-      {
-        "name": "language",
-        "type": "string",
-        "required": false,
-        "description": "Override the language displayed by the CMP UI (BCP-47 code, e.g. `'en'`, `'de'`)."
-      }
-    ],
-    "CalendlyOptions": [
-      {
-        "name": "url",
-        "type": "string",
-        "required": false,
-        "description": "The Calendly event URL to embed. Required for inline, popup, and badge widgets when called via the composable."
-      },
-      {
-        "name": "prefill",
-        "type": "object",
-        "required": false,
-        "description": "Pre-fill invitee fields on the booking form."
-      },
-      {
-        "name": "utm",
-        "type": "object",
-        "required": false,
-        "description": "UTM parameters appended to the booking URL for marketing attribution."
-      },
-      {
-        "name": "pageSettings",
-        "type": "object",
-        "required": false,
-        "description": "Theme and layout overrides applied to the booking page."
-      },
-      {
-        "name": "parentElement",
-        "type": "string",
-        "required": false,
-        "description": "CSS selector for the element that hosts the inline widget. Required when the widget is initialised inline; the element should have a minimum height of around 700px so the booking iframe is fully visible."
       }
     ],
     "SegmentOptions": [
@@ -2808,6 +2887,20 @@
         "description": "The user's age."
       }
     ],
+    "SnapTrPixelOptions": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "description": "Your Snapchat Pixel ID."
+      },
+      {
+        "name": "trackPageView",
+        "type": "boolean",
+        "required": false,
+        "description": "Whether to automatically track a `PAGE_VIEW` event on initialization."
+      }
+    ],
     "SpeedCurveOptions": [
       {
         "name": "id",
@@ -2895,18 +2988,31 @@
         "description": "Cookie domain for cross-subdomain session tracking."
       }
     ],
-    "SnapTrPixelOptions": [
+    "StatableAnalyticsOptions": [
       {
-        "name": "id",
+        "name": "siteId",
         "type": "string",
         "required": true,
-        "description": "Your Snapchat Pixel ID."
+        "description": "The numeric Site ID from Site settings, Tracking Code, in Statable."
       },
       {
-        "name": "trackPageView",
-        "type": "boolean",
+        "name": "host",
+        "type": "string",
         "required": false,
-        "description": "Whether to automatically track a `PAGE_VIEW` event on initialization."
+        "description": "Origin used to fetch the tracker and set the default event endpoint. Bundling still serves the script from your Nuxt origin.",
+        "defaultValue": "'https://statable.com'"
+      },
+      {
+        "name": "trackingApi",
+        "type": "string",
+        "required": false,
+        "description": "Endpoint the tracker posts events to. Defaults to `/api/event` on `host`."
+      },
+      {
+        "name": "props",
+        "type": "Record<string, string>",
+        "required": false,
+        "description": "Custom properties attached to every event from the page load, rendered as `data-statable-*` attributes on the script tag."
       }
     ],
     "StripeOptions": [
@@ -3005,26 +3111,25 @@
         "description": "Function that will be called before data is sent to Umami. The function takes two parameters: type and payload. Return the payload to continue sending, or return a falsy value to cancel."
       }
     ],
-    "XEmbedOptions": [
+    "UsercentricsOptions": [
       {
-        "name": "tweetId",
+        "name": "rulesetId",
         "type": "string",
         "required": true,
-        "description": "The tweet ID to embed."
+        "description": "Your Usercentrics CMP v3 ruleset ID. Find it in the admin under Implementation; the snippet's `data-ruleset-id` value."
       },
       {
-        "name": "apiEndpoint",
-        "type": "string",
+        "name": "autoblocker",
+        "type": "boolean",
         "required": false,
-        "description": "Optional: Custom API endpoint for fetching tweet data.",
-        "defaultValue": "'/_scripts/embed/x'"
+        "description": "Inject the Usercentrics autoblocker (`autoblocker.js`) ahead of the loader. Enable when your ruleset relies on Auto Blocking (vs. Manual Blocking) to gate third-party scripts before consent is granted.",
+        "defaultValue": "false"
       },
       {
-        "name": "imageProxyEndpoint",
+        "name": "language",
         "type": "string",
         "required": false,
-        "description": "Optional: Custom image proxy endpoint.",
-        "defaultValue": "'/_scripts/embed/x-image'"
+        "description": "Override the language displayed by the CMP UI (BCP-47 code, e.g. `'en'`, `'de'`)."
       }
     ],
     "VercelAnalyticsOptions": [
@@ -3059,6 +3164,28 @@
         "description": "Custom endpoint for data collection. Useful for self-hosted or proxied setups."
       }
     ],
+    "XEmbedOptions": [
+      {
+        "name": "tweetId",
+        "type": "string",
+        "required": true,
+        "description": "The tweet ID to embed."
+      },
+      {
+        "name": "apiEndpoint",
+        "type": "string",
+        "required": false,
+        "description": "Optional: Custom API endpoint for fetching tweet data.",
+        "defaultValue": "'/_scripts/embed/x'"
+      },
+      {
+        "name": "imageProxyEndpoint",
+        "type": "string",
+        "required": false,
+        "description": "Optional: Custom image proxy endpoint.",
+        "defaultValue": "'/_scripts/embed/x-image'"
+      }
+    ],
     "XPixelOptions": [
       {
         "name": "id",
@@ -3072,63 +3199,6 @@
         "required": false,
         "description": "The X Pixel script version.",
         "defaultValue": "'1.1'"
-      }
-    ],
-    "GravatarOptions": [
-      {
-        "name": "cacheMaxAge",
-        "type": "number",
-        "required": false,
-        "description": "Cache duration for proxied avatar images in seconds.",
-        "defaultValue": "3600"
-      },
-      {
-        "name": "default",
-        "type": "string",
-        "required": false,
-        "description": "Default image to show when no Gravatar exists.",
-        "defaultValue": "'mp'"
-      },
-      {
-        "name": "size",
-        "type": "number",
-        "required": false,
-        "description": "Avatar size in pixels (1-2048).",
-        "defaultValue": "80"
-      },
-      {
-        "name": "rating",
-        "type": "string",
-        "required": false,
-        "description": "Content rating filter.",
-        "defaultValue": "'g'"
-      }
-    ],
-    "StatableAnalyticsOptions": [
-      {
-        "name": "siteId",
-        "type": "string",
-        "required": true,
-        "description": "The numeric Site ID from Site settings, Tracking Code, in Statable."
-      },
-      {
-        "name": "host",
-        "type": "string",
-        "required": false,
-        "description": "Origin used to fetch the tracker and set the default event endpoint. Bundling still serves the script from your Nuxt origin.",
-        "defaultValue": "'https://statable.com'"
-      },
-      {
-        "name": "trackingApi",
-        "type": "string",
-        "required": false,
-        "description": "Endpoint the tracker posts events to. Defaults to `/api/event` on `host`."
-      },
-      {
-        "name": "props",
-        "type": "Record<string, string>",
-        "required": false,
-        "description": "Custom properties attached to every event from the page load, rendered as `data-statable-*` attributes on the script tag."
       }
     ],
     "ScriptGoogleMapsProps": [
@@ -3899,6 +3969,141 @@
         "type": "google.maps.MapMouseEvent",
         "required": false,
         "description": "Fired when the DOM mouseup event is fired on the rectangle."
+      }
+    ],
+    "ScriptGoogleMapsStaticMapProps": [
+      {
+        "name": "center",
+        "type": "string | { lat: number, lng: number }",
+        "required": false,
+        "description": "The center of the map. Accepts a \"lat,lng\" string or a LatLngLiteral object."
+      },
+      {
+        "name": "zoom",
+        "type": "number",
+        "required": false,
+        "description": "Zoom level (0-21)."
+      },
+      {
+        "name": "size",
+        "type": "`${number}x${number}`",
+        "required": false,
+        "description": "Explicit pixel size for the Static Maps API request, e.g. \"640x400\". When omitted, the component measures its rendered dimensions on mount and uses those. Falls back to \"640x400\" during SSR or when dimensions can't be measured."
+      },
+      {
+        "name": "scale",
+        "type": "1 | 2",
+        "required": false,
+        "description": "Device pixel ratio for the static map image (1 or 2)."
+      },
+      {
+        "name": "format",
+        "type": "StaticMapFormat",
+        "required": false,
+        "description": "Image format."
+      },
+      {
+        "name": "maptype",
+        "type": "StaticMapType",
+        "required": false,
+        "description": "Map type."
+      },
+      {
+        "name": "mapId",
+        "type": "string",
+        "required": false,
+        "description": "Cloud-based map styling ID."
+      },
+      {
+        "name": "markers",
+        "type": "string | string[]",
+        "required": false,
+        "description": "Map markers. Supports multiple markers via string array."
+      },
+      {
+        "name": "path",
+        "type": "string | string[]",
+        "required": false,
+        "description": "Polyline paths. Supports multiple paths via string array."
+      },
+      {
+        "name": "visible",
+        "type": "string | string[]",
+        "required": false,
+        "description": "Locations that should be visible on the map."
+      },
+      {
+        "name": "style",
+        "type": "string | string[] | google.maps.MapTypeStyle[]",
+        "required": false,
+        "description": "Map styling. Accepts raw Static Maps API style strings or Google Maps JS API MapTypeStyle objects."
+      },
+      {
+        "name": "language",
+        "type": "string",
+        "required": false,
+        "description": "Language code for map labels."
+      },
+      {
+        "name": "region",
+        "type": "string",
+        "required": false,
+        "description": "Region bias."
+      },
+      {
+        "name": "signature",
+        "type": "string",
+        "required": false,
+        "description": "Google Maps digital signature for the complete request URL. Requires an API key."
+      },
+      {
+        "name": "apiKey",
+        "type": "string",
+        "required": false,
+        "description": "Public API key override. Falls back to the Google Maps registry key."
+      },
+      {
+        "name": "width",
+        "type": "number | string",
+        "required": false,
+        "description": "CSS width for the container element."
+      },
+      {
+        "name": "height",
+        "type": "number | string",
+        "required": false,
+        "description": "CSS height for the container element."
+      },
+      {
+        "name": "loading",
+        "type": "'eager' | 'lazy'",
+        "required": false,
+        "description": "Image loading strategy."
+      },
+      {
+        "name": "objectFit",
+        "type": "'cover' | 'contain' | 'fill' | 'none' | 'scale-down'",
+        "required": false,
+        "description": "Object-fit for the image within its container."
+      },
+      {
+        "name": "imgAttrs",
+        "type": "ImgHTMLAttributes & ReservedProps & Record<string, unknown>",
+        "required": false,
+        "description": "Additional attributes for the `<img>` element."
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "required": false,
+        "description": "Alt text for the map image. Override to provide a more descriptive label for screen readers."
+      }
+    ],
+    "ScriptGoogleMapsStaticMapSlots": [
+      {
+        "name": "default",
+        "type": "{ src: string }",
+        "required": false
       }
     ],
     "ScriptLeafletGeoJsonProps": [
@@ -4858,6 +5063,82 @@
         "required": false
       }
     ],
+    "ScriptCalendlyInlineWidgetProps": [
+      {
+        "name": "url",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "trigger",
+        "type": "ElementScriptTrigger",
+        "required": false
+      },
+      {
+        "name": "prefill",
+        "type": "CalendlyPrefill",
+        "required": false
+      },
+      {
+        "name": "utm",
+        "type": "CalendlyUtm",
+        "required": false
+      },
+      {
+        "name": "pageSettings",
+        "type": "CalendlyPageSettings",
+        "required": false
+      },
+      {
+        "name": "rootAttrs",
+        "type": "HTMLAttributes",
+        "required": false
+      },
+      {
+        "name": "aboveTheFold",
+        "type": "boolean",
+        "required": false
+      },
+      {
+        "name": "minHeight",
+        "type": "string",
+        "required": false
+      }
+    ],
+    "ScriptCalendlyInlineWidgetEvents": [
+      {
+        "name": "ready",
+        "type": "{ Calendly: typeof window.Calendly }",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "-",
+        "required": false
+      }
+    ],
+    "ScriptCalendlyInlineWidgetSlots": [
+      {
+        "name": "default",
+        "type": "-",
+        "required": false
+      },
+      {
+        "name": "loading",
+        "type": "-",
+        "required": false
+      },
+      {
+        "name": "awaitingLoad",
+        "type": "-",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "-",
+        "required": false
+      }
+    ],
     "ScriptCarbonAdsProps": [
       {
         "name": "serve",
@@ -4977,6 +5258,78 @@
         "required": false
       }
     ],
+    "ScriptDeskCrewProps": [
+      {
+        "name": "trigger",
+        "type": "ElementScriptTrigger",
+        "required": false,
+        "description": "Defines the trigger event to load the script."
+      },
+      {
+        "name": "widgetKey",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "board",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "position",
+        "type": "'left' | 'right'",
+        "required": false
+      },
+      {
+        "name": "greeting",
+        "type": "string",
+        "required": false
+      },
+      {
+        "name": "launcher",
+        "type": "'logo'",
+        "required": false
+      }
+    ],
+    "ScriptDeskCrewEvents": [
+      {
+        "name": "ready",
+        "type": "ReturnType<typeof useScriptDeskCrew>",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "-",
+        "required": false
+      }
+    ],
+    "ScriptDeskCrewSlots": [
+      {
+        "name": "default",
+        "type": "{ ready: boolean }",
+        "required": false
+      },
+      {
+        "name": "awaitingLoad",
+        "type": "-",
+        "required": false
+      },
+      {
+        "name": "loading",
+        "type": "-",
+        "required": false
+      },
+      {
+        "name": "error",
+        "type": "-",
+        "required": false
+      }
+    ],
     "ScriptGoogleAdsenseProps": [
       {
         "name": "dataAdClient",
@@ -5042,6 +5395,44 @@
         "name": "error",
         "type": "-",
         "required": false
+      }
+    ],
+    "ScriptGravatarProps": [
+      {
+        "name": "email",
+        "type": "string",
+        "required": false,
+        "description": "Email address — sent to your server proxy for hashing, not sent to Gravatar"
+      },
+      {
+        "name": "hash",
+        "type": "string",
+        "required": false,
+        "description": "Pre-computed SHA256 hash of the email"
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "description": "Avatar size in pixels"
+      },
+      {
+        "name": "default",
+        "type": "string",
+        "required": false,
+        "description": "Default avatar style when no Gravatar exists"
+      },
+      {
+        "name": "rating",
+        "type": "string",
+        "required": false,
+        "description": "Content rating filter"
+      },
+      {
+        "name": "hovercards",
+        "type": "boolean",
+        "required": false,
+        "description": "Enable hovercards on hover"
       }
     ],
     "ScriptInstagramEmbedProps": [

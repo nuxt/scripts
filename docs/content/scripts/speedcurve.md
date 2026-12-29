@@ -4,7 +4,7 @@ description: Use SpeedCurve LUX Real User Monitoring in your Nuxt app to measure
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/speedcurve.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/speedcurve/index.ts
     size: xs
 ---
 
@@ -142,3 +142,5 @@ useScriptSpeedCurve({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/speedcurve/.docs/index.md -->

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getBundleResolve, registry } from '../../packages/script/src/registry'
-import { StatableAnalyticsOptions } from '../../packages/script/src/runtime/registry/schemas'
+import { StatableAnalyticsOptions } from '../../packages/script/src/runtime/registry/statable-analytics/schema'
 
 async function getStatableResolve() {
   const all = await registry()

@@ -9,12 +9,12 @@ const capabilityDefs = [
 
 type CapState = 'active' | 'available' | 'off'
 
-function capState(script: any, capKey: string): CapState {
-  const supported = script.capabilities?.[capKey]
+function capState(script: typeof scriptRegistry[number], capKey: typeof capabilityDefs[number]['key']): CapState {
+  const supported = script.capabilities[capKey]
   if (!supported) {
     return 'off'
   }
-  const active = script.defaultCapability?.[capKey]
+  const active = script.defaults[capKey]
   return active ? 'active' : 'available'
 }
 
@@ -59,25 +59,14 @@ function capStateLabel(state: CapState): string {
 
       <div class="stagger-children space-y-1.5">
         <div
-          v-for="(script, index) in scriptRegistry"
-          :key="index"
+          v-for="script in scriptRegistry"
+          :key="script.registryKey"
           class="registry-row group"
         >
           <div class="px-3.5 py-2.5 flex items-center gap-3">
             <!-- Logo -->
             <div class="w-7 h-7 rounded-lg bg-(--color-surface-sunken) border border-(--color-border-subtle) flex items-center justify-center flex-shrink-0 overflow-hidden">
-              <img
-                v-if="script.logo && typeof script.logo === 'string' && script.logo.startsWith('http')"
-                class="w-5 h-5 object-contain"
-                :src="typeof script.logo === 'object' ? script.logo.dark || script.logo.light : script.logo"
-                alt=""
-              >
-              <div
-                v-else-if="script.logo"
-                class="w-5 h-5 flex items-center [&>svg]:max-h-5 [&>svg]:max-w-5"
-                v-html="typeof script.logo === 'object' ? (script.logo.dark || script.logo.light) : script.logo"
-              />
-              <UIcon v-else name="i-carbon-script" class="text-sm text-(--color-text-subtle)" />
+              <DevtoolsScriptLogo :logo="script.logo" class="size-5" />
             </div>
 
             <!-- Name + Source -->
@@ -86,7 +75,7 @@ function capStateLabel(state: CapState): string {
                 <span class="text-[13px] font-semibold tracking-tight truncate">{{ script.label }}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-(--color-surface-sunken) text-(--color-text-subtle) font-medium flex-shrink-0">{{ script.category }}</span>
               </div>
-              <div v-if="script.src && script.src !== false" class="text-[10px] font-mono text-(--color-text-subtle) truncate mt-0.5">
+              <div v-if="script.src" class="text-[10px] font-mono text-(--color-text-subtle) truncate mt-0.5">
                 {{ script.src }}
               </div>
               <div v-else-if="script.src === false" class="text-[10px] font-mono text-(--color-text-subtle) mt-0.5">
@@ -118,7 +107,8 @@ function capStateLabel(state: CapState): string {
 
             <!-- Docs link -->
             <a
-              :href="`https://scripts.nuxt.com/scripts/${script.label.toLowerCase().replace(/ /g, '-')}`"
+              v-if="script.docs"
+              :href="script.docs"
               target="_blank"
               class="opacity-0 group-hover:opacity-60 focus-visible:opacity-60 transition-opacity flex-shrink-0"
               aria-label="View documentation"
@@ -126,6 +116,7 @@ function capStateLabel(state: CapState): string {
               <UIcon name="i-carbon-launch" class="text-sm" />
             </a>
           </div>
+          <DevtoolsScriptResources :script="script" />
         </div>
       </div>
 
@@ -166,18 +157,7 @@ function capStateLabel(state: CapState): string {
               >
                 <td class="px-4 py-2 font-medium whitespace-nowrap">
                   <div class="flex items-center gap-2">
-                    <img
-                      v-if="script.logo && typeof script.logo === 'string' && script.logo.startsWith('http')"
-                      class="w-4 h-4 object-contain"
-                      :src="typeof script.logo === 'object' ? script.logo.dark || script.logo.light : script.logo"
-                      alt=""
-                    >
-                    <div
-                      v-else-if="script.logo"
-                      class="w-4 h-4 flex items-center [&>svg]:max-h-4 [&>svg]:max-w-4"
-                      v-html="typeof script.logo === 'object' ? (script.logo.dark || script.logo.light) : script.logo"
-                    />
-                    <UIcon v-else name="i-carbon-script" class="text-xs text-(--color-text-subtle)" />
+                    <DevtoolsScriptLogo :logo="script.logo" class="size-4" />
                     {{ script.label }}
                   </div>
                 </td>

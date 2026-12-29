@@ -4,7 +4,7 @@ description: Track LinkedIn Ads conversions, enhanced matching, and SPA page vie
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/linkedin-insight.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/linkedin-insight/index.ts
   size: xs
 ---
 
@@ -110,3 +110,5 @@ useScriptLinkedInInsight({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/linkedin-insight/.docs/index.md -->
