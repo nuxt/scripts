@@ -4,7 +4,7 @@ description: Load Databuddy's browser SDK and configure its analytics and perfor
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/databuddy-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/databuddy-analytics/index.ts
     size: xs
 ---
 
@@ -33,3 +33,5 @@ First-party bundling rewrites the script URL, so the current integration also cr
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/databuddy-analytics/.docs/index.md -->

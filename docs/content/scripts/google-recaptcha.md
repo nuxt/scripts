@@ -4,7 +4,7 @@ description: Load score-based reCAPTCHA v3 or Enterprise and execute protected a
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-recaptcha.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-recaptcha/index.ts
     size: xs
 ---
 
@@ -261,3 +261,5 @@ export default defineEventHandler(async (event) => {
 ```
 
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/google-recaptcha/.docs/index.md -->

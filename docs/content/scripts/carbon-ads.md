@@ -175,3 +175,5 @@ The component's `ready` event receives the injected `HTMLScriptElement`.
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/carbon-ads/.docs/index.md -->

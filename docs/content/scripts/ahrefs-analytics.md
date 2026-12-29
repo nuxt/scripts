@@ -4,7 +4,7 @@ description: Track page views and custom events with Ahrefs Web Analytics in Nux
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/ahrefs-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/ahrefs-analytics/index.ts
     size: xs
 ---
 
@@ -54,3 +54,5 @@ Ahrefs Analytics tracks single-page app navigations natively: the loaded [`analy
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/ahrefs-analytics/.docs/index.md -->

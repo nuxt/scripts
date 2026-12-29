@@ -1,0 +1,1 @@
+export default `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#199900"/><path fill="#fff" d="M8 5h5v17h11v5H8z"/><path fill="#9ee493" d="M18 6c4 0 7 2 8 6c-4 1-7 0-8-6Z"/></svg>`

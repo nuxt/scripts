@@ -4,7 +4,7 @@ description: Load Plausible's site-specific tracker, including custom self-hoste
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/plausible-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/plausible-analytics/index.ts
     size: xs
 ---
 
@@ -50,3 +50,5 @@ scriptId: 'gYyxvZhkMzdzXBAtSeSNz'
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/plausible-analytics/.docs/index.md -->

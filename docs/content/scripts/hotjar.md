@@ -6,7 +6,7 @@ seoDescription: Add the Hotjar tracking script to a Nuxt app. Queue events, user
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/hotjar.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/hotjar/index.ts
   size: xs
 ---
 
@@ -46,3 +46,5 @@ Before sending attributes, review Hotjar's [Identify API privacy and data guidan
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/hotjar/.docs/index.md -->

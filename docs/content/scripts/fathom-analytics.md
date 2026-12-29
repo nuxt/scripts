@@ -6,7 +6,7 @@ seoDescription: Add the Fathom Analytics script to a Nuxt app. Track page views,
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/fathom-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/fathom-analytics/index.ts
     size: xs
 ---
 
@@ -66,3 +66,5 @@ useScriptFathomAnalytics({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/fathom-analytics/.docs/index.md -->

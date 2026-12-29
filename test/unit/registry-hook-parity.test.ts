@@ -7,7 +7,8 @@ import { loadNuxt } from 'nuxt'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { logger } from '../../packages/script/src/logger'
 import nuxtScripts, { resolveEnvDefaults } from '../../packages/script/src/module'
-import { ClarityOptions, FathomAnalyticsOptions } from '../../packages/script/src/runtime/registry/schemas'
+import { ClarityOptions } from '../../packages/script/src/runtime/registry/clarity/schema'
+import { FathomAnalyticsOptions } from '../../packages/script/src/runtime/registry/fathom-analytics/schema'
 
 // A vendor module registers this entry through the `scripts:registry` hook.
 // `registryKey` is typed as a core key, so a new key needs a cast.

@@ -6,7 +6,7 @@ seoDescription: Load a Google Tag Manager container in Nuxt. Push dataLayer even
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-tag-manager.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-tag-manager/index.ts
     size: xs
 ---
 
@@ -167,3 +167,5 @@ export default defineNuxtConfig({
 ```
 
 This source override only changes where the browser loads `gtm.js`. Configure the web and server containers to route measurement requests to the server container, following Google's [server-side tagging documentation](https://developers.google.com/tag-platform/tag-manager/server-side).
+
+<!-- Generated from packages/script/src/runtime/registry/google-tag-manager/.docs/index.md -->

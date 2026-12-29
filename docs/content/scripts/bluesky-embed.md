@@ -238,3 +238,5 @@ The endpoint rejects posts or authors carrying Bluesky's [`!no-unauthenticated` 
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/bluesky-embed/.docs/index.md -->

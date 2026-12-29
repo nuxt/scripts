@@ -5,54 +5,8 @@ import type {
 import type { Import } from 'unimport'
 import type { InferInput, ObjectEntries, ObjectSchema, UnionSchema, ValiError } from 'valibot'
 import type { ComputedRef, Ref } from 'vue'
-import type { AhrefsAnalyticsInput } from './registry/ahrefs-analytics'
-import type { BingUetInput } from './registry/bing-uet'
-import type { BlueskyEmbedInput } from './registry/bluesky-embed'
-import type { CalendlyInput } from './registry/calendly'
-import type { ClarityInput } from './registry/clarity'
-import type { CloudflareWebAnalyticsInput } from './registry/cloudflare-web-analytics'
-import type { CrispInput } from './registry/crisp'
-import type { DatabuddyAnalyticsInput } from './registry/databuddy-analytics'
-import type { DeskCrewInput } from './registry/deskcrew'
-import type { FathomAnalyticsInput } from './registry/fathom-analytics'
-import type { GoogleAdsenseInput } from './registry/google-adsense'
-import type { GoogleAnalyticsInput } from './registry/google-analytics'
-import type { GoogleMapsInput } from './registry/google-maps'
-import type { GoogleRecaptchaInput } from './registry/google-recaptcha'
-import type { GoogleSignInInput } from './registry/google-sign-in'
-import type { GoogleTagManagerInput } from './registry/google-tag-manager'
-import type { GravatarInput } from './registry/gravatar'
-import type { HotjarInput } from './registry/hotjar'
-import type { InstagramEmbedInput } from './registry/instagram-embed'
-import type { IntercomInput } from './registry/intercom'
-import type { LeafletInput } from './registry/leaflet'
-import type { LemonSqueezyInput } from './registry/lemon-squeezy'
-import type { LinkedInInsightInput } from './registry/linkedin-insight'
-import type { MapLibreInput } from './registry/maplibre'
-import type { MatomoAnalyticsInput } from './registry/matomo-analytics'
-import type { MetaPixelInput } from './registry/meta-pixel'
-import type { MixpanelAnalyticsInput } from './registry/mixpanel-analytics'
+import type { BuiltInRegistry } from './registry.generated'
 import type { NpmInput } from './registry/npm'
-import type { PayPalInput } from './registry/paypal'
-import type { PlausibleAnalyticsInput } from './registry/plausible-analytics'
-import type { PostHogInput } from './registry/posthog'
-import type { PulseAnalyticsInput } from './registry/pulse-analytics'
-import type { RedditPixelInput } from './registry/reddit-pixel'
-import type { RybbitAnalyticsInput } from './registry/rybbit-analytics'
-import type { SegmentInput } from './registry/segment'
-import type { SnapTrPixelInput } from './registry/snapchat-pixel'
-import type { SpeedCurveInput } from './registry/speedcurve'
-import type { StatableAnalyticsInput } from './registry/statable-analytics'
-import type { StripeInput } from './registry/stripe'
-import type { TawkToInput } from './registry/tawk-to'
-import type { TikTokPixelInput } from './registry/tiktok-pixel'
-import type { UmamiAnalyticsInput } from './registry/umami-analytics'
-import type { UsercentricsInput } from './registry/usercentrics'
-import type { VercelAnalyticsInput } from './registry/vercel-analytics'
-import type { VimeoPlayerInput } from './registry/vimeo-player'
-import type { XEmbedInput } from './registry/x-embed'
-import type { XPixelInput } from './registry/x-pixel'
-import type { YouTubePlayerInput } from './registry/youtube-player'
 import type { ProxyPrivacyInput } from './server/utils/privacy'
 
 // Google Maps component types (re-exported for easy user access)
@@ -274,56 +228,7 @@ export interface NuxtDevToolsScriptInstance {
   networkRequests: NuxtDevToolsNetworkRequest[]
 }
 
-export interface ScriptRegistry {
-  ahrefsAnalytics?: AhrefsAnalyticsInput
-  bingUet?: BingUetInput
-  blueskyEmbed?: BlueskyEmbedInput
-  carbonAds?: true
-  calendly?: CalendlyInput
-  crisp?: CrispInput
-  deskcrew?: DeskCrewInput
-  clarity?: ClarityInput
-  cloudflareWebAnalytics?: CloudflareWebAnalyticsInput
-  databuddyAnalytics?: DatabuddyAnalyticsInput
-  metaPixel?: MetaPixelInput
-  fathomAnalytics?: FathomAnalyticsInput
-  instagramEmbed?: InstagramEmbedInput
-  plausibleAnalytics?: PlausibleAnalyticsInput
-  googleAdsense?: GoogleAdsenseInput
-  googleAnalytics?: GoogleAnalyticsInput
-  googleMaps?: GoogleMapsInput
-  leaflet?: LeafletInput
-  maplibre?: MapLibreInput
-  googleRecaptcha?: GoogleRecaptchaInput
-  googleSignIn?: GoogleSignInInput
-  lemonSqueezy?: LemonSqueezyInput
-  googleTagManager?: GoogleTagManagerInput
-  hotjar?: HotjarInput
-  intercom?: IntercomInput
-  linkedinInsight?: LinkedInInsightInput
-  paypal?: PayPalInput
-  posthog?: PostHogInput
-  pulseAnalytics?: PulseAnalyticsInput
-  matomoAnalytics?: MatomoAnalyticsInput
-  mixpanelAnalytics?: MixpanelAnalyticsInput
-  rybbitAnalytics?: RybbitAnalyticsInput
-  redditPixel?: RedditPixelInput
-  segment?: SegmentInput
-  statableAnalytics?: StatableAnalyticsInput
-  speedcurve?: SpeedCurveInput
-  stripe?: StripeInput
-  tawkTo?: TawkToInput
-  tiktokPixel?: TikTokPixelInput
-  xEmbed?: XEmbedInput
-  xPixel?: XPixelInput
-  snapchatPixel?: SnapTrPixelInput
-  youtubePlayer?: YouTubePlayerInput
-  vercelAnalytics?: VercelAnalyticsInput
-  vimeoPlayer?: VimeoPlayerInput
-  umamiAnalytics?: UmamiAnalyticsInput
-  usercentrics?: UsercentricsInput
-  gravatar?: GravatarInput
-  npm?: NpmInput
+export interface ScriptRegistry extends BuiltInRegistry {
   [key: `${string}-npm`]: NpmInput
 }
 
@@ -331,15 +236,7 @@ export interface ScriptRegistry {
  * Built-in registry script keys — not affected by module augmentation.
  * Use this to type-check records that must enumerate all built-in scripts (logos, meta, etc.).
  */
-export type BuiltInRegistryScriptKey
-  = | 'ahrefsAnalytics' | 'bingUet' | 'blueskyEmbed' | 'calendly' | 'carbonAds' | 'crisp' | 'clarity' | 'cloudflareWebAnalytics'
-    | 'databuddyAnalytics' | 'deskcrew' | 'metaPixel' | 'fathomAnalytics' | 'instagramEmbed'
-    | 'plausibleAnalytics' | 'googleAdsense' | 'googleAnalytics' | 'googleMaps' | 'leaflet' | 'maplibre'
-    | 'googleRecaptcha' | 'googleSignIn' | 'lemonSqueezy' | 'googleTagManager'
-    | 'hotjar' | 'intercom' | 'linkedinInsight' | 'paypal' | 'posthog' | 'pulseAnalytics' | 'matomoAnalytics'
-    | 'mixpanelAnalytics' | 'rybbitAnalytics' | 'redditPixel' | 'segment' | 'statableAnalytics' | 'stripe' | 'tawkTo' | 'tiktokPixel'
-    | 'xEmbed' | 'xPixel' | 'snapchatPixel' | 'speedcurve' | 'youtubePlayer' | 'vercelAnalytics'
-    | 'vimeoPlayer' | 'umamiAnalytics' | 'usercentrics' | 'gravatar' | 'npm'
+export type BuiltInRegistryScriptKey = keyof BuiltInRegistry
 
 /**
  * Union of all explicit registry script keys (excludes npm pattern).

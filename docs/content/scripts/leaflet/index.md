@@ -4,7 +4,7 @@ description: Add lightweight, provider-agnostic interactive maps to Nuxt with la
 links:
   - label: useScriptLeaflet
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/leaflet.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/leaflet/index.ts
     size: xs
   - label: "<ScriptLeafletMap>"
     icon: i-simple-icons-github
@@ -97,3 +97,5 @@ OpenStreetMap's public tile service has usage limits and no SLA. Read [Tiles & A
 - [Pickup Locator](/scripts/leaflet/guides/pickup-locator) builds a practical locator from markers, popups, and GeoJSON.
 - [Tiles & Attribution](/scripts/leaflet/guides/tiles-and-attribution) explains where map imagery comes from and what production deployments need to consider.
 - [Performance & Accessibility](/scripts/leaflet/guides/performance-and-accessibility) covers loading triggers, SSR sizing, fallback content, and decorative maps.
+
+<!-- Generated from packages/script/src/runtime/registry/leaflet/.docs/index.md -->

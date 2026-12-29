@@ -4,7 +4,7 @@ description: Load Meta Pixel, send events through fbq, and manage its binary con
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/meta-pixel.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/meta-pixel/index.ts
   size: xs
 ---
 
@@ -60,3 +60,5 @@ function rejectAds() {
 ```
 
 `defaultConsent: 'denied'` queues a revoke command before pixel initialization, but it does not delay the SDK request. If your consent policy requires no request to Meta before opt-in, use a [binary load gate](/docs/guides/consent#binary-load-gate) for the script itself.
+
+<!-- Generated from packages/script/src/runtime/registry/meta-pixel/.docs/index.md -->

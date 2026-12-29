@@ -4,7 +4,7 @@ description: Load Snapchat Pixel and opt in to automatic or manual page-view eve
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/snapchat-pixel.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/snapchat-pixel/index.ts
   size: xs
 ---
 
@@ -34,3 +34,5 @@ proxy.snaptr('track', 'PAGE_VIEW')
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/snapchat-pixel/.docs/index.md -->

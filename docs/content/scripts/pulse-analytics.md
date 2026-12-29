@@ -4,7 +4,7 @@ description: Load the Pulse tracker and record custom events.
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/pulse-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/pulse-analytics/index.ts
     size: xs
 ---
 
@@ -71,3 +71,5 @@ useScriptPulseAnalytics({
 })
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/pulse-analytics/.docs/index.md -->

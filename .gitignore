@@ -45,3 +45,6 @@ test/fixtures/**/sw-status.json
 
 # PR Lens writes its previews here. They are rebuilt on demand.
 .pr-lens/
+
+# Local migration scripts
+scripts/scratchpad/

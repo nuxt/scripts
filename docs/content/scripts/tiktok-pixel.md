@@ -4,7 +4,7 @@ description: Track TikTok conversions with consent, deduplication, and advanced 
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/tiktok-pixel.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/tiktok-pixel/index.ts
   size: xs
 ---
 
@@ -121,3 +121,5 @@ proxy.ttq.identify({
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/tiktok-pixel/.docs/index.md -->

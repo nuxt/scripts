@@ -4,7 +4,7 @@ description: Load IIFE scripts from NPM in your Nuxt app.
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/npm.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/npm/index.ts
     size: xs
 ---
 
@@ -86,3 +86,5 @@ Without `scriptOptions.use`, the IIFE still loads, but the composable does not e
 ## Example
 
 See the [Tutorial: Load js-confetti](/docs/getting-started/confetti-tutorial) for further examples.
+
+<!-- Generated from packages/script/src/runtime/registry/npm/.docs/index.md -->

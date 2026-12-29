@@ -4,7 +4,7 @@ description: Load Cloudflare Web Analytics during hydration with its built-in SP
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/cloudflare-web-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/cloudflare-web-analytics/index.ts
     size: xs
 ---
 
@@ -51,3 +51,5 @@ onLoaded(({ __cfBeacon }) => {
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/cloudflare-web-analytics/.docs/index.md -->

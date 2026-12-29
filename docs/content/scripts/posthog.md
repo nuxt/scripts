@@ -6,7 +6,7 @@ seoDescription: Add PostHog to a Nuxt app with the official posthog-js SDK. Use 
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/posthog.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/posthog/index.ts
   size: xs
 ---
 
@@ -168,3 +168,5 @@ export default defineNuxtConfig({
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/posthog/.docs/index.md -->

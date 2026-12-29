@@ -160,3 +160,5 @@ The implementation follows [Cloudflare Zaraz's server-rendered embed approach](h
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/x-embed/.docs/index.md -->

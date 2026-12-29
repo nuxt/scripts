@@ -4,7 +4,7 @@ description: Track Matomo page views and events with built-in consent controls.
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/matomo-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/matomo-analytics/index.ts
     size: xs
 ---
 
@@ -136,3 +136,5 @@ useScriptMatomoAnalytics({
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/matomo-analytics/.docs/index.md -->

@@ -4,7 +4,7 @@ description: Load interactive maps, static maps, and location search on demand.
 links:
   - label: useScriptGoogleMaps
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-maps.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/google-maps/index.ts
     size: xs
   - label: "<ScriptGoogleMaps>"
     icon: i-simple-icons-github
@@ -69,3 +69,5 @@ See [Billing & Permissions](/scripts/google-maps/guides/billing) for API costs a
 ```
 
 See the [Markers & Info Windows](/scripts/google-maps/guides/markers-and-info-windows) guide for adding markers, popups, and custom content. See [Shapes & Overlays](/scripts/google-maps/guides/shapes-and-overlays) for drawing on the map.
+
+<!-- Generated from packages/script/src/runtime/registry/google-maps/.docs/index.md -->

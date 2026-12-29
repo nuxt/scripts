@@ -4,7 +4,7 @@ description: Add lazy-loaded, provider-agnostic vector maps to Nuxt with MapLibr
 links:
   - label: useScriptMapLibre
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/maplibre.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/maplibre/index.ts
     size: xs
   - label: "<ScriptMapLibreMap>"
     icon: i-simple-icons-github
@@ -105,3 +105,5 @@ OpenFreeMap's public instance needs no API key, but it has no SLA. Read [Styles 
 - [Styles & Providers](/scripts/maplibre/guides/styles-and-providers) separates the renderer, style, tile service, and map data choices.
 - [Performance, CSP & Accessibility](/scripts/maplibre/guides/performance-csp-and-accessibility) covers loading triggers, WebGL fallbacks, workers, and decorative maps.
 - [Raw Map Instance](/scripts/maplibre/guides/raw-map-instance) covers layer events, filtering, feature state, and animated camera moves.
+
+<!-- Generated from packages/script/src/runtime/registry/maplibre/.docs/index.md -->

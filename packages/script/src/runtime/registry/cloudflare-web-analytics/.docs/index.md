@@ -1,0 +1,47 @@
+---
+title: Cloudflare Web Analytics
+description: Load Cloudflare Web Analytics during hydration with its built-in SPA measurement enabled.
+links:
+  - label: Source
+    icon: i-simple-icons-github
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/cloudflare-web-analytics/index.ts
+    size: xs
+---
+
+[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/about/) reports traffic and Web Vitals. Its beacon [does not use cookies or local storage](https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/#information-collected), and the company says the product does not collect or use visitors' personal data.
+
+::script-stats
+::
+
+::script-docs
+::
+
+Default:
+
+- **Trigger: Client** The script loads during Nuxt hydration to keep Web Vitals metrics accurate.
+
+The beacon script is bundled. Events go directly from the browser to `https://cloudflareinsights.com/cdn-cgi/rum`.
+Proxying is unsupported because [Cloudflare RUM cannot collect Worker subrequests](https://developers.cloudflare.com/web-analytics/faq/#can-i-use-real-user-monitoring-rum-with-cloudflare-workers).
+An HTTP 204 response from a Worker proxy does not prove that Cloudflare recorded the event.
+
+Set `scriptOptions.trigger` to load the beacon at a different time. For example, use `server` to include the beacon in the initial HTML.
+
+## Loading in app.vue
+
+Register the beacon in `app.vue`:
+
+<<< examples/app.vue [app.vue]
+
+The analytics script creates a `window.__cfBeacon` object. Access it after the script loads:
+
+```ts
+const { onLoaded } = useScriptCloudflareWebAnalytics({
+  token: '12ee46bf598b45c2868bbc07a3073f58',
+})
+onLoaded(({ __cfBeacon }) => {
+  console.log(__cfBeacon)
+})
+```
+
+::script-types
+::

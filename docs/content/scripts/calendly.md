@@ -4,7 +4,7 @@ description: Embed Calendly bookings in your Nuxt app with inline, popup, and ba
 links:
   - label: useScriptCalendly
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/calendly.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/calendly/index.ts
     size: xs
   - label: "<ScriptCalendlyInlineWidget>"
     icon: i-simple-icons-github
@@ -158,3 +158,5 @@ function bookFromCampaign(user: { name: string, email: string }) {
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/calendly/.docs/index.md -->

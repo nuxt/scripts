@@ -4,7 +4,7 @@ description: Load the Tawk.to live chat widget and drive it through a typed prox
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/tawk-to.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/tawk-to/index.ts
     size: xs
 ---
 
@@ -133,3 +133,5 @@ proxy.switchWidget({ propertyId: 'OTHER_PROPERTY_ID', widgetId: 'OTHER_WIDGET_ID
 ## Partytown
 
 Do not run Tawk.to under Partytown. The widget renders DOM overlays (the chat bubble, prechat and full chat panels) directly, and the `window` `CustomEvent`s the reactive state and listeners depend on aren't configured for worker forwarding.
+
+<!-- Generated from packages/script/src/runtime/registry/tawk-to/.docs/index.md -->

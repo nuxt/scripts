@@ -4,7 +4,7 @@ description: Load Segment Analytics.js and queue page, event, identity, and grou
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/segment.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/segment/index.ts
   size: xs
 ---
 
@@ -20,5 +20,19 @@ The client initializer queues one `page()`{lang="ts"} call before Analytics.js l
 ::script-docs
 ::
 
+## Track a signup
+
+Call `trackSignup` after the signup succeeds.
+
+```ts
+const { proxy } = useScriptSegment({ writeKey: 'YOUR_WRITE_KEY' })
+
+function trackSignup() {
+  proxy.track('Signed Up', { plan: 'free' })
+}
+```
+
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/segment/.docs/index.md -->

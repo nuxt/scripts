@@ -4,7 +4,7 @@ description: Load Mixpanel and track product events, identities, profiles, and c
 links:
 - label: Source
   icon: i-simple-icons-github
-  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/mixpanel-analytics.ts
+  to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/mixpanel-analytics/index.ts
   size: xs
 ---
 
@@ -115,3 +115,5 @@ function onRevoke() {
 }
 </script>
 ```
+
+<!-- Generated from packages/script/src/runtime/registry/mixpanel-analytics/.docs/index.md -->

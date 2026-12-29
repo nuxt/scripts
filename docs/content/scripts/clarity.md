@@ -6,7 +6,7 @@ seoDescription: Load the Microsoft Clarity tag and its scripts.clarity.ms runtim
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/clarity.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/clarity/index.ts
     size: xs
 ---
 
@@ -44,3 +44,5 @@ function acceptAnalytics() {
 ```
 
 To erase Clarity cookies and start a new session, call `consent.set(false)`{lang="ts"}. Clarity sets no cookies until the user grants consent again.
+
+<!-- Generated from packages/script/src/runtime/registry/clarity/.docs/index.md -->

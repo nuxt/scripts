@@ -6,7 +6,7 @@ seoDescription: Add the Rybbit Analytics tracking script to a Nuxt app. Use host
 links:
   - label: Source
     icon: i-simple-icons-github
-    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/rybbit-analytics.ts
+    to: https://github.com/nuxt/scripts/blob/main/packages/script/src/runtime/registry/rybbit-analytics/index.ts
     size: xs
 ---
 
@@ -37,3 +37,5 @@ Rybbit now configures automatic page views, SPA navigation, outbound links, erro
 
 ::script-types
 ::
+
+<!-- Generated from packages/script/src/runtime/registry/rybbit-analytics/.docs/index.md -->
